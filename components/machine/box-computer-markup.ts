@@ -101,6 +101,17 @@ export const BOX_COMPUTER_MARKUP = `
             <div class="clock" id="clock">--:--</div>
           </div>
         </div>
+
+        <div class="fx-splash" id="fxSplash" aria-hidden="true">
+          <div class="fx-splash-inner">
+            <div class="fx-logo">Fx</div>
+            <div class="fx-subtitle">FEDXD WORKSTATION</div>
+            <div class="fx-progress-track">
+              <div class="fx-progress-fill" id="fxSplashBar"></div>
+            </div>
+            <div class="fx-splash-status" id="fxSplashStatus">Loading desktop environment...</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

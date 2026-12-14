@@ -162,6 +162,9 @@ export function initBoxComputer(root: HTMLElement) {
   var pwr = root.querySelector('#pwr');
   var pwrring = root.querySelector('#pwrring');
   var shutdownBtn = root.querySelector('#shutdownBtn');
+  var fxSplash = root.querySelector('#fxSplash');
+  var fxSplashBar = root.querySelector('#fxSplashBar');
+  var fxSplashStatus = root.querySelector('#fxSplashStatus');
 
   var powered = false;
   var bootTime = null;
@@ -172,25 +175,24 @@ export function initBoxComputer(root: HTMLElement) {
   function isSmall(){ return window.innerWidth < 700; }
 
   /* ================================================================
-     SYNTHESIZED AUDIO
+     SYNTHESIZED AUDIO (one-shot UI/boot sounds + FX-01 startup chord)
      ================================================================ */
-  var actx = null, flybackOsc, flybackGain, humOsc, humGain, fanSource, fanFilter, fanGain, fanLfo;
-  function audioCtx(){ if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); return actx; }
-  // browsers sometimes auto-suspend an AudioContext (backgrounded tab,
-  // power saving, etc) - when that happens every playing node goes
-  // silent, including the "constant" fan hum, with no event telling us.
-  // Poll for it and resume immediately; this is the actual fix for the
-  // fan "sometimes just stopping."
-  var audioWatchdog = setInterval(function(){
-    if (actx && actx.state === 'suspended') actx.resume().catch(function(){});
-  }, 1500);
-  onCleanup(function(){ clearInterval(audioWatchdog); });
-  function onVisibilityChange(){
-    if (!document.hidden && actx && actx.state === 'suspended') actx.resume().catch(function(){});
+  var actx = null;
+  var activeStartup = null;
+  function audioCtx(){
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume().catch(function(){});
+    return actx;
   }
-  document.addEventListener('visibilitychange', onVisibilityChange);
-  onCleanup(function(){ document.removeEventListener('visibilitychange', onVisibilityChange); });
-  onCleanup(function(){ if (actx) { actx.close().catch(function(){}); } });
+  function unlockAudio(){
+    if (actx && actx.state === 'suspended') actx.resume().catch(function(){});
+  }
+  root.addEventListener('pointerdown', unlockAudio, { signal: signal, passive: true });
+  root.addEventListener('keydown', unlockAudio, { signal: signal, passive: true });
+  onCleanup(function(){
+    stopStartupSound();
+    if (actx) { actx.close().catch(function(){}); }
+  });
   function tone(freq, duration, type, startTime, gainVal){
     var c = audioCtx();
     var osc = c.createOscillator(), gain = c.createGain();
@@ -243,50 +245,120 @@ export function initBoxComputer(root: HTMLElement) {
       osc.start(t); osc.stop(t + 0.3);
     } catch(e) {}
   }
-  function startAmbient(){
+  function stopStartupSound(){
+    if (!activeStartup) return;
+    try {
+      var c = actx;
+      if (c && activeStartup.master) {
+        var now = c.currentTime;
+        activeStartup.master.gain.cancelScheduledValues(now);
+        activeStartup.master.gain.setValueAtTime(activeStartup.master.gain.value, now);
+        activeStartup.master.gain.linearRampToValueAtTime(0.0001, now + 0.14);
+      }
+      var nodes = activeStartup.nodes || [];
+      setTimeout(function(){
+        nodes.forEach(function(n){ try { n.stop(); } catch(e) {} });
+      }, 170);
+    } catch(e) {}
+    activeStartup = null;
+  }
+  // Lush ~2.9s synthesized FX-01 workstation startup chord (Dmaj9 pad bloom +
+  // crystalline shimmer arpeggio with damped stereo delay tail).
+  function playStartupSound(){
+    stopStartupSound();
     try {
       var c = audioCtx();
-      flybackOsc = c.createOscillator(); flybackGain = c.createGain();
-      flybackOsc.type = 'sine'; flybackOsc.frequency.value = 15734;
-      flybackGain.gain.setValueAtTime(0, c.currentTime);
-      flybackGain.gain.linearRampToValueAtTime(0.006, c.currentTime + 0.3);
-      flybackOsc.connect(flybackGain).connect(c.destination); flybackOsc.start();
+      var t = c.currentTime + 0.02;
+      var nodes = [];
 
-      humOsc = c.createOscillator(); humGain = c.createGain();
-      humOsc.type = 'sine'; humOsc.frequency.value = 60;
-      humGain.gain.setValueAtTime(0, c.currentTime);
-      humGain.gain.linearRampToValueAtTime(0.01, c.currentTime + 0.3);
-      humOsc.connect(humGain).connect(c.destination); humOsc.start();
+      var master = c.createGain();
+      master.gain.setValueAtTime(0.0001, t);
+      master.gain.linearRampToValueAtTime(0.75, t + 0.06);
+      master.gain.setValueAtTime(0.75, t + 2.35);
+      master.gain.exponentialRampToValueAtTime(0.0001, t + 3.05);
 
-      // old machines ran hot - a constant filtered-noise fan/PSU whir,
-      // looped from a short noise buffer, with a slow LFO on the filter
-      // so it breathes slightly instead of droning as a static tone
-      var bufSize = c.sampleRate * 2;
-      var buf = c.createBuffer(1, bufSize, c.sampleRate);
-      var d = buf.getChannelData(0);
-      for (var i = 0; i < bufSize; i++) d[i] = Math.random() * 2 - 1;
-      fanSource = c.createBufferSource(); fanSource.buffer = buf; fanSource.loop = true;
-      fanFilter = c.createBiquadFilter(); fanFilter.type = 'bandpass';
-      fanFilter.frequency.value = 220; fanFilter.Q.value = 0.8;
-      fanGain = c.createGain();
-      fanGain.gain.setValueAtTime(0, c.currentTime);
-      fanGain.gain.linearRampToValueAtTime(0.035, c.currentTime + 0.8);
-      fanLfo = c.createOscillator(); fanLfo.type = 'sine'; fanLfo.frequency.value = 0.25;
-      var fanLfoGain = c.createGain(); fanLfoGain.gain.value = 25;
-      fanLfo.connect(fanLfoGain).connect(fanFilter.frequency);
-      fanSource.connect(fanFilter).connect(fanGain).connect(c.destination);
-      fanSource.start(); fanLfo.start();
-    } catch(e) {}
-  }
-  function stopAmbient(){
-    try {
-      var c = audioCtx(), t = c.currentTime;
-      if (flybackGain) { flybackGain.gain.linearRampToValueAtTime(0, t + 0.15); flybackOsc.stop(t + 0.2); }
-      if (humGain) { humGain.gain.linearRampToValueAtTime(0, t + 0.15); humOsc.stop(t + 0.2); }
-      if (fanGain) {
-        fanGain.gain.linearRampToValueAtTime(0, t + 0.3);
-        fanSource.stop(t + 0.35); fanLfo.stop(t + 0.35);
-      }
+      var comp = c.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 16;
+      comp.ratio.value = 4;
+      master.connect(comp).connect(c.destination);
+
+      // Layer 1: Warm sub-bass bloom (D2 + A2)
+      [73.42, 110.0].forEach(function(freq, idx){
+        var osc = c.createOscillator();
+        var g = c.createGain();
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.18 : 0.06, t + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.75);
+        osc.connect(g).connect(master);
+        osc.start(t); osc.stop(t + 2.8);
+        nodes.push(osc);
+      });
+
+      // Layer 2: Detuned velvet Dmaj9 pad through sweeping low-pass filter
+      var padFilter = c.createBiquadFilter();
+      padFilter.type = 'lowpass';
+      padFilter.Q.value = 1.4;
+      padFilter.frequency.setValueAtTime(340, t + 0.08);
+      padFilter.frequency.exponentialRampToValueAtTime(2200, t + 1.05);
+      padFilter.frequency.exponentialRampToValueAtTime(680, t + 2.85);
+      padFilter.connect(master);
+
+      var padNotes = [146.83, 220.0, 329.63, 369.99, 554.37];
+      padNotes.forEach(function(freq){
+        [-6, 6].forEach(function(cents){
+          var osc = c.createOscillator();
+          var g = c.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, t + 0.08);
+          osc.detune.setValueAtTime(cents, t + 0.08);
+          g.gain.setValueAtTime(0.0001, t + 0.08);
+          g.gain.linearRampToValueAtTime(0.022, t + 0.65);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 2.85);
+          osc.connect(g).connect(padFilter);
+          osc.start(t + 0.08); osc.stop(t + 2.9);
+          nodes.push(osc);
+        });
+      });
+
+      // Layer 3: Crystalline shimmer arpeggio + damped feedback delay
+      var delay = c.createDelay(0.6);
+      delay.delayTime.value = 0.19;
+      var fb = c.createGain();
+      fb.gain.value = 0.32;
+      var delayLp = c.createBiquadFilter();
+      delayLp.type = 'lowpass';
+      delayLp.frequency.value = 3200;
+      delay.connect(delayLp).connect(fb).connect(delay);
+      delayLp.connect(master);
+
+      var chimes = [
+        { freq: 440.0, at: 0.24 },
+        { freq: 554.37, at: 0.40 },
+        { freq: 659.25, at: 0.58 },
+        { freq: 880.0, at: 0.80 },
+      ];
+      chimes.forEach(function(n){
+        var start = t + n.at;
+        [1, 2].forEach(function(mult, hIdx){
+          var osc = c.createOscillator();
+          var g = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(n.freq * mult, start);
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.linearRampToValueAtTime(hIdx === 0 ? 0.085 : 0.025, start + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + (hIdx === 0 ? 1.45 : 0.7));
+          osc.connect(g);
+          g.connect(master);
+          g.connect(delay);
+          osc.start(start); osc.stop(start + 1.55);
+          nodes.push(osc);
+        });
+      });
+
+      activeStartup = { master: master, nodes: nodes };
     } catch(e) {}
   }
   function playPostBeep(){ try { tone(825, 0.14, 'square', audioCtx().currentTime, 0.11); } catch(e) {} }
@@ -575,6 +647,14 @@ export function initBoxComputer(root: HTMLElement) {
     await loginPhase(s);
   }
 
+  function resetSplash(){
+    if (!fxSplash) return;
+    fxSplash.classList.remove('show');
+    fxSplash.setAttribute('aria-hidden', 'true');
+    if (fxSplashBar) fxSplashBar.style.width = '0%';
+    if (fxSplashStatus) fxSplashStatus.textContent = 'Loading desktop environment...';
+  }
+
   async function loginPhase(s){
     mode = 'login';
     main.addLine('fedxd.net login: ' + IDENTITY.handle, WHITE);
@@ -585,27 +665,42 @@ export function initBoxComputer(root: HTMLElement) {
     main.addLine('', DIM);
     main.addLine('', DIM);
     if (!alive(s)) return;
-    // Auto-launch the desktop after a brief "Loading..." beat — no manual `startx`
-    main.addLine('Loading desktop environment...', DIM);
-    await wait(3000); if (!alive(s)) return;
+    // Brief beat on the terminal line before transitioning to the Fx splash screen
+    main.addLine('Loading desktop environment...', PRIMARY);
+    await wait(600); if (!alive(s)) return;
     startxPhase(session);
   }
 
   async function startxPhase(s){
     main.showPrompt(false);
-    main.addLine(IDENTITY.handle + '@fedxd.net:~$ startx', WHITE);
-    await wait(300); if (!alive(s)) return;
-    main.addLine('X.Org X Server 1.20 — starting...', DIM);
-    await wait(450); if (!alive(s)) return;
-    main.addLine('(II) FX-VGA(0): initialized', DIM);
-    await wait(350); if (!alive(s)) return;
-    main.addLine('(II) window manager: rmwm starting', DIM);
-    await wait(500); if (!alive(s)) return;
-    playStartxChime();
-    await wait(300); if (!alive(s)) return;
+    resetSplash();
+    if (fxSplash) {
+      fxSplash.setAttribute('aria-hidden', 'false');
+      void fxSplash.offsetWidth;
+      fxSplash.classList.add('show');
+    }
+    playStartupSound();
+
+    await wait(80); if (!alive(s)) return;
+    if (fxSplashBar) fxSplashBar.style.width = '35%';
+    if (fxSplashStatus) fxSplashStatus.textContent = 'Loading desktop environment...';
+
+    await wait(850); if (!alive(s)) return;
+    if (fxSplashBar) fxSplashBar.style.width = '72%';
+    if (fxSplashStatus) fxSplashStatus.textContent = 'Initializing window manager...';
+
+    await wait(950); if (!alive(s)) return;
+    if (fxSplashBar) fxSplashBar.style.width = '100%';
+    if (fxSplashStatus) fxSplashStatus.textContent = 'Ready';
+
+    await wait(650); if (!alive(s)) return;
     mode = 'desktop';
     desktop.classList.add('show');
     updateClock();
+    if (fxSplash) {
+      fxSplash.classList.remove('show');
+      fxSplash.setAttribute('aria-hidden', 'true');
+    }
   }
 
   function focusCatcher(){ input.focus({ preventScroll: true }); }
@@ -628,7 +723,8 @@ export function initBoxComputer(root: HTMLElement) {
     pwrring.classList.add('on');
     playSwitchClick();
     setTimeout(playDegauss, 90);
-    startAmbient();
+    stopStartupSound();
+    resetSplash();
     main.clearLines(); main.showPrompt(false);
     desktop.classList.remove('show');
     windowsEl.innerHTML = ''; tasklist.innerHTML = ''; openApps = {};
@@ -671,7 +767,8 @@ export function initBoxComputer(root: HTMLElement) {
     pwrring.classList.remove('on');
     playSwitchClick();
     playCollapseThump();
-    stopAmbient();
+    stopStartupSound();
+    resetSplash();
     resetScreenAnim();
     if (!prefersReduced()) {
       screenEl.classList.add('poweroff');

@@ -238,3 +238,16 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *Keeping a browser-in-OS address bar (modern Arc/Firefox chrome).* Added unnecessary chrome height and simulated-browser indirection when native desktop app layouts feel cleaner and give more space to project grids and skill bars.
 - *Updating only the content apps and leaving Minesweeper / File Manager / games in legacy gray/brown.* Left jarring visual seams across the OS whenever opening utilities or games.
 - *Adding a third-party markdown parser (`marked` / `remark`).* Overkill when `renderMarkdown()` + `renderInlineHtml()` covers every construct cleanly in ~60 lines with zero bundle bloat.
+
+## 2026-12-14 19:33 — Remove Continuous Ambient Noise & Add `Fx` Startup Splash + Synthesized Startup Chord
+
+**Decision:** Remove `startAmbient()`, `stopAmbient()`, the three continuous Web Audio background loops (`flybackOsc` 15.7kHz whine, `humOsc` 60Hz hum, `fanSource` looping white noise), and the `audioWatchdog` timer from `components/machine/box-computer-engine.ts`; add a custom synthesized ~2.9s Dmaj9 poly-synth + crystalline shimmer startup chord (`playStartupSound()` / `stopStartupSound()`); and add a Modern Linux Glass `Fx` loading splash screen (`#fxSplash`) that plays right after `Loading desktop environment...` before cross-fading into the desktop.
+
+**Why:**
+- Continuous looping fan/hum/flyback noise in the background is fatiguing on a portfolio site and forced an aggressive 1.5s `AudioContext` polling loop.
+- Pairing `Loading desktop environment...` with a sleek `Fx` splash screen and a custom synthesized startup chord creates a cohesive modern Linux workstation boot moment with zero external audio assets, zero network latency, and clean cancellation on power-off or unmount.
+- Preserving crisp one-shot UI/boot sounds (power switch click, degauss, POST beep, key clicks, game chimes) keeps tactile feedback without background drone.
+
+**Rejected:**
+- *Bundling an external `.oga` / `.mp3` startup sound file (KDE Ocean / Oxygen).* Adds binary assets, codec/network edge cases, and third-party audio licensing attribution when Web Audio synthesis produces a bespoke chord tuned to the exact `Fx` splash duration.
+- *Silencing all boot/UI sounds completely.* Loses the satisfying tactile power switch, POST beep, and keyboard clicks.
