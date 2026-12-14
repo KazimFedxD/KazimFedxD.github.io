@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react"
 import { initBoxComputer } from "./box-computer-engine"
 import { BOX_COMPUTER_MARKUP } from "./box-computer-markup"
 import "./box-computer.css"
+import "./projects-app.css"
 
 // Full-screen retro CRT boot simulation - BIOS -> kernel -> login -> shell,
 // `startx` launches a small desktop (window manager, Terminal, a file

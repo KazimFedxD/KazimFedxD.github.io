@@ -32,6 +32,7 @@ import { getSortedProjects } from '@/portfolio_data/projectsData';
 import { PRIVACY_POLICY } from '@/portfolio_data/content/privacy';
 import { TERMS_OF_SERVICE } from '@/portfolio_data/content/terms';
 import { escapeHtml, renderInlineHtml } from '@/lib/portfolio/legal-inline';
+import { buildProjectsApp } from './projects-app';
 import emailjs from '@emailjs/browser';
 
 // ponytail: identity literal - the only "who am I" hardcode the engine carries.
@@ -1061,25 +1062,6 @@ export function initBoxComputer(root: HTMLElement) {
      source (about-page-content.tsx, data/skills.ts),
      not placeholder copy.
      ================================================================ */
-  // ponytail: PAGES is data-driven. html is composed at module load from
-  // portfolio_data. Editing those files updates the windows without an
-  // engine edit. The existing CSS hooks (.tag, h1, h2, .card, .pill, hr)
-  // are preserved verbatim - only the content source moves from hardcoded
-  // strings to data.
-  function projectCardHtml(p) {
-    var slug = repoSlug(p.title);
-    var badge = p.badge ? '<span class="app-badge">' + escapeHtml(p.badge) + '</span>' : '';
-    var titleHtml = '<div class="app-card-head"><div class="app-card-title"><a href="#" data-link="repo-' + slug + '">' + escapeHtml(p.title) + ' &nearr;</a></div></div>';
-    var techPills = '<div class="app-pills">' + (p.tech || []).slice(0, 6).map(function (t) {
-      return '<span class="pill">' + escapeHtml(t) + '</span>';
-    }).join('') + '</div>';
-    return '<div class="app-card">' + titleHtml + badge + '<p class="app-card-desc">' + escapeHtml(p.description) + '</p>' + techPills + '</div>';
-  }
-  var sortedProjects = getSortedProjects();
-  var FEATURED_COUNT = 6;
-  var featuredProjects = sortedProjects.slice(0, FEATURED_COUNT);
-  var moreProjects = sortedProjects.slice(FEATURED_COUNT);
-
   function renderLegalInline(text) {
     return renderInlineHtml(text, {
       resolveLink: function (href, label) {
@@ -1220,24 +1202,6 @@ export function initBoxComputer(root: HTMLElement) {
         '  <a href="#" class="app-btn app-btn-primary" data-app="projects">Explore Projects &rarr;</a>' +
         '  <a href="#" class="app-btn" data-app="contact">Get In Touch</a>' +
         '</div>',
-    },
-    projects: {
-      title: 'Projects',
-      addr: 'http://' + IDENTITY.host + '/projects.html',
-      html:
-        '<div class="app-hero">' +
-        '  <div class="app-hero-top">' +
-        '    <span class="app-kicker">// projects</span>' +
-        '    <span class="app-status-pill">' + sortedProjects.length + ' Shipped</span>' +
-        '  </div>' +
-        '  <h1>Projects</h1>' +
-        '  <p class="app-lead">' + escapeHtml(IDENTITY.statsLine) + ' &mdash; spanning Django backends, AI voice pipelines, custom languages, and Linux daemons.</p>' +
-        '  <div class="app-actions"><a href="#" class="app-btn app-btn-primary" data-link="github">View all on GitHub &nearr;</a></div>' +
-        '</div>' +
-        '<h2>Featured</h2><div class="app-grid">' +
-        featuredProjects.map(projectCardHtml).join('') +
-        '</div>' +
-        (moreProjects.length ? '<h2>More Projects</h2><div class="app-grid">' + moreProjects.map(projectCardHtml).join('') + '</div>' : ''),
     },
     contact: {
       title: 'Contact',
@@ -2155,6 +2119,7 @@ export function initBoxComputer(root: HTMLElement) {
 
   function appTitle(id){
     if (id === 'term') return 'Terminal — ' + IDENTITY.handle + '@fedxd.net';
+    if (id === 'projects') return 'Projects';
     if (id === 'files') return 'My Files';
     if (id === 'resume') return 'Resume';
     if (id === 'minesweeper') return 'Minesweeper';
@@ -2178,10 +2143,15 @@ export function initBoxComputer(root: HTMLElement) {
     var win = makeWinChrome(appTitle(id));
     var small = isSmall();
     var n = Object.keys(openApps).length;
-    var defaultW = Math.min(760, Math.max(480, window.innerWidth - 180));
-    var defaultH = Math.min(540, Math.max(360, window.innerHeight - 120));
-    win.style.left = small ? '0px' : (112 + (n % 6) * 28) + 'px';
-    win.style.top = small ? '0px' : (26 + (n % 6) * 24) + 'px';
+    var isProjects = id === 'projects';
+    var defaultW = isProjects
+      ? Math.min(880, Math.max(540, window.innerWidth - 130))
+      : Math.min(760, Math.max(480, window.innerWidth - 180));
+    var defaultH = isProjects
+      ? Math.min(580, Math.max(400, window.innerHeight - 100))
+      : Math.min(540, Math.max(360, window.innerHeight - 120));
+    win.style.left = small ? '0px' : ((isProjects ? 86 : 112) + (n % 6) * 28) + 'px';
+    win.style.top = small ? '0px' : (22 + (n % 6) * 24) + 'px';
     win.style.width = small ? '100%' : defaultW + 'px';
     win.style.height = small ? 'calc(100% - 30px)' : defaultH + 'px';
     bringToFront(win);
@@ -2222,6 +2192,14 @@ export function initBoxComputer(root: HTMLElement) {
           e.preventDefault();
           termApi.historyDown();
         } else if (e.key.length === 1) playKeyClick();
+      });
+    } else if (id === 'projects') {
+      cleanup = buildProjectsApp(body, {
+        openExternal: function (url) {
+          if (/^https?:\/\//i.test(url)) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          }
+        },
       });
     } else if (id === 'files') {
       buildFileManager(body);

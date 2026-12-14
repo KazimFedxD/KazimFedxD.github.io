@@ -251,3 +251,17 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 **Rejected:**
 - *Bundling an external `.oga` / `.mp3` startup sound file (KDE Ocean / Oxygen).* Adds binary assets, codec/network edge cases, and third-party audio licensing attribution when Web Audio synthesis produces a bespoke chord tuned to the exact `Fx` splash duration.
 - *Silencing all boot/UI sounds completely.* Loses the satisfying tactile power switch, POST beep, and keyboard clicks.
+
+## 2026-12-14 20:15 — Multi-View Per-Project Themed Projects App & Single-File Project Registry
+
+**Decision:** Extract the Projects desktop app out of `components/machine/box-computer-engine.ts` into its own typed TypeScript module (`components/machine/projects-app.ts`) and scoped stylesheet (`components/machine/projects-app.css`), backed by a single-file project registry in `portfolio_data/projectsData.js` where each project entry declares `slug`, `category`, `featured` (max 2 pinned in Featured while also appearing in its category), `layout` (`showcase` | `dashboard` | `terminal` | `discord`), `theme` (`accent`, `accentSecondary`, `bg`, `surface`, `border`, `buttonStyle`), `screenshotDir`, and direct `detailData` imports from `portfolio_data/*-data.js`.
+
+**Why:**
+- Keeping `Projects` as a dedicated multi-view app prepares it for future multi-app capabilities without bloating `box-computer-engine.ts` (~2.3k lines, `@ts-nocheck`).
+- Registering `detailData`, `category`, `featured`, `layout`, `theme`, and `screenshotDir` directly in `portfolio_data/projectsData.js` means adding any future project is a 2-step data-only change with zero engine or CSS edits, while keeping every object shape uniform so strict TypeScript consumers (`lib/portfolio/projects.ts`, `lib/portfolio/slugs.ts`) compile cleanly.
+- Normalizing all 9 `*-data.js` schemas (4 `performance` shapes, `setupSteps` vs `setupGuide`, `requirements` key variations, empty stubs in `voicematter-data.js`, and non-image screenshot sentinels like `meta-project`) lets every project open into a genuinely themed, layout-specific detail view with dynamic section tabs, searchable Discord commands, API references, and an in-app screenshot lightbox.
+
+**Rejected:**
+- *Keeping Projects inline inside `PAGES.projects` in `box-computer-engine.ts`.* Unmaintainable for a multi-view app with search, history stack, 4 layout heroes, 6 normalized tabs, and a keyboard-navigable lightbox.
+- *One uniform theme/layout for all project detail pages.* Missed the goal of letting each project feel like its own branded mini-page inside the Projects app.
+- *Single long scroll page for 1000-line `*-data.js` bundles.* Overwhelming scroll walls; dynamic themed section tabs keep navigation crisp and hide empty tabs automatically.
