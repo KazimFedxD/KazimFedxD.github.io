@@ -12,6 +12,9 @@ import achievementsRaw from "@/portfolio_data/content/achievements.json"
 import contactRaw from "@/portfolio_data/content/contact.json"
 import homeRaw from "@/portfolio_data/content/home.json"
 import aboutRaw from "@/portfolio_data/content/about"
+import { PRIVACY_POLICY } from "@/portfolio_data/content/privacy"
+import { TERMS_OF_SERVICE } from "@/portfolio_data/content/terms"
+import type { LegalDocumentData } from "@/portfolio_data/content/legal-types"
 
 export interface PortfolioSkills {
   header: { title: string; subtitle: string }
@@ -130,4 +133,12 @@ export function getContact(): PortfolioContact {
   // EmailJS keys are intentionally excluded from public endpoints
   const { form, ...publicContact } = contactRaw as PortfolioContact & { form: unknown }
   return publicContact
+}
+
+export function getPrivacyPolicy(): LegalDocumentData {
+  return PRIVACY_POLICY
+}
+
+export function getTermsOfService(): LegalDocumentData {
+  return TERMS_OF_SERVICE
 }

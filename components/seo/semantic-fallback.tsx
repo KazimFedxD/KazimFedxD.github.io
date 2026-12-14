@@ -52,6 +52,12 @@ export function SemanticFallback() {
           <li>
             <Link href="/contact">Contact — email, GitHub, LinkedIn</Link>
           </li>
+          <li>
+            <Link href="/privacy">Privacy Policy — data practices for fedxd.net, Google Workspace tooling, freelance work, and open-source software</Link>
+          </li>
+          <li>
+            <Link href="/tos">Terms of Service — website terms, open-source licensing, and freelance/contract terms</Link>
+          </li>
         </ul>
       </nav>
       <p>

@@ -209,3 +209,18 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *Make the pause user-configurable.* Settings UI for a single 3-second timer is YAGNI; bump the constant if it ever matters.
 - *Keep the shell prompt at login as a power-user escape hatch.* A user who wants the shell can open the Terminal app from the desktop. Two entry points to the same shell is just dead UI.
 - *Add a separate loading widget (spinner / progress bar).* The rest of the boot is plain terminal text — a visual widget breaks the aesthetic and adds CSS/JS surface for a single 3-second moment.
+
+## 2026-12-14 18:45 — Structured Legal Content Modules (`/privacy`, `/tos`, and CRT `Legal` App)
+
+**Decision:** Transcribe `PRIVACY.md` and `TERMS.md` into self-contained, strongly-typed TypeScript modules under `portfolio_data/content/` (`legal-types.ts`, `privacy.ts`, `terms.ts`) paired with a tiny zero-dependency inline tokenizer (`lib/portfolio/legal-inline.ts`). Render both documents as designed static pages at `/privacy` and `/tos` via a shared `components/seo/legal-document.tsx` component, and expose them inside the CRT console (`BoxComputer`) as a single combined **Legal** desktop app (`data-app="legal"`) with a `Privacy Policy` | `Terms of Service` tab switcher, `My Files` entries (`privacy.md`, `terms.md`), and terminal commands (`privacy`, `tos`, `legal`).
+
+**Why:**
+- The root `PRIVACY.md` and `TERMS.md` files are reference copy and may be removed from the repo later; decoupling the website from filesystem reads guarantees `/privacy`, `/tos`, and the CRT console never break if those files are deleted.
+- Modeling sections, subsections, audience badges (`Client` / `Visitor`), tables, and callouts as structured TypeScript lets `/privacy` and `/tos` render as genuinely designed pages matching the portfolio's `PageShell` design system rather than raw markdown dumps, while keeping one in-app source of truth shared between static routes and `box-computer-engine.ts`.
+- A single combined **Legal** desktop app with tabs keeps the CRT desktop icon grid clean while still supporting direct tab targeting from `My Files` (`privacy.md` → Privacy tab, `terms.md` → Terms tab), terminal commands, and cross-document links.
+- Linking `/privacy` and `/tos` in `SiteFooter`, `SemanticFallback`, `sitemap.ts`, and `llms.txt` ensures search engines and Google OAuth verification bots can discover both policies directly from `/`.
+
+**Rejected:**
+- *Reading `PRIVACY.md` and `TERMS.md` directly via `fs.readFileSync` at build time.* Breaks if the root markdown files are later removed, and forces raw markdown parsing instead of structured page design.
+- *Adding a third-party markdown library (`react-markdown`, `marked`, `remark`).* Unnecessary dependency bloat for four inline constructs (`**bold**`, `*italic*`, `` `code` ``, `[label](href)`).
+- *Two separate desktop apps (`Privacy` and `Terms`).* Adds extra icon clutter to the CRT desktop compared to a single tabbed `Legal` window.

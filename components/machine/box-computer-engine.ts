@@ -29,6 +29,9 @@ import experience from '@/portfolio_data/content/experience.json';
 import skills from '@/portfolio_data/content/skills.json';
 import linksMap from '@/portfolio_data/links.json';
 import { getSortedProjects } from '@/portfolio_data/projectsData';
+import { PRIVACY_POLICY } from '@/portfolio_data/content/privacy';
+import { TERMS_OF_SERVICE } from '@/portfolio_data/content/terms';
+import { escapeHtml, renderInlineHtml } from '@/lib/portfolio/legal-inline';
 import emailjs from '@emailjs/browser';
 
 // ponytail: identity literal - the only "who am I" hardcode the engine carries.
@@ -659,6 +662,8 @@ export function initBoxComputer(root: HTMLElement) {
     '  about           short bio',
     '  contact         how to reach me',
     '  hire            why you should hire me',
+    '  privacy         privacy policy (opens Legal on desktop)',
+    '  tos             terms of service (opens Legal on desktop)',
     '  github          open the real GitHub profile in a new tab',
     '  guess           guess a number 1-100',
     '  rps <choice>    rock, paper, or scissors vs the CPU',
@@ -702,6 +707,19 @@ export function initBoxComputer(root: HTMLElement) {
       term.addLine(IDENTITY.name + ' — ' + (skills.header && skills.header.subtitle ? skills.header.subtitle : 'available for hire'), WHITE);
       term.addLine(IDENTITY.achievementsLine, WHITE);
       term.addLine('run `contact` to reach out.', DIM);
+      term.addLine('', DIM); return;
+    }
+    if (cmd === 'privacy' || cmd === 'tos' || cmd === 'terms' || cmd === 'legal') {
+      var targetTab = (cmd === 'tos' || cmd === 'terms') ? 'tos' : 'privacy';
+      var docObj = targetTab === 'tos' ? TERMS_OF_SERVICE : PRIVACY_POLICY;
+      term.addLine(docObj.title + ' (updated ' + docObj.lastUpdated + ')', WHITE);
+      term.addLine('https://' + IDENTITY.host + '/' + docObj.slug, DIM);
+      if (ctx === 'window') {
+        openApp('legal', { tab: targetTab });
+        term.addLine('opened Legal window.', DIM);
+      } else {
+        term.addLine('run `startx` and open Legal to read on desktop.', DIM);
+      }
       term.addLine('', DIM); return;
     }
     if (cmd === 'github') {
@@ -753,7 +771,7 @@ export function initBoxComputer(root: HTMLElement) {
       return;
     }
     if (cmd === 'ls') {
-      term.addLine('about.md  contact.md  hire.md  projects/  games/  .bashrc', DIM);
+      term.addLine('about.md  contact.md  hire.md  privacy.md  terms.md  projects/  games/  .bashrc', DIM);
       term.addLine('', DIM); return;
     }
     if (cmd === 'pwd') { term.addLine('/home/' + IDENTITY.handle, WHITE); term.addLine('', DIM); return; }
@@ -833,7 +851,7 @@ export function initBoxComputer(root: HTMLElement) {
 
   // real shell tab-completion, not the browser's native "jump focus to
   // the next element" behavior a bare <input> gives you by default
-  var ALL_CMDS = ['help','whoami','about','ls','contact','hire','github','guess','rps','pwd','date','uname','uptime','neofetch','cowsay','fortune','echo','startx','clear'];
+  var ALL_CMDS = ['help','whoami','about','ls','contact','hire','privacy','tos','legal','github','guess','rps','pwd','date','uname','uptime','neofetch','cowsay','fortune','echo','startx','clear'];
   function tabComplete(inputEl, term){
     var val = inputEl.value.toLowerCase();
     if (!val) return;
@@ -891,9 +909,11 @@ export function initBoxComputer(root: HTMLElement) {
     return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
   var ALLOWED_LINKS = (function () {
+    var linkedinEntry = contact.contactInfo.find(function (c) { return /linkedin/i.test(c.title); });
     var out = {
       github: IDENTITY.github,
       email: 'mailto:' + IDENTITY.email,
+      linkedin: (linkedinEntry && linkedinEntry.link) || 'https://www.linkedin.com/in/kazim-abbas-60b1b5257',
     };
     Object.keys(linksMap).forEach(function (name) {
       out['repo-' + repoSlug(name)] = linksMap[name];
@@ -924,6 +944,100 @@ export function initBoxComputer(root: HTMLElement) {
   var FEATURED_COUNT = 6;
   var featuredProjects = sortedProjects.slice(0, FEATURED_COUNT);
   var moreProjects = sortedProjects.slice(FEATURED_COUNT);
+
+  function renderLegalInline(text) {
+    return renderInlineHtml(text, {
+      resolveLink: function (href, label) {
+        var safeLabel = escapeHtml(label);
+        if (href.charAt(0) === '#') {
+          return '<a href="' + escapeHtml(href) + '">' + safeLabel + '</a>';
+        }
+        if (href === '/privacy') {
+          return '<a href="#" data-legal-tab="privacy">' + safeLabel + '</a>';
+        }
+        if (href === '/tos') {
+          return '<a href="#" data-legal-tab="tos">' + safeLabel + '</a>';
+        }
+        if (href.indexOf('mailto:') === 0) {
+          return '<a href="#" data-link="email">' + safeLabel + '</a>';
+        }
+        if (href.indexOf('github.com') !== -1) {
+          return '<a href="#" data-link="github">' + safeLabel + '</a>';
+        }
+        if (href.indexOf('linkedin.com') !== -1) {
+          return '<a href="#" data-link="linkedin">' + safeLabel + '</a>';
+        }
+        return null;
+      },
+    });
+  }
+  function renderLegalTable(table) {
+    return '<div class="legal-table-wrap"><table><thead><tr>' +
+      table.headers.map(function (h) { return '<th>' + escapeHtml(h) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      table.rows.map(function (row) {
+        return '<tr>' + row.map(function (cell) { return '<td>' + renderLegalInline(cell) + '</td>'; }).join('') + '</tr>';
+      }).join('') +
+      '</tbody></table></div>';
+  }
+  function renderLegalBlock(block) {
+    if (block.type === 'paragraph') return '<p>' + renderLegalInline(block.text) + '</p>';
+    if (block.type === 'subheading') return '<p class="legal-subhead">' + renderLegalInline(block.text) + '</p>';
+    if (block.type === 'list') {
+      var tag = block.ordered ? 'ol' : 'ul';
+      return '<' + tag + '>' + block.items.map(function (it) { return '<li>' + renderLegalInline(it) + '</li>'; }).join('') + '</' + tag + '>';
+    }
+    if (block.type === 'table') return renderLegalTable(block);
+    if (block.type === 'callout') {
+      return '<div class="card">' +
+        (block.title ? '<b>' + escapeHtml(block.title) + '</b>' : '') +
+        '<span>' + renderLegalInline(block.text) + '</span></div>';
+    }
+    return '';
+  }
+  function renderLegalDocHtml(doc) {
+    var tabsHtml =
+      '<div class="legal-tabs" role="tablist">' +
+      '  <button type="button" class="legal-tab' + (doc.slug === 'privacy' ? ' active' : '') + '" data-legal-tab="privacy">Privacy Policy</button>' +
+      '  <button type="button" class="legal-tab' + (doc.slug === 'tos' ? ' active' : '') + '" data-legal-tab="tos">Terms of Service</button>' +
+      '</div>';
+    var tocHtml =
+      '<div class="card"><b>Contents</b><ul class="legal-toc">' +
+      doc.sections.map(function (s) {
+        return '<li><a href="#' + escapeHtml(s.id) + '">' + escapeHtml(s.number + '. ' + s.title) + '</a></li>';
+      }).join('') +
+      '</ul></div>';
+    var sectionsHtml = doc.sections.map(function (s) {
+      var badge = s.audience ? ' <span class="pill">' + escapeHtml(s.audience) + '</span>' : '';
+      var bodyHtml = s.blocks.map(renderLegalBlock).join('');
+      var subsHtml = (s.subsections || []).map(function (sub) {
+        return '<h3 id="' + escapeHtml(sub.id) + '">' + escapeHtml(sub.number + ' ' + sub.title) + '</h3>' +
+          sub.blocks.map(renderLegalBlock).join('');
+      }).join('');
+      return '<hr><h2 id="' + escapeHtml(s.id) + '">' + escapeHtml(s.number + '. ' + s.title) + badge + '</h2>' + bodyHtml + subsHtml;
+    }).join('');
+
+    return tabsHtml +
+      '<span class="tag">// legal &middot; ' + escapeHtml(doc.slug) + '</span>' +
+      '<h1>' + escapeHtml(doc.title) + '</h1>' +
+      '<p class="legal-meta">Last updated: ' + escapeHtml(doc.lastUpdated) + ' &middot; Effective: ' + escapeHtml(doc.effectiveDate) + '</p>' +
+      doc.intro.map(function (p) { return '<p>' + renderLegalInline(p) + '</p>'; }).join('') +
+      (doc.notice ? '<div class="card"><b>' + escapeHtml(doc.notice.title) + '</b><span>' + renderLegalInline(doc.notice.text) + '</span></div>' : '') +
+      (doc.overviewTable ? renderLegalTable(doc.overviewTable) : '') +
+      tocHtml +
+      sectionsHtml +
+      '<hr><p>Related: <a href="#" data-legal-tab="' + escapeHtml(doc.relatedDoc.appTab) + '">' + escapeHtml(doc.relatedDoc.label) + ' &rarr;</a></p>';
+  }
+  var LEGAL_DOCS = {
+    privacy: {
+      addr: 'http://' + IDENTITY.host + '/privacy',
+      html: renderLegalDocHtml(PRIVACY_POLICY),
+    },
+    tos: {
+      addr: 'http://' + IDENTITY.host + '/tos',
+      html: renderLegalDocHtml(TERMS_OF_SERVICE),
+    },
+  };
 
   var PAGES = {
     about: {
@@ -1001,6 +1115,11 @@ export function initBoxComputer(root: HTMLElement) {
         }).join('') +
         '<hr><p>Reach out via <a href="#" data-app="contact">Contact</a> &middot; ' + IDENTITY.contactTags.slice(0, 4).join(' &middot; ') + '</p>',
     },
+    legal: {
+      title: 'Legal',
+      addr: LEGAL_DOCS.privacy.addr,
+      html: LEGAL_DOCS.privacy.html,
+    },
   };
 
   /* ================================================================
@@ -1011,6 +1130,8 @@ export function initBoxComputer(root: HTMLElement) {
       { name: 'about.md', type: 'file', app: 'about' },
       { name: 'contact.md', type: 'file', app: 'contact' },
       { name: 'hire.md', type: 'file', app: 'hire' },
+      { name: 'privacy.md', type: 'file', app: 'legal', tab: 'privacy' },
+      { name: 'terms.md', type: 'file', app: 'legal', tab: 'tos' },
       { name: 'projects', type: 'dir', children: [
         { name: 'readme.md', type: 'file', app: 'projects' },
       ] },
@@ -1105,7 +1226,7 @@ export function initBoxComputer(root: HTMLElement) {
         item.innerHTML = '<div class="glyph">' + (child.type === 'dir' ? '&#128193;' : '&#128196;') + '</div><span>' + child.name + '</span>';
         item.addEventListener('click', function(){
           if (child.type === 'dir') { stack.push(child); draw(); }
-          else openApp(child.app);
+          else openApp(child.app, child.tab ? { tab: child.tab } : undefined);
         });
         list.appendChild(item);
       });
@@ -1839,8 +1960,14 @@ export function initBoxComputer(root: HTMLElement) {
     if (id === 'simon') return 'Simon Says';
     return PAGES[id].title;
   }
-  function openApp(id){
-    if (openApps[id]) { bringToFront(openApps[id].win); return; }
+  function openApp(id, opts){
+    if (openApps[id]) {
+      bringToFront(openApps[id].win);
+      if (id === 'legal' && opts && opts.tab && openApps[id].setLegalTab) {
+        openApps[id].setLegalTab(opts.tab);
+      }
+      return;
+    }
     var isTerm = id === 'term';
     var win = makeWinChrome(appTitle(id));
     var small = isSmall();
@@ -1855,6 +1982,7 @@ export function initBoxComputer(root: HTMLElement) {
     var body = win.querySelector('.win-body');
     var termApi = null;
     var cleanup = null;
+    var setLegalTab = null;
     if (isTerm) {
       body.innerHTML = '<div class="win-term"><canvas></canvas>' +
         '<input class="typecatcher" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input" /></div>';
@@ -1905,6 +2033,9 @@ export function initBoxComputer(root: HTMLElement) {
       cleanup = buildSimon(body);
     } else {
       var page = PAGES[id];
+      var initialTab = (id === 'legal' && opts && opts.tab && LEGAL_DOCS[opts.tab]) ? opts.tab : 'privacy';
+      var activeAddr = id === 'legal' ? LEGAL_DOCS[initialTab].addr : page.addr;
+      var activeHtml = id === 'legal' ? LEGAL_DOCS[initialTab].html : page.html;
       body.innerHTML =
         '<div class="win-browser">' +
         '  <div class="browser-menubar"><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Bookmarks</span><span>Help</span></div>' +
@@ -1912,23 +2043,48 @@ export function initBoxComputer(root: HTMLElement) {
         '    <button class="bbtn" disabled title="Back"><span class="icon-mask icon-chevron-left"></span></button>' +
         '    <button class="bbtn" disabled title="Forward"><span class="icon-mask icon-chevron-right"></span></button>' +
         '    <button class="bbtn" id="bReload" title="Reload"><span class="icon-mask icon-reload"></span></button>' +
-        '    <div class="browser-addr-wrap"><span class="browser-addr-label">Location:</span><div class="browser-addr">' + page.addr + '</div></div>' +
+        '    <div class="browser-addr-wrap"><span class="browser-addr-label">Location:</span><div class="browser-addr">' + activeAddr + '</div></div>' +
         '    <div class="browser-throbber" id="bThrobber" aria-hidden="true"></div>' +
         '  </div>' +
-        '  <div class="browser-page">' + page.html + '</div>' +
+        '  <div class="browser-page">' + activeHtml + '</div>' +
         '  <div class="browser-status"><span id="bStatus">Done</span><span class="browser-status-zone">Internet zone</span></div>' +
         '</div>';
 
       var pageEl = body.querySelector('.browser-page');
+      var addrEl = body.querySelector('.browser-addr');
       var statusEl = body.querySelector('#bStatus');
       var throbberEl = body.querySelector('#bThrobber');
+      if (id === 'legal') {
+        setLegalTab = function (tab) {
+          var next = LEGAL_DOCS[tab] || LEGAL_DOCS.privacy;
+          activeAddr = next.addr;
+          addrEl.textContent = next.addr;
+          pageEl.innerHTML = next.html;
+          pageEl.scrollTop = 0;
+          statusEl.textContent = 'Done';
+        };
+      }
       // Links inside page content are inert unless explicitly wired: data-app
-      // jumps to another window inside the sim, data-link opens a real URL
-      // through the visitor's own browser, restricted to ALLOWED_LINKS.
+      // jumps to another window inside the sim, data-legal-tab switches Legal
+      // tabs, #anchor scrolls within the active page, and data-link opens a
+      // real URL through the visitor's browser, restricted to ALLOWED_LINKS.
       pageEl.addEventListener('click', function(e){
+        var tabTrigger = e.target.closest('[data-legal-tab]');
+        if (tabTrigger && setLegalTab) {
+          e.preventDefault();
+          setLegalTab(tabTrigger.getAttribute('data-legal-tab'));
+          return;
+        }
         var link = e.target.closest('a');
         if (!link) return;
         e.preventDefault();
+        var href = link.getAttribute('href') || '';
+        if (href.charAt(0) === '#' && href.length > 1) {
+          var anchorId = href.slice(1);
+          var target = pageEl.querySelector('[id="' + anchorId.replace(/"/g, '\\"') + '"]');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
         var appId = link.getAttribute('data-app');
         if (appId) { openApp(appId); return; }
         var linkKey = link.getAttribute('data-link');
@@ -1939,7 +2095,7 @@ export function initBoxComputer(root: HTMLElement) {
       if (id === 'contact') wireContactForm(body, statusEl);
       body.querySelector('#bReload').addEventListener('click', function(){
         throbberEl.classList.add('spin');
-        statusEl.textContent = 'Loading ' + page.addr + '...';
+        statusEl.textContent = 'Loading ' + activeAddr + '...';
         setTimeout(function(){
           throbberEl.classList.remove('spin');
           statusEl.textContent = 'Done';
@@ -1952,7 +2108,7 @@ export function initBoxComputer(root: HTMLElement) {
     makeDraggable(win, win.querySelector('.win-title'));
     makeResizable(win, win.querySelector('.win-resize'), termApi);
 
-    openApps[id] = { win: win, term: termApi, cleanup: cleanup };
+    openApps[id] = { win: win, term: termApi, cleanup: cleanup, setLegalTab: setLegalTab };
     syncTaskbar();
   }
   function closeApp(id){

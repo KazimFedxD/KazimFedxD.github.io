@@ -85,6 +85,14 @@ function SiteFooter() {
           <span className="font-mono text-primary">~</span> Kazim Abbas (FedxD) · {new Date().getFullYear()}
         </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <nav aria-label="Legal" className="flex items-center gap-4 font-mono text-xs">
+            <Link href="/privacy" className="transition-colors hover:text-foreground">
+              Privacy
+            </Link>
+            <Link href="/tos" className="transition-colors hover:text-foreground">
+              Terms
+            </Link>
+          </nav>
           <Link
             href={`${SITE_URL}?utm_source=seo_footer`}
             className="rounded-md border border-primary px-4 py-2 font-mono text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

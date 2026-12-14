@@ -21,6 +21,8 @@ const CORE_ROUTES: SitemapEntry[] = [
   { path: "/education", changeFrequency: "yearly", priority: 0.6 },
   { path: "/achievements", changeFrequency: "yearly", priority: 0.7 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.5 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/tos", changeFrequency: "yearly", priority: 0.3 },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

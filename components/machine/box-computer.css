@@ -240,6 +240,7 @@
 .rm-machine .icon-signal { --icon-url: url('/machine/icons/cellular-signal-3.svg'); }
 .rm-machine .icon-home { --icon-url: url('/machine/icons/home.svg'); }
 .rm-machine .icon-resume { --icon-url: url('/machine/icons/resume.svg'); }
+.rm-machine .icon-legal { --icon-url: url('/machine/icons/legal.svg'); }
 
 /* generic icon-mask utility for icons living outside the phosphor desktop
    (window chrome, the in-universe retro browser) - uses currentColor so it
@@ -346,7 +347,50 @@
 
 .rm-machine .browser-page h2 { font-family: var(--mono); font-size: 16px; margin: 22px 0 8px; color: #4a2018; }
 
+.rm-machine .browser-page h3 { font-family: var(--mono); font-size: 13.5px; margin: 16px 0 6px; color: #4a2018; }
+
 .rm-machine .browser-page .tag { font-family: var(--mono); font-size: 12px; color: #7a1210; letter-spacing: .12em; }
+
+.rm-machine .browser-page .legal-tabs {
+  display: flex; gap: 6px; margin: 0 0 16px; padding-bottom: 10px;
+  border-bottom: 1px solid #b8b19c;
+}
+.rm-machine .browser-page .legal-tab {
+  font-family: var(--mono); font-size: 12px; padding: 5px 12px;
+  border: 1px solid #b8b19c; background: #e8e3d3; color: #4a2018; cursor: pointer;
+}
+.rm-machine .browser-page .legal-tab:hover { background: #fbf9f2; }
+.rm-machine .browser-page .legal-tab.active {
+  border-color: #7a1210; background: #7a1210; color: #fbf9f2; font-weight: 700;
+}
+.rm-machine .browser-page .legal-meta {
+  font-family: var(--mono); font-size: 11.5px; color: #6a6558; margin: 0 0 12px;
+}
+.rm-machine .browser-page .legal-subhead {
+  font-family: var(--mono); font-size: 13px; font-weight: 700; color: #4a2018; margin: 12px 0 4px;
+}
+.rm-machine .browser-page .legal-toc {
+  margin: 6px 0 0; padding-left: 18px; columns: 2; column-gap: 20px;
+}
+.rm-machine .browser-page .legal-toc li { font-size: 12.5px; line-height: 1.6; break-inside: avoid; }
+
+.rm-machine .browser-page code {
+  font-family: var(--mono); font-size: 12px; background: #e5e0cf;
+  color: #3a1f18; padding: 1px 4px; border-radius: 2px; word-break: break-word;
+}
+
+.rm-machine .browser-page .legal-table-wrap { overflow-x: auto; margin: 10px 0 14px; max-width: 100%; }
+.rm-machine .browser-page table {
+  width: 100%; border-collapse: collapse; background: #fbf9f2;
+  border: 1px solid #b8b19c; font-size: 12.5px; line-height: 1.5;
+}
+.rm-machine .browser-page th,
+.rm-machine .browser-page td {
+  border: 1px solid #d4ceb9; padding: 6px 8px; text-align: left; vertical-align: top; color: #2a2a26;
+}
+.rm-machine .browser-page th {
+  font-family: var(--mono); font-size: 11px; color: #4a2018; background: #e8e3d3;
+}
 
 .rm-machine .browser-page p { font-size: 15px; line-height: 1.75; color: #2a2a26; max-width: 58ch; }
 
@@ -382,7 +426,8 @@
 
 .rm-machine .browser-page .pill { display: inline-block; font-family: var(--mono); font-size: 10.5px; border: 1px solid #b8b19c; color: #6a6558; padding: 1px 7px; margin: 2px 4px 2px 0; }
 
-.rm-machine .browser-page ul { padding-left: 20px; max-width: 58ch; }
+.rm-machine .browser-page ul,
+.rm-machine .browser-page ol { padding-left: 20px; max-width: 58ch; }
 
 .rm-machine .browser-page li { font-size: 14px; line-height: 1.8; color: #2a2a26; }
 
