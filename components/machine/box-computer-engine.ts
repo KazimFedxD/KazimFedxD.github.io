@@ -109,6 +109,111 @@ function renderMarkdown(text) {
   return out.join('\n');
 }
 
+// Structured Editorial Neon Bento renderer for `portfolio_data/content/about.ts`.
+// Keeps `about.ts` 100% as the single source of truth while turning intro prose
+// into a spotlight Story Card, year-led bullets into a glowing vertical Timeline,
+// number-led bullets into a Metric Spotlight strip, Core Values into numbered
+// Pillars, and `- **Title** — Desc` sections into 2-column Bento cards.
+function renderAboutSections(text) {
+  var lines = String(text || '').split(/\r?\n/);
+  var sections = [];
+  var current = { heading: null, lines: [] };
+
+  for (var i = 0; i < lines.length; i++) {
+    var hMatch = lines[i].trim().match(/^##\s+(.+)$/);
+    if (hMatch) {
+      if (current.heading || current.lines.some(function (l) { return l.trim(); })) {
+        sections.push(current);
+      }
+      current = { heading: hMatch[1].trim(), lines: [] };
+    } else {
+      current.lines.push(lines[i]);
+    }
+  }
+  if (current.heading || current.lines.some(function (l) { return l.trim(); })) {
+    sections.push(current);
+  }
+
+  return sections.map(function (sec) {
+    var body = sec.lines.join('\n').trim();
+    if (!body) return '';
+
+    // Opening intro prose -> elevated Editorial Spotlight Story Card
+    if (!sec.heading) {
+      return '<div class="bio-story">' + renderMarkdown(body) + '</div>';
+    }
+
+    var nonEmpty = sec.lines.map(function (l) { return l.trim(); }).filter(Boolean);
+    var allBullets = nonEmpty.length > 0 && nonEmpty.every(function (l) { return /^[-*]\s+/.test(l); });
+
+    if (allBullets) {
+      var parsed = nonEmpty.map(function (l) {
+        var content = l.replace(/^[-*]\s+/, '');
+        var pair = content.match(/^\*\*(.+?)\*\*\s*(?:—|–|-|:)\s*(.+)$/);
+        if (pair) return { head: pair[1].trim(), tail: pair[2].trim(), sep: true };
+        var leadBold = content.match(/^\*\*(.+?)\*\*\s+(.+)$/);
+        if (leadBold) return { head: leadBold[1].trim(), tail: leadBold[2].trim(), sep: false };
+        return null;
+      });
+
+      if (parsed.every(Boolean)) {
+        // Year-led items -> Glowing Vertical Journey Timeline
+        var isTimeline = parsed.every(function (p) { return /^\d{4}(?:\s*[-–—]\s*(?:\d{4}|Present))?$/i.test(p.head); });
+        if (isTimeline) {
+          return '<h2>' + escapeHtml(sec.heading) + '</h2><div class="timeline">' +
+            parsed.map(function (p) {
+              return '<div class="timeline-item">' +
+                '<span class="timeline-year">' + escapeHtml(p.head) + '</span>' +
+                '<p class="timeline-text">' + renderInlineHtml(p.tail) + '</p>' +
+                '</div>';
+            }).join('') +
+            '</div>';
+        }
+
+        // Stat/number-led items -> Metric Spotlight Strip
+        var isMetrics = parsed.every(function (p) { return /^[\d,]+[\+%kKmM]*$/.test(p.head); });
+        if (isMetrics) {
+          return '<h2>' + escapeHtml(sec.heading) + '</h2><div class="metric-strip">' +
+            parsed.map(function (p) {
+              return '<div class="metric-card">' +
+                '<span class="metric-val">' + escapeHtml(p.head) + '</span>' +
+                '<p class="metric-desc">' + renderInlineHtml(p.tail) + '</p>' +
+                '</div>';
+            }).join('') +
+            '</div>';
+        }
+
+        // Values -> Numbered Pillar Grid
+        if (/value/i.test(sec.heading)) {
+          return '<h2>' + escapeHtml(sec.heading) + '</h2><div class="pillar-grid">' +
+            parsed.map(function (p, idx) {
+              var num = (idx < 9 ? '0' : '') + (idx + 1);
+              return '<div class="pillar-card">' +
+                '<span class="pillar-num">' + num + '</span>' +
+                '<div class="pillar-title">' + escapeHtml(p.head) + '</div>' +
+                '<p class="pillar-desc">' + renderInlineHtml(p.tail) + '</p>' +
+                '</div>';
+            }).join('') +
+            '</div>';
+        }
+
+        // Default structured list -> 2-Column Editorial Neon Bento Grid
+        return '<h2>' + escapeHtml(sec.heading) + '</h2><div class="bento-grid">' +
+          parsed.map(function (p) {
+            return '<div class="bento-card">' +
+              '<div class="bento-head"><span class="bento-dot" aria-hidden="true"></span>' +
+              '<span class="bento-title">' + escapeHtml(p.head) + '</span></div>' +
+              '<p class="bento-desc">' + renderInlineHtml(p.tail) + '</p>' +
+              '</div>';
+          }).join('') +
+          '</div>';
+      }
+    }
+
+    return '<h2>' + escapeHtml(sec.heading) + '</h2>' + renderMarkdown(body);
+  }).join('');
+}
+
 var IDENTITY = {
   name: homeJson.header.name,                                                            // "Kazim Abbas"
   handle: String(homeJson.header.name || '').split(/\s+/)[0].toLowerCase() || 'kazim',  // first token, lowercased
@@ -1106,7 +1211,7 @@ export function initBoxComputer(root: HTMLElement) {
     }
     if (block.type === 'table') return renderLegalTable(block);
     if (block.type === 'callout') {
-      return '<div class="app-card">' +
+      return '<div class="app-card app-card-accent">' +
         (block.title ? '<div class="app-card-title">' + escapeHtml(block.title) + '</div>' : '') +
         '<p class="app-card-desc">' + renderLegalInline(block.text) + '</p></div>';
     }
@@ -1141,7 +1246,7 @@ export function initBoxComputer(root: HTMLElement) {
       '  <p class="legal-meta">Last updated: ' + escapeHtml(doc.lastUpdated) + ' &middot; Effective: ' + escapeHtml(doc.effectiveDate) + '</p>' +
       '</div>' +
       doc.intro.map(function (p) { return '<p>' + renderLegalInline(p) + '</p>'; }).join('') +
-      (doc.notice ? '<div class="app-card"><div class="app-card-title">' + escapeHtml(doc.notice.title) + '</div><p class="app-card-desc">' + renderLegalInline(doc.notice.text) + '</p></div>' : '') +
+      (doc.notice ? '<div class="app-card app-card-accent"><div class="app-card-title">' + escapeHtml(doc.notice.title) + '</div><p class="app-card-desc">' + renderLegalInline(doc.notice.text) + '</p></div>' : '') +
       (doc.overviewTable ? renderLegalTable(doc.overviewTable) : '') +
       tocHtml +
       sectionsHtml +
@@ -1165,6 +1270,20 @@ export function initBoxComputer(root: HTMLElement) {
     }).join('') +
     '</div>';
 
+  var skillStatsHtml =
+    '<div class="stat-grid">' +
+    (skills.stats || []).map(function (s) {
+      return '<div class="stat-tile"><span class="stat-val">' + escapeHtml(s.value) + '</span><span class="stat-lbl">' + escapeHtml(s.label) + '</span></div>';
+    }).join('') +
+    '</div>';
+
+  function skillTierLabel(pct) {
+    if (pct >= 90) return 'Expert';
+    if (pct >= 80) return 'Advanced';
+    if (pct >= 70) return 'Proficient';
+    return 'Core';
+  }
+
   var PAGES = {
     about: {
       title: 'About Me',
@@ -1179,22 +1298,31 @@ export function initBoxComputer(root: HTMLElement) {
         '  <p class="app-lead">' + escapeHtml(IDENTITY.summary) + '</p>' +
         statsGridHtml +
         '</div>' +
-        renderMarkdown(aboutRaw) +
+        renderAboutSections(aboutRaw) +
         '<h2>Experience</h2><div class="app-stack">' +
         experience.experiences.map(function (e) {
+          var currentPill = e.current ? '<span class="app-live-dot">Current</span>' : '';
+          var techHtml = (e.tech && e.tech.length)
+            ? '<div class="app-pills">' + e.tech.map(function (t) { return '<span class="pill">' + escapeHtml(t) + '</span>'; }).join('') + '</div>'
+            : '';
           return '<div class="app-card">' +
-            '<div class="app-card-head"><div class="app-card-title">' + escapeHtml(e.role) + ' &mdash; ' + escapeHtml(e.company) + '</div>' +
+            '<div class="app-card-head"><div class="app-card-title">' + escapeHtml(e.role) + ' &mdash; ' + escapeHtml(e.company) + ' ' + currentPill + '</div>' +
             '<span class="app-card-meta">' + escapeHtml(e.period) + ' &middot; ' + escapeHtml(e.location) + '</span></div>' +
             '<p class="app-card-desc">' + escapeHtml(e.description) + '</p>' +
+            techHtml +
             '</div>';
         }).join('') +
         '</div>' +
         '<h2>Highlights &amp; Awards</h2><div class="app-stack">' +
         achievements.achievements.map(function (a) {
-          return '<div class="app-card">' +
+          var bullets = (a.highlights && a.highlights.length)
+            ? '<ul class="app-card-list">' + a.highlights.slice(0, 3).map(function (h) { return '<li>' + escapeHtml(h) + '</li>'; }).join('') + '</ul>'
+            : '';
+          return '<div class="app-card app-card-accent">' +
             '<div class="app-card-head"><div class="app-card-title">' + escapeHtml(a.title) + '</div>' +
             '<span class="app-badge">' + escapeHtml(a.position) + ' &middot; ' + escapeHtml(a.year) + '</span></div>' +
             '<p class="app-card-desc">' + escapeHtml(a.description) + '</p>' +
+            bullets +
             '</div>';
         }).join('') +
         '</div>' +
@@ -1218,25 +1346,34 @@ export function initBoxComputer(root: HTMLElement) {
         '<div class="contact-grid">' +
         contact.contactInfo.map(function (c) {
           var kind = /email/i.test(c.title) ? 'email' : /github/i.test(c.title) ? 'github' : /linkedin/i.test(c.title) ? 'linkedin' : null;
+          var iconCls = kind === 'email' ? 'icon-mail' : kind === 'github' ? 'icon-code' : 'icon-user';
           var anchor = kind
             ? '<a href="#" data-link="' + kind + '">' + escapeHtml(c.title) + ' &nearr;</a>'
             : '<a href="' + escapeHtml(c.link) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(c.title) + ' &nearr;</a>';
-          return '<div class="app-card"><div class="app-card-title">' + anchor + '</div><span class="app-card-meta">' + escapeHtml(c.value) + '</span></div>';
+          return '<div class="app-card contact-card">' +
+            '<span class="contact-icon-badge" aria-hidden="true"><span class="icon-mask ' + iconCls + '"></span></span>' +
+            '<div class="app-card-title">' + anchor + '</div>' +
+            '<span class="app-card-meta">' + escapeHtml(c.value) + '</span>' +
+            '</div>';
         }).join('') +
         '</div>' +
         '<h2>Send a Message</h2>' +
         '<form class="contact-form" id="contactForm" novalidate>' +
           '<div class="form-row">' +
-            '<input type="text" name="user_name" placeholder="Your name" required aria-label="Name" />' +
-            '<input type="email" name="email" placeholder="you@example.com" required aria-label="Email" />' +
+            '<div class="contact-field"><label for="cfName">Name</label><input id="cfName" type="text" name="user_name" placeholder="Your name" required /></div>' +
+            '<div class="contact-field"><label for="cfEmail">Email</label><input id="cfEmail" type="email" name="email" placeholder="you@example.com" required /></div>' +
           '</div>' +
-          '<input type="text" name="subject" placeholder="Subject (optional)" aria-label="Subject" />' +
-          '<textarea name="message" placeholder="Tell me about the role, project, or idea..." rows="5" required aria-label="Message"></textarea>' +
+          '<div class="contact-field"><label for="cfSubj">Subject</label><input id="cfSubj" type="text" name="subject" placeholder="Role, project, or collaboration (optional)" /></div>' +
+          '<div class="contact-field"><label for="cfMsg">Message</label><textarea id="cfMsg" name="message" placeholder="Tell me about the role, project, or idea..." rows="5" required></textarea></div>' +
           '<div class="form-actions">' +
             '<button type="submit" class="app-btn app-btn-primary">Send Message &rarr;</button>' +
             '<span class="form-status" id="contactStatus" aria-live="polite"></span>' +
           '</div>' +
         '</form>' +
+        '<h2>Open To</h2>' +
+        '<div class="app-pills">' +
+        IDENTITY.contactTags.map(function (t) { return '<span class="pill">' + escapeHtml(t) + '</span>'; }).join('') +
+        '</div>' +
         '<hr><p class="legal-meta">Based in ' + escapeHtml(IDENTITY.location) + ' &middot; ' + escapeHtml(IDENTITY.responseTime) + '</p>',
     },
     hire: {
@@ -1250,17 +1387,20 @@ export function initBoxComputer(root: HTMLElement) {
         '  </div>' +
         '  <h1>Skills &amp; Toolkit</h1>' +
         '  <p class="app-lead">' + escapeHtml(skills.header && skills.header.subtitle ? skills.header.subtitle : IDENTITY.summary) + '</p>' +
+        skillStatsHtml +
         '  <div class="app-actions">' +
         '    <a class="app-btn app-btn-primary" href="/resume.pdf" download rel="noopener noreferrer">Download resume.pdf</a>' +
         '    <a class="app-btn" href="#" data-app="contact">Contact Me &rarr;</a>' +
         '  </div>' +
         '</div>' +
         skills.categories.map(function (cat) {
-          return '<h2>' + escapeHtml(cat.title) + '</h2><div class="skill-grid">' +
+          return '<h2>' + escapeHtml(cat.title) + ' <span class="sec-count">' + cat.skills.length + '</span></h2><div class="skill-grid">' +
             cat.skills.map(function (s) {
               var pct = Math.max(0, Math.min(100, Number(s.level) || 0));
+              var ico = s.icon ? '<span class="skill-ico" aria-hidden="true">' + escapeHtml(s.icon) + '</span>' : '';
               return '<div class="skill-item">' +
-                '<div class="skill-head"><span>' + escapeHtml(s.name) + '</span><span class="skill-pct">' + pct + '%</span></div>' +
+                '<div class="skill-head"><span class="skill-name-wrap">' + ico + '<span>' + escapeHtml(s.name) + '</span></span>' +
+                '<span class="skill-right"><span class="skill-tier">' + skillTierLabel(pct) + '</span><span class="skill-pct">' + pct + '%</span></span></div>' +
                 '<div class="skill-bar"><div class="skill-fill" style="width:' + pct + '%"></div></div>' +
                 '</div>';
             }).join('') +

@@ -265,3 +265,15 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *Keeping Projects inline inside `PAGES.projects` in `box-computer-engine.ts`.* Unmaintainable for a multi-view app with search, history stack, 4 layout heroes, 6 normalized tabs, and a keyboard-navigable lightbox.
 - *One uniform theme/layout for all project detail pages.* Missed the goal of letting each project feel like its own branded mini-page inside the Projects app.
 - *Single long scroll page for 1000-line `*-data.js` bundles.* Overwhelming scroll walls; dynamic themed section tabs keep navigation crisp and hide empty tabs automatically.
+
+## 2026-12-14 23:12 — Editorial Neon Bento Readability & Visual Polish Overhaul
+
+**Decision:** Upgrade all FX-01 desktop content apps (`About Me`, `Hire Me`, `Contact`, `Legal`, and `Projects` detail pages) to an **Editorial Neon Bento** presentation by lifting text contrast (`--text-primary: #f7f5ff`, `--text-secondary: #e2ddf3`, `14.5–15px` body copy), adding luminous keyword highlights on `<strong>`/`<b>`, replacing flat stacked bullet lists in `About Me` with a smart data-driven `renderAboutSections()` mapper (Story Card, 2-column Bento Grid, Numbered Pillars, Glowing Vertical Journey Timeline, 3-column Metric Spotlight) directly from `portfolio_data/content/about.ts`, surfacing `skills.stats`, `s.icon`, and proficiency tiers in `Hire Me`, adding channel icons/labels/`Open To` tags in `Contact`, and adding subtle hover-reactive polish across cards in `box-computer.css` and `projects-app.css`.
+
+**Why:**
+- Muted `13–13.75px` `#bbb2d6` copy and 4 consecutive plain `<ul>` bullet lists made dark-mode reading feel dense and fatiguing compared to the old high-contrast cream paper view.
+- Transforming `about.ts` sections dynamically at render time keeps `portfolio_data/content/about.ts` as the single source of truth (no duplicated prose or schema churn) while turning every section into a scannable, eye-catching visual module.
+
+**Rejected:**
+- *Rewriting/cutting down the user's real bio copy.* Preserving all real facts while upgrading contrast, rhythm, and visual modules keeps the portfolio substantive and effortless to scan.
+- *Switching back to a light/cream background.* Breaking the Modern Linux Glass purple + emerald workstation identity was unnecessary once dark-mode typography contrast and visual structure were fixed.

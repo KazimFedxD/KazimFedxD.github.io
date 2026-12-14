@@ -281,14 +281,14 @@
 
 .rm-machine .proj-card-desc {
   margin: 0;
-  font-size: 12.75px;
-  line-height: 1.55;
-  color: var(--text-secondary);
+  font-size: 13.25px;
+  line-height: 1.58;
+  color: #dcd6f0;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: calc(1.55em * 3);
+  min-height: calc(1.58em * 3);
 }
 
 .rm-machine .proj-card-tech {
@@ -508,19 +508,22 @@
 }
 
 .rm-machine .pd-title {
-  margin: 4px 0 6px;
-  font-size: 24px;
+  margin: 4px 0 8px;
+  font-size: 26px;
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
   line-height: 1.18;
-  color: #fff;
+  background: linear-gradient(135deg, #ffffff 0%, #eae4ff 62%, var(--p-accent-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .rm-machine .pd-lead {
-  margin: 0 0 10px;
-  font-size: 13.75px;
-  line-height: 1.62;
-  color: #cec8e3;
+  margin: 0 0 12px;
+  font-size: 14.75px;
+  line-height: 1.68;
+  color: #eae6f8;
   max-width: 62ch;
 }
 
@@ -798,31 +801,32 @@
 }
 
 .rm-machine .pd-section {
-  margin-bottom: 22px;
+  margin-bottom: 26px;
 }
 
 .rm-machine .pd-sec-title {
-  margin: 0 0 12px;
-  font-size: 15px;
+  margin: 0 0 13px;
+  font-size: 16px;
   font-weight: 700;
   color: #fff;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 
 .rm-machine .pd-sec-title::before {
   content: "";
-  width: 3px;
-  height: 15px;
+  width: 3.5px;
+  height: 16px;
   border-radius: 99px;
   background: linear-gradient(180deg, var(--p-accent), var(--p-accent-2));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--p-accent) 50%, transparent);
 }
 
 .rm-machine .pd-sub-title {
-  margin: 16px 0 10px;
-  font-size: 13.5px;
-  font-weight: 600;
+  margin: 18px 0 10px;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--p-accent-2);
 }
 
@@ -830,30 +834,39 @@
 .rm-machine .pd-stack-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
+  gap: 12px;
 }
 
 .rm-machine .pd-feature-stack {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
 }
 
 .rm-machine .pd-card {
-  padding: 14px 16px;
-  border-radius: 10px;
+  padding: 16px 18px;
+  border-radius: 11px;
   border: 1px solid var(--p-border);
-  background: var(--p-surface);
+  background:
+    radial-gradient(85% 75% at 100% 0%, color-mix(in srgb, var(--p-accent) 9%, transparent), transparent 62%),
+    var(--p-surface);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
+  transition: border-color 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+}
+
+.rm-machine .pd-card:hover {
+  border-color: color-mix(in srgb, var(--p-accent) 55%, var(--p-border));
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
 }
 
 .rm-machine .pd-card-highlight {
   background:
-    linear-gradient(135deg, color-mix(in srgb, var(--p-accent) 14%, transparent), transparent 65%),
+    linear-gradient(135deg, color-mix(in srgb, var(--p-accent) 18%, transparent), transparent 65%),
     var(--p-surface);
-  border-color: color-mix(in srgb, var(--p-accent) 42%, transparent);
+  border-color: color-mix(in srgb, var(--p-accent) 46%, transparent);
 }
 
 .rm-machine .pd-card-top {
@@ -870,46 +883,55 @@
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--p-accent);
 }
 
 .rm-machine .pd-card-title {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15.25px;
   font-weight: 700;
   color: #fff;
 }
 
 .rm-machine .pd-text {
   margin: 0;
-  font-size: 13.25px;
-  line-height: 1.62;
-  color: #cbc5e0;
+  font-size: 14.5px;
+  line-height: 1.74;
+  color: #e6e2f5;
+}
+
+.rm-machine .pd-text strong,
+.rm-machine .pd-list strong {
+  color: #ffffff;
+  font-weight: 600;
+  background: linear-gradient(180deg, transparent 64%, color-mix(in srgb, var(--p-accent) 24%, transparent) 64%);
+  padding: 0 2px;
+  border-radius: 3px;
 }
 
 .rm-machine .pd-text-lg {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .rm-machine .pd-muted {
   margin: 0 0 10px;
-  font-size: 12px;
-  color: #9890b3;
+  font-size: 12.5px;
+  color: #b4accf;
 }
 
 .rm-machine .pd-list {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 19px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
 }
 
 .rm-machine .pd-list li {
-  font-size: 13px;
-  line-height: 1.58;
-  color: #cbc5e0;
+  font-size: 14.25px;
+  line-height: 1.7;
+  color: #e6e2f5;
 }
 
 .rm-machine .pd-list li::marker {
@@ -971,11 +993,17 @@
 
 .rm-machine .pd-flow-step {
   display: flex;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 13px;
+  padding: 14px 16px;
   border-radius: 10px;
   border: 1px solid var(--p-border);
   background: var(--p-surface);
+  transition: border-color 0.15s ease, transform 0.14s ease;
+}
+
+.rm-machine .pd-flow-step:hover {
+  border-color: color-mix(in srgb, var(--p-accent) 50%, var(--p-border));
+  transform: translateX(2px);
 }
 
 .rm-machine .pd-step-num {
@@ -1002,13 +1030,16 @@
 }
 
 .rm-machine .pd-why {
-  padding: 8px 11px;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--p-accent) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--p-accent) 24%, transparent);
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: #e4e0f5;
+  padding: 10px 13px;
+  border-radius: 8px;
+  border-left: 3px solid var(--p-accent);
+  background: color-mix(in srgb, var(--p-accent) 12%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--p-accent) 24%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--p-accent) 24%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--p-accent) 24%, transparent);
+  font-size: 13.75px;
+  line-height: 1.64;
+  color: #efeafd;
 }
 
 .rm-machine .pd-subblock {
@@ -1180,13 +1211,18 @@
 }
 
 .rm-machine .pd-cmd-row {
-  padding: 11px 13px;
-  border-radius: 9px;
+  padding: 12px 15px;
+  border-radius: 10px;
   border: 1px solid var(--p-border);
   background: var(--p-surface);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+  transition: border-color 0.14s ease;
+}
+
+.rm-machine .pd-cmd-row:hover {
+  border-color: color-mix(in srgb, var(--p-accent) 48%, var(--p-border));
 }
 
 .rm-machine .pd-cmd-top {
