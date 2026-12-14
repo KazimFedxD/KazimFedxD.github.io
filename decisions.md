@@ -2,6 +2,16 @@
 
 A log of meaningful decisions made in this codebase, newest first. Each entry explains the call, the reasoning, and what was rejected.
 
+## 2026-12-14 18:20 — Knowledge graph scoped to source dirs; AST id convention enforced
+**Decision:** Run the `graphify` pipeline over `app/ components/ lib/ scripts/ config/ data/ portfolio_data/` (73 files / ~94K words) rather than the whole repo (521 files / ~1.86M words). After extraction, re-derive every semantic node id from its source file against the AST id list so the two passes merge instead of producing ghost duplicates. Land `graphify-out/` in the repo and gitignore it, same as `out/` and `.next/`.
+**Why:** The full corpus tripped the 500-file threshold, and 201 of those 521 files were `.claude/` agent config (111) and `public/` media (90) — neither carries knowledge worth extracting, and the 141 images would each need their own vision chunk. The id remediation was not optional: the semantic subagents had been seeded with a hand-written id table that was wrong for 13 files (`animation_ease` vs AST's `lib_animation_ease`, `route_txt` vs `content_txt_route`/`llms_txt_route`, `constants_site_url` vs `config_constants_site_url`), leaving 83 node ids and 98 edge endpoints misnamed. Without the fix the merged graph would have carried two parallel sets of nodes for the same symbol.
+**Rejected:**
+- *Run the whole repo.* Same knowledge, ~20x the token cost, and the extra 201 files are agent config and images. The graph would be noisier, not richer.
+- *Include `projects/` (222 files).* It holds the human-authored case-study prose and is arguably the richest content in the repo, but it is the long tail — the source dirs are what an "how does this work" question actually traverses.
+- *Trust the semantic agents' ids and let the merge dedupe.* The merge dedupes by exact id, so a misnamed id does not collapse — it creates a second node for the same symbol and splits the community it belongs to. The fix belongs upstream of the merge.
+- *Commit `graphify-out/` including the 608 KB semantic cache.* The cache is what makes `graphify update` cheap, but it is a local speedup, not a deliverable. It stays out of version control.
+- *Fix the dead modules the graph surfaced (`lib/animation.ts`, `lib/utils.ts`, `data/skills.ts` — zero importers; and the duplicated skills taxonomy in `config/constants.ts` vs `data/skills.ts`).* Out of scope for a graph run. Recorded as findings, not acted on.
+
 ## 2026-10-17 21:30 — Static-export migration: dropped dynamic runtime
 **Decision:** Set `output: "export"` + `images.unoptimized: true` in `next.config.mjs`, mark every dynamic API route `force-static`, delete the unused `/api/github` parent route, ignore `out/` and add `public/.nojekyll`. Three routes stay as dynamic (`/api/avatar`, `/api/cron/revalidate`, `/api/csp-report`) and silently don't ship — they have no caller on the static site that would notice.
 **Why:** The `scripts/deploy.sh` `git subtree push --prefix out` step needed `out/` to exist. `next build` only writes there with `output: "export"`. Static export is the only deploy target that works on GitHub Pages without a server, which is the whole point of the gh-pages branch.
