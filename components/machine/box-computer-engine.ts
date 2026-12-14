@@ -39,34 +39,72 @@ import emailjs from '@emailjs/browser';
 // the imports above; this one is infra (deploy target), not portfolio content.
 var BRAND_HOST = 'fedxd.net';
 
-// ponytail: minimal md→html for about content. Handles exactly the syntax used in
-// `portfolio_data/content/about` (## / ###, **bold**, - bullets, > quotes)
-// and ignores everything else. Larger feature surface = bigger surface area
-// for parsing bugs; the file is small and stable, so this is enough.
-function mdInline(text) {
+// Markdown -> HTML renderer for portfolio prose (e.g. `portfolio_data/content/about`).
+// Handles #, ##, ###, #### headings, grouped <p> paragraphs, > blockquotes,
+// nested - / * bullet lists, and inline **bold**, *italic*, `code`, [links](url)
+// via the shared `renderInlineHtml()` helper.
+function renderMarkdown(text) {
   var lines = String(text || '').split(/\r?\n/);
   var out = [];
-  var listOpen = false;
-  for (var i = 0; i < lines.length; i++) {
-    var raw = lines[i];
-    var line = raw
-      .replace(/^###\s+(.+)$/, '<h3>$1</h3>')
-      .replace(/^##\s+(.+)$/, '<h4>$1</h4>')
-      .replace(/^>\s*(.*)$/, '<i>$1</i>')
-      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-    if (/^\s*-\s+/.test(raw)) {
-      if (!listOpen) { out.push('<ul>'); listOpen = true; }
-      out.push('<li>' + line.replace(/^\s*-\s+/, '') + '</li>');
-    } else {
-      if (listOpen) { out.push('</ul>'); listOpen = false; }
-      if (line.trim() === '') {
-        // paragraph break (caller can decide if they want one)
-      } else {
-        out.push(line);
-      }
+  var paraBuf = [];
+  var listDepth = 0;
+
+  function flushPara() {
+    if (!paraBuf.length) return;
+    out.push('<p>' + renderInlineHtml(paraBuf.join(' ')) + '</p>');
+    paraBuf = [];
+  }
+  function closeLists(targetDepth) {
+    while (listDepth > targetDepth) {
+      out.push('</ul>');
+      listDepth--;
     }
   }
-  if (listOpen) out.push('</ul>');
+
+  for (var i = 0; i < lines.length; i++) {
+    var raw = lines[i];
+    var trimmed = raw.trim();
+
+    if (!trimmed) {
+      flushPara();
+      closeLists(0);
+      continue;
+    }
+
+    var headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (headingMatch) {
+      flushPara();
+      closeLists(0);
+      var level = headingMatch[1].length;
+      var tag = level <= 2 ? 'h2' : level === 3 ? 'h3' : 'h4';
+      out.push('<' + tag + '>' + renderInlineHtml(headingMatch[2]) + '</' + tag + '>');
+      continue;
+    }
+
+    var quoteMatch = trimmed.match(/^>\s*(.+)$/);
+    if (quoteMatch) {
+      flushPara();
+      closeLists(0);
+      out.push('<blockquote>' + renderInlineHtml(quoteMatch[1]) + '</blockquote>');
+      continue;
+    }
+
+    var listMatch = raw.match(/^(\s*)[-*]\s+(.+)$/);
+    if (listMatch) {
+      flushPara();
+      var depth = listMatch[1].length >= 2 ? 2 : 1;
+      while (listDepth < depth) { out.push('<ul>'); listDepth++; }
+      closeLists(depth);
+      out.push('<li>' + renderInlineHtml(listMatch[2].trim()) + '</li>');
+      continue;
+    }
+
+    closeLists(0);
+    paraBuf.push(trimmed);
+  }
+
+  flushPara();
+  closeLists(0);
   return out.join('\n');
 }
 
@@ -933,12 +971,12 @@ export function initBoxComputer(root: HTMLElement) {
   // strings to data.
   function projectCardHtml(p) {
     var slug = repoSlug(p.title);
-    var badge = p.badge ? ' <i>' + p.badge + '</i>' : '';
-    var titleHtml = '<b><a href="#" data-link="repo-' + slug + '">' + p.title + '</a></b>' + badge;
-    var techPills = '<div>' + (p.tech || []).map(function (t) {
-      return '<span class="pill">' + t + '</span>';
+    var badge = p.badge ? '<span class="app-badge">' + escapeHtml(p.badge) + '</span>' : '';
+    var titleHtml = '<div class="app-card-head"><div class="app-card-title"><a href="#" data-link="repo-' + slug + '">' + escapeHtml(p.title) + ' &nearr;</a></div></div>';
+    var techPills = '<div class="app-pills">' + (p.tech || []).slice(0, 6).map(function (t) {
+      return '<span class="pill">' + escapeHtml(t) + '</span>';
     }).join('') + '</div>';
-    return '<div class="card">' + titleHtml + '<span>' + p.description + '</span>' + techPills + '</div>';
+    return '<div class="app-card">' + titleHtml + badge + '<p class="app-card-desc">' + escapeHtml(p.description) + '</p>' + techPills + '</div>';
   }
   var sortedProjects = getSortedProjects();
   var FEATURED_COUNT = 6;
@@ -989,9 +1027,9 @@ export function initBoxComputer(root: HTMLElement) {
     }
     if (block.type === 'table') return renderLegalTable(block);
     if (block.type === 'callout') {
-      return '<div class="card">' +
-        (block.title ? '<b>' + escapeHtml(block.title) + '</b>' : '') +
-        '<span>' + renderLegalInline(block.text) + '</span></div>';
+      return '<div class="app-card">' +
+        (block.title ? '<div class="app-card-title">' + escapeHtml(block.title) + '</div>' : '') +
+        '<p class="app-card-desc">' + renderLegalInline(block.text) + '</p></div>';
     }
     return '';
   }
@@ -1002,7 +1040,7 @@ export function initBoxComputer(root: HTMLElement) {
       '  <button type="button" class="legal-tab' + (doc.slug === 'tos' ? ' active' : '') + '" data-legal-tab="tos">Terms of Service</button>' +
       '</div>';
     var tocHtml =
-      '<div class="card"><b>Contents</b><ul class="legal-toc">' +
+      '<div class="app-card"><div class="app-card-title">Contents</div><ul class="legal-toc">' +
       doc.sections.map(function (s) {
         return '<li><a href="#' + escapeHtml(s.id) + '">' + escapeHtml(s.number + '. ' + s.title) + '</a></li>';
       }).join('') +
@@ -1018,11 +1056,13 @@ export function initBoxComputer(root: HTMLElement) {
     }).join('');
 
     return tabsHtml +
-      '<span class="tag">// legal &middot; ' + escapeHtml(doc.slug) + '</span>' +
-      '<h1>' + escapeHtml(doc.title) + '</h1>' +
-      '<p class="legal-meta">Last updated: ' + escapeHtml(doc.lastUpdated) + ' &middot; Effective: ' + escapeHtml(doc.effectiveDate) + '</p>' +
+      '<div class="app-hero">' +
+      '  <span class="app-kicker">// legal &middot; ' + escapeHtml(doc.slug) + '</span>' +
+      '  <h1>' + escapeHtml(doc.title) + '</h1>' +
+      '  <p class="legal-meta">Last updated: ' + escapeHtml(doc.lastUpdated) + ' &middot; Effective: ' + escapeHtml(doc.effectiveDate) + '</p>' +
+      '</div>' +
       doc.intro.map(function (p) { return '<p>' + renderLegalInline(p) + '</p>'; }).join('') +
-      (doc.notice ? '<div class="card"><b>' + escapeHtml(doc.notice.title) + '</b><span>' + renderLegalInline(doc.notice.text) + '</span></div>' : '') +
+      (doc.notice ? '<div class="app-card"><div class="app-card-title">' + escapeHtml(doc.notice.title) + '</div><p class="app-card-desc">' + renderLegalInline(doc.notice.text) + '</p></div>' : '') +
       (doc.overviewTable ? renderLegalTable(doc.overviewTable) : '') +
       tocHtml +
       sectionsHtml +
@@ -1039,81 +1079,135 @@ export function initBoxComputer(root: HTMLElement) {
     },
   };
 
+  var statsGridHtml =
+    '<div class="stat-grid">' +
+    (homeJson.stats || []).map(function (s) {
+      return '<div class="stat-tile"><span class="stat-val">' + escapeHtml(s.value) + '</span><span class="stat-lbl">' + escapeHtml(s.label) + '</span></div>';
+    }).join('') +
+    '</div>';
+
   var PAGES = {
     about: {
       title: 'About Me',
       addr: 'http://' + IDENTITY.host + '/about.html',
       html:
-        '<span class="tag">// about</span><h1>' + IDENTITY.name + '</h1>' +
-        '<p>' + IDENTITY.summary + '</p>' +
-        '<h2>Bio</h2>' + mdInline(aboutRaw) +
-        '<h2>Where I&rsquo;ve been</h2>' +
+        '<div class="app-hero">' +
+        '  <div class="app-hero-top">' +
+        '    <span class="app-kicker">// about</span>' +
+        '    <span class="app-status-pill">Open to Remote Backend Roles</span>' +
+        '  </div>' +
+        '  <h1>' + escapeHtml(IDENTITY.name) + '</h1>' +
+        '  <p class="app-lead">' + escapeHtml(IDENTITY.summary) + '</p>' +
+        statsGridHtml +
+        '</div>' +
+        renderMarkdown(aboutRaw) +
+        '<h2>Experience</h2><div class="app-stack">' +
         experience.experiences.map(function (e) {
-          return '<div class="card"><b>' + e.role + ' &mdash; ' + e.company + '</b><span>' + e.period + ' &middot; ' + e.location + '<br/>' + e.description + '</span></div>';
+          return '<div class="app-card">' +
+            '<div class="app-card-head"><div class="app-card-title">' + escapeHtml(e.role) + ' &mdash; ' + escapeHtml(e.company) + '</div>' +
+            '<span class="app-card-meta">' + escapeHtml(e.period) + ' &middot; ' + escapeHtml(e.location) + '</span></div>' +
+            '<p class="app-card-desc">' + escapeHtml(e.description) + '</p>' +
+            '</div>';
         }).join('') +
-        '<h2>Highlights</h2><ul>' +
+        '</div>' +
+        '<h2>Highlights &amp; Awards</h2><div class="app-stack">' +
         achievements.achievements.map(function (a) {
-          return '<li><b>' + a.title + '</b> &mdash; ' + a.position + ' (' + a.year + '). ' + a.description + '</li>';
+          return '<div class="app-card">' +
+            '<div class="app-card-head"><div class="app-card-title">' + escapeHtml(a.title) + '</div>' +
+            '<span class="app-badge">' + escapeHtml(a.position) + ' &middot; ' + escapeHtml(a.year) + '</span></div>' +
+            '<p class="app-card-desc">' + escapeHtml(a.description) + '</p>' +
+            '</div>';
         }).join('') +
-        '</ul><hr><p>Stats: ' + IDENTITY.statsLine + ' &middot; ' + IDENTITY.achievementsLine + '</p>' +
-        '<p><a href="#" data-app="projects">View projects &rarr;</a></p>',
+        '</div>' +
+        '<hr><div class="app-actions">' +
+        '  <a href="#" class="app-btn app-btn-primary" data-app="projects">Explore Projects &rarr;</a>' +
+        '  <a href="#" class="app-btn" data-app="contact">Get In Touch</a>' +
+        '</div>',
     },
     projects: {
       title: 'Projects',
       addr: 'http://' + IDENTITY.host + '/projects.html',
       html:
-        '<span class="tag">// projects</span><h1>Projects</h1>' +
-        '<p>' + IDENTITY.statsLine + ' &middot; ' + sortedProjects.length + ' shipped.</p>' +
-        '<h2>Featured</h2>' +
+        '<div class="app-hero">' +
+        '  <div class="app-hero-top">' +
+        '    <span class="app-kicker">// projects</span>' +
+        '    <span class="app-status-pill">' + sortedProjects.length + ' Shipped</span>' +
+        '  </div>' +
+        '  <h1>Projects</h1>' +
+        '  <p class="app-lead">' + escapeHtml(IDENTITY.statsLine) + ' &mdash; spanning Django backends, AI voice pipelines, custom languages, and Linux daemons.</p>' +
+        '  <div class="app-actions"><a href="#" class="app-btn app-btn-primary" data-link="github">View all on GitHub &nearr;</a></div>' +
+        '</div>' +
+        '<h2>Featured</h2><div class="app-grid">' +
         featuredProjects.map(projectCardHtml).join('') +
-        (moreProjects.length ? '<h2>More Projects</h2>' + moreProjects.map(projectCardHtml).join('') : '') +
-        '<hr><p><a href="#" data-link="github">View everything on GitHub &rarr;</a></p>',
+        '</div>' +
+        (moreProjects.length ? '<h2>More Projects</h2><div class="app-grid">' + moreProjects.map(projectCardHtml).join('') + '</div>' : ''),
     },
     contact: {
       title: 'Contact',
       addr: 'http://' + IDENTITY.host + '/contact.html',
       html:
-        '<span class="tag">// contact</span><h1>Get In Touch</h1>' +
-        '<p>' + (contact.header && contact.header.subtitle ? contact.header.subtitle : 'Open to opportunities.') + '</p>' +
+        '<div class="app-hero">' +
+        '  <div class="app-hero-top">' +
+        '    <span class="app-kicker">// contact</span>' +
+        '    <span class="app-status-pill">' + escapeHtml(IDENTITY.responseTime) + '</span>' +
+        '  </div>' +
+        '  <h1>Get In Touch</h1>' +
+        '  <p class="app-lead">' + escapeHtml(contact.header && contact.header.subtitle ? contact.header.subtitle : 'Open to opportunities.') + '</p>' +
+        '</div>' +
+        '<div class="contact-grid">' +
         contact.contactInfo.map(function (c) {
-          // map common channels to existing ALLOWED_LINKS keys so the user
-          // gets the existing <a data-link="..."> click behavior; anything
-          // not on that list falls back to a plain href.
-          var kind = /email/i.test(c.title) ? 'email' : /github/i.test(c.title) ? 'github' : null;
+          var kind = /email/i.test(c.title) ? 'email' : /github/i.test(c.title) ? 'github' : /linkedin/i.test(c.title) ? 'linkedin' : null;
           var anchor = kind
-            ? '<a href="#" data-link="' + kind + '">' + c.title + '</a>'
-            : '<a href="' + c.link + '" target="_blank" rel="noopener noreferrer">' + c.title + '</a>';
-          return '<div class="card"><b>' + anchor + '</b><span>' + c.value + '</span></div>';
+            ? '<a href="#" data-link="' + kind + '">' + escapeHtml(c.title) + ' &nearr;</a>'
+            : '<a href="' + escapeHtml(c.link) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(c.title) + ' &nearr;</a>';
+          return '<div class="app-card"><div class="app-card-title">' + anchor + '</div><span class="app-card-meta">' + escapeHtml(c.value) + '</span></div>';
         }).join('') +
-        '<h2>Send a message</h2>' +
+        '</div>' +
+        '<h2>Send a Message</h2>' +
         '<form class="contact-form" id="contactForm" novalidate>' +
           '<div class="form-row">' +
-            '<input type="text" name="user_name" placeholder="Name" required aria-label="Name" />' +
-            '<input type="email" name="email" placeholder="Email" required aria-label="Email" />' +
+            '<input type="text" name="user_name" placeholder="Your name" required aria-label="Name" />' +
+            '<input type="email" name="email" placeholder="you@example.com" required aria-label="Email" />' +
           '</div>' +
           '<input type="text" name="subject" placeholder="Subject (optional)" aria-label="Subject" />' +
-          '<textarea name="message" placeholder="Message" rows="6" required aria-label="Message"></textarea>' +
+          '<textarea name="message" placeholder="Tell me about the role, project, or idea..." rows="5" required aria-label="Message"></textarea>' +
           '<div class="form-actions">' +
-            '<button type="submit" class="dlbtn">Send</button>' +
+            '<button type="submit" class="app-btn app-btn-primary">Send Message &rarr;</button>' +
             '<span class="form-status" id="contactStatus" aria-live="polite"></span>' +
           '</div>' +
         '</form>' +
-        '<hr><p>Based in ' + IDENTITY.location + ' &middot; ' + IDENTITY.responseTime + '.</p>',
+        '<hr><p class="legal-meta">Based in ' + escapeHtml(IDENTITY.location) + ' &middot; ' + escapeHtml(IDENTITY.responseTime) + '</p>',
     },
     hire: {
       title: 'Hire Me',
       addr: 'http://' + IDENTITY.host + '/hire.html',
       html:
-        '<span class="tag">// hire</span><h1>Available for Hire</h1>' +
-        '<p>' + (skills.header && skills.header.subtitle ? skills.header.subtitle : IDENTITY.summary) + '</p>' +
-        '<p><a class="dlbtn" href="/resume.pdf" download rel="noopener noreferrer">Download resume.pdf</a></p>' +
+        '<div class="app-hero">' +
+        '  <div class="app-hero-top">' +
+        '    <span class="app-kicker">// hire</span>' +
+        '    <span class="app-status-pill">Available for Hire</span>' +
+        '  </div>' +
+        '  <h1>Skills &amp; Toolkit</h1>' +
+        '  <p class="app-lead">' + escapeHtml(skills.header && skills.header.subtitle ? skills.header.subtitle : IDENTITY.summary) + '</p>' +
+        '  <div class="app-actions">' +
+        '    <a class="app-btn app-btn-primary" href="/resume.pdf" download rel="noopener noreferrer">Download resume.pdf</a>' +
+        '    <a class="app-btn" href="#" data-app="contact">Contact Me &rarr;</a>' +
+        '  </div>' +
+        '</div>' +
         skills.categories.map(function (cat) {
-          return '<h2>' + cat.title + '</h2>' +
+          return '<h2>' + escapeHtml(cat.title) + '</h2><div class="skill-grid">' +
             cat.skills.map(function (s) {
-              return '<div class="card"><b>' + s.name + '</b><span>Level ' + s.level + '/100</span></div>';
-            }).join('');
+              var pct = Math.max(0, Math.min(100, Number(s.level) || 0));
+              return '<div class="skill-item">' +
+                '<div class="skill-head"><span>' + escapeHtml(s.name) + '</span><span class="skill-pct">' + pct + '%</span></div>' +
+                '<div class="skill-bar"><div class="skill-fill" style="width:' + pct + '%"></div></div>' +
+                '</div>';
+            }).join('') +
+            '</div>';
         }).join('') +
-        '<hr><p>Reach out via <a href="#" data-app="contact">Contact</a> &middot; ' + IDENTITY.contactTags.slice(0, 4).join(' &middot; ') + '</p>',
+        '<hr><div class="app-pills">' +
+        IDENTITY.contactTags.map(function (t) { return '<span class="pill">' + escapeHtml(t) + '</span>'; }).join('') +
+        '</div>',
     },
     legal: {
       title: 'Legal',
@@ -1220,10 +1314,25 @@ export function initBoxComputer(root: HTMLElement) {
         '  <div class="filemgr-list" id="fmList"></div>' +
         '</div>';
       var list = body.querySelector('#fmList');
+      var FILE_ICON_MAP = {
+        about: 'icon-user',
+        projects: 'icon-code',
+        contact: 'icon-mail',
+        hire: 'icon-briefcase',
+        legal: 'icon-legal',
+        minesweeper: 'icon-bomb',
+        snake: 'icon-snake',
+        tictactoe: 'icon-grid-3x3',
+        '2048': 'icon-grid-2x2',
+        pong: 'icon-target',
+        memory: 'icon-card',
+        simon: 'icon-repeat',
+      };
       (node.children || []).forEach(function(child){
         var item = document.createElement('div');
-        item.className = 'filemgr-item';
-        item.innerHTML = '<div class="glyph">' + (child.type === 'dir' ? '&#128193;' : '&#128196;') + '</div><span>' + child.name + '</span>';
+        item.className = 'filemgr-item' + (child.type === 'dir' ? ' is-dir' : '');
+        var iconCls = child.type === 'dir' ? 'icon-folder' : (FILE_ICON_MAP[child.app] || 'icon-code');
+        item.innerHTML = '<div class="glyph"><span class="icon-mask ' + iconCls + '"></span></div><span>' + escapeHtml(child.name) + '</span>';
         item.addEventListener('click', function(){
           if (child.type === 'dir') { stack.push(child); draw(); }
           else openApp(child.app, child.tab ? { tab: child.tab } : undefined);
@@ -1972,10 +2081,12 @@ export function initBoxComputer(root: HTMLElement) {
     var win = makeWinChrome(appTitle(id));
     var small = isSmall();
     var n = Object.keys(openApps).length;
-    win.style.left = small ? '2px' : (50 + n * 28) + 'px';
-    win.style.top = small ? '2px' : (30 + n * 26) + 'px';
-    win.style.width = small ? 'calc(100% - 4px)' : '660px';
-    win.style.height = small ? 'calc(100% - 30px)' : '480px';
+    var defaultW = Math.min(760, Math.max(480, window.innerWidth - 180));
+    var defaultH = Math.min(540, Math.max(360, window.innerHeight - 120));
+    win.style.left = small ? '0px' : (112 + (n % 6) * 28) + 'px';
+    win.style.top = small ? '0px' : (26 + (n % 6) * 24) + 'px';
+    win.style.width = small ? '100%' : defaultW + 'px';
+    win.style.height = small ? 'calc(100% - 30px)' : defaultH + 'px';
     bringToFront(win);
     windowsEl.appendChild(win);
 
@@ -2034,40 +2145,24 @@ export function initBoxComputer(root: HTMLElement) {
     } else {
       var page = PAGES[id];
       var initialTab = (id === 'legal' && opts && opts.tab && LEGAL_DOCS[opts.tab]) ? opts.tab : 'privacy';
-      var activeAddr = id === 'legal' ? LEGAL_DOCS[initialTab].addr : page.addr;
       var activeHtml = id === 'legal' ? LEGAL_DOCS[initialTab].html : page.html;
       body.innerHTML =
-        '<div class="win-browser">' +
-        '  <div class="browser-menubar"><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Bookmarks</span><span>Help</span></div>' +
-        '  <div class="browser-toolbar">' +
-        '    <button class="bbtn" disabled title="Back"><span class="icon-mask icon-chevron-left"></span></button>' +
-        '    <button class="bbtn" disabled title="Forward"><span class="icon-mask icon-chevron-right"></span></button>' +
-        '    <button class="bbtn" id="bReload" title="Reload"><span class="icon-mask icon-reload"></span></button>' +
-        '    <div class="browser-addr-wrap"><span class="browser-addr-label">Location:</span><div class="browser-addr">' + activeAddr + '</div></div>' +
-        '    <div class="browser-throbber" id="bThrobber" aria-hidden="true"></div>' +
-        '  </div>' +
-        '  <div class="browser-page">' + activeHtml + '</div>' +
-        '  <div class="browser-status"><span id="bStatus">Done</span><span class="browser-status-zone">Internet zone</span></div>' +
+        '<div class="app-view">' +
+        '  <div class="app-scroll">' + activeHtml + '</div>' +
         '</div>';
 
-      var pageEl = body.querySelector('.browser-page');
-      var addrEl = body.querySelector('.browser-addr');
-      var statusEl = body.querySelector('#bStatus');
-      var throbberEl = body.querySelector('#bThrobber');
+      var pageEl = body.querySelector('.app-scroll');
       if (id === 'legal') {
         setLegalTab = function (tab) {
           var next = LEGAL_DOCS[tab] || LEGAL_DOCS.privacy;
-          activeAddr = next.addr;
-          addrEl.textContent = next.addr;
           pageEl.innerHTML = next.html;
           pageEl.scrollTop = 0;
-          statusEl.textContent = 'Done';
         };
       }
-      // Links inside page content are inert unless explicitly wired: data-app
-      // jumps to another window inside the sim, data-legal-tab switches Legal
-      // tabs, #anchor scrolls within the active page, and data-link opens a
-      // real URL through the visitor's browser, restricted to ALLOWED_LINKS.
+      // Links inside page content: data-app jumps to another window inside the
+      // sim, data-legal-tab switches Legal tabs, #anchor scrolls within the
+      // active view, download links pass through, and data-link opens a real
+      // URL restricted to ALLOWED_LINKS.
       pageEl.addEventListener('click', function(e){
         var tabTrigger = e.target.closest('[data-legal-tab]');
         if (tabTrigger && setLegalTab) {
@@ -2077,6 +2172,7 @@ export function initBoxComputer(root: HTMLElement) {
         }
         var link = e.target.closest('a');
         if (!link) return;
+        if (link.hasAttribute('download')) return;
         e.preventDefault();
         var href = link.getAttribute('href') || '';
         if (href.charAt(0) === '#' && href.length > 1) {
@@ -2092,15 +2188,7 @@ export function initBoxComputer(root: HTMLElement) {
           window.open(ALLOWED_LINKS[linkKey], '_blank', 'noopener,noreferrer');
         }
       });
-      if (id === 'contact') wireContactForm(body, statusEl);
-      body.querySelector('#bReload').addEventListener('click', function(){
-        throbberEl.classList.add('spin');
-        statusEl.textContent = 'Loading ' + activeAddr + '...';
-        setTimeout(function(){
-          throbberEl.classList.remove('spin');
-          statusEl.textContent = 'Done';
-        }, 450 + Math.random() * 400);
-      });
+      if (id === 'contact') wireContactForm(body, null);
     }
 
     win.querySelector('.wclose').addEventListener('click', function(){ closeApp(id); });

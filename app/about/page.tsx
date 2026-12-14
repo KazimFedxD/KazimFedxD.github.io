@@ -4,6 +4,7 @@ import { PageShell, Breadcrumbs } from "@/components/seo/page-shell"
 import { JsonLd, breadcrumbsSchema, personSchema, websiteSchema } from "@/lib/portfolio/json-ld"
 import { getAchievements, getBiography, getContact, getExperience, getSkills } from "@/lib/portfolio/content"
 import { getIdentity } from "@/lib/portfolio/identity"
+import { parseInlineTokens } from "@/lib/portfolio/legal-inline"
 import { SITE_URL } from "@/config/constants"
 
 export const metadata: Metadata = {
@@ -80,13 +81,13 @@ export default function AboutPage() {
             )}
             {section.paragraphs.map((p, pIdx) => (
               <p key={pIdx} className="leading-7 text-foreground/85">
-                {p}
+                {renderInlineReact(p)}
               </p>
             ))}
             {section.listItems.length > 0 && (
               <ul className="ml-5 list-disc space-y-1 text-foreground/85">
                 {section.listItems.map((li, lIdx) => (
-                  <li key={lIdx}>{li}</li>
+                  <li key={lIdx}>{renderInlineReact(li)}</li>
                 ))}
               </ul>
             )}
@@ -213,6 +214,40 @@ interface BioSection {
   heading: string | null
   paragraphs: string[]
   listItems: string[]
+}
+
+function renderInlineReact(text: string) {
+  return parseInlineTokens(text).map((token, idx) => {
+    switch (token.type) {
+      case "bold":
+        return (
+          <strong key={idx} className="font-semibold text-foreground">
+            {token.value}
+          </strong>
+        )
+      case "italic":
+        return <em key={idx}>{token.value}</em>
+      case "code":
+        return (
+          <code key={idx} className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-primary">
+            {token.value}
+          </code>
+        )
+      case "link":
+        return (
+          <a
+            key={idx}
+            href={token.href}
+            className="text-primary underline-offset-4 hover:underline"
+            rel="noopener noreferrer"
+          >
+            {token.label}
+          </a>
+        )
+      default:
+        return token.value
+    }
+  })
 }
 
 function splitMarkdown(md: string): BioSection[] {

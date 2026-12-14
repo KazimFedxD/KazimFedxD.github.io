@@ -224,3 +224,17 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *Reading `PRIVACY.md` and `TERMS.md` directly via `fs.readFileSync` at build time.* Breaks if the root markdown files are later removed, and forces raw markdown parsing instead of structured page design.
 - *Adding a third-party markdown library (`react-markdown`, `marked`, `remark`).* Unnecessary dependency bloat for four inline constructs (`**bold**`, `*italic*`, `` `code` ``, `[label](href)`).
 - *Two separate desktop apps (`Privacy` and `Terms`).* Adds extra icon clutter to the CRT desktop compared to a single tabbed `Legal` window.
+
+## 2026-12-14 19:22 — Modern Linux Glass Desktop Apps & Markdown Formatting Overhaul
+
+**Decision:** Replace the legacy 1995 Netscape `.win-browser` chrome and cream/maroon paper styling with native Modern Linux Glass (Hyprland / KDE Plasma 6) app views (`.app-view` / `.app-scroll`) across `About Me`, `Projects`, `Contact`, `Hire Me`, and `Legal`; unify `My Files`, `Minesweeper`, the 6 other games, window frames, taskbar, and start menu under the midnight-purple + emerald (`#3cf28a` / `#a78bfa`) glass design system; replace `mdInline()` with a proper `renderMarkdown()` parser backed by `renderInlineHtml()`; clean raw migration notes from `portfolio_data/content/about.md` and `about.ts`; and render inline markdown on `/about` via `parseInlineTokens()`.
+
+**Why:**
+- The 90s beige/maroon Netscape chrome clashed with the purple + phosphor-green FX-01 workstation rebrand and felt dated compared to modern Linux desktops (Arch / KDE Plasma / Hyprland) that match FedxD's style.
+- `mdInline()` skipped `#` headings, didn't wrap paragraphs in `<p>`, mapped `##` to unstyled `<h4>`, flattened nested lists, and left raw backticks/dev notes (`# About - Content Extract`, `> Source: src/pages/About.js...`, `## GitHub Stats (component)`) visible in `About Me` and `/about`.
+- Reusing the already-loaded `Inter` (`--font-inter`) and `JetBrains Mono` (`--font-jetbrains-mono`) fonts plus `lib/portfolio/legal-inline.ts` avoids adding any new npm dependencies while fixing formatting across both the OS desktop and standalone SEO pages.
+
+**Rejected:**
+- *Keeping a browser-in-OS address bar (modern Arc/Firefox chrome).* Added unnecessary chrome height and simulated-browser indirection when native desktop app layouts feel cleaner and give more space to project grids and skill bars.
+- *Updating only the content apps and leaving Minesweeper / File Manager / games in legacy gray/brown.* Left jarring visual seams across the OS whenever opening utilities or games.
+- *Adding a third-party markdown parser (`marked` / `remark`).* Overkill when `renderMarkdown()` + `renderInlineHtml()` covers every construct cleanly in ~60 lines with zero bundle bloat.
