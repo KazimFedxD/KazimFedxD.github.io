@@ -277,3 +277,18 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 **Rejected:**
 - *Rewriting/cutting down the user's real bio copy.* Preserving all real facts while upgrading contrast, rhythm, and visual modules keeps the portfolio substantive and effortless to scan.
 - *Switching back to a light/cream background.* Breaking the Modern Linux Glass purple + emerald workstation identity was unnecessary once dark-mode typography contrast and visual structure were fixed.
+
+## 2026-12-15 14:05 — FX-01 Editorial Glass Redesign for Standalone SEO Pages
+
+**Decision:** Redesign all standalone static SEO/content routes (`/portfolio`, `/about`, `/projects`, `/projects/[slug]`, `/skills`, `/experience`, `/education`, `/achievements`, `/contact`, `/privacy`, `/tos`) with a unified **FX-01 Editorial Glass + Neon Bento** visual system in pure Server-Rendered HTML (`app/globals.css`, `components/seo/page-shell.tsx`, new `components/seo/seo-ui.tsx`, `components/seo/legal-document.tsx`), backed by a dedicated server presentation helper (`getProjectPresentation`, `getFeaturedProjectsWithPresentation`, `getProjectCategoriesWithProjects` in `lib/portfolio/projects.ts`) and removing the broken `img[loading] { opacity: 0; }` rule in `app/globals.css`.
+
+**Why:**
+- Standalone pages exist primarily so search engines and AI crawlers can parse portfolio content that lives inside the interactive CRT desktop at `/`, while still delivering a polished, cohesive landing page when human visitors click a Google search result.
+- Keeping every route 100% Server-Rendered with zero added client-side JS (using server `activePath` props for nav highlighting, inline Lucide SVGs, native anchor links for category jumps, and CSS-only animations respecting `prefers-reduced-motion`) preserves maximum crawlability and Core Web Vitals.
+- Exposing per-project themes, categories, featured flags, live demo links, showcase videos, and verified screenshots via `getProjectPresentation()` keeps `out/content.json` (`ProjectSummary`) clean and free of raw CSS strings while letting `/projects` and `/projects/[slug]` stay automatically synced with `portfolio_data/projectsData.js`.
+- Removing `img[loading] { opacity: 0; }` fixes a latent CSS bug that would otherwise hide lazy-loaded `<Image>` screenshots across `/projects` and `/projects/[slug]`.
+
+**Rejected:**
+- *Adding client-side filter/tab JS state (`"use client"`) to `/projects` or `/projects/[slug]`.* Unnecessary hydration cost on SEO landing pages when zero-JS anchor category navigation and full server-rendered sections make every word immediately indexable by Googlebot.
+- *Duplicating `theme` and `screenshots` onto `ProjectSummary`.* Would bloat `/content.json` (machine-readable AI/crawler feed) with UI styling strings.
+- *Touching `/` (`BoxComputer`) or `CustomCursor`.* Out of scope; `/` already isolates its styles under `.rm-machine`.

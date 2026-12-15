@@ -8,7 +8,12 @@
  * Skyntel) are resolved from `projectsData.js` + `links.json` only.
  */
 
-import { projectsData, projectsWithDetails } from "@/portfolio_data/projectsData"
+import {
+  MAX_FEATURED_PROJECTS,
+  PROJECT_CATEGORIES,
+  projectsData,
+  projectsWithDetails,
+} from "@/portfolio_data/projectsData"
 import links from "@/portfolio_data/links.json"
 
 import { fedxdDataContainerData } from "@/portfolio_data/fedxd-data-container-data"
@@ -147,6 +152,165 @@ export function getRepoUrl(titleOrSlug: string): string | null {
 }
 
 export { getAllProjectSlugs, projectPath }
+
+// ============================================================
+// Visual presentation helpers for SEO pages (kept separate from
+// ProjectSummary so /content.json stays lean & semantic).
+// ============================================================
+
+export interface ProjectThemeMeta {
+  accent: string
+  accentSecondary: string
+  bg: string
+  surface: string
+  border: string
+  buttonStyle: string
+}
+
+export interface ProjectScreenshot {
+  src: string
+  caption: string
+  category: string
+  description: string
+}
+
+export interface ProjectShowcaseVideo {
+  url: string
+  title: string
+  duration: string
+}
+
+export interface ProjectPresentation {
+  slug: string
+  category: string
+  categoryLabel: string
+  featured: boolean
+  liveDemo: string | null
+  layout: string
+  theme: ProjectThemeMeta
+  screenshots: ProjectScreenshot[]
+  showcaseVideo: ProjectShowcaseVideo | null
+}
+
+export interface ProjectCategoryGroup {
+  id: string
+  label: string
+  description: string
+  projects: Array<{ summary: ProjectSummary; presentation: ProjectPresentation }>
+}
+
+const IMAGE_EXT_RE = /\.(png|jpe?g|webp|gif|svg)$/i
+
+const DEFAULT_THEME: ProjectThemeMeta = {
+  accent: "#a78bfa",
+  accentSecondary: "#3cf28a",
+  bg: "#0b0716",
+  surface: "rgba(25, 19, 44, 0.72)",
+  border: "rgba(167, 139, 250, 0.24)",
+  buttonStyle: "rounded",
+}
+
+function cleanStr(val: unknown): string {
+  return typeof val === "string" ? val.trim() : ""
+}
+
+export function getProjectPresentation(slug: string): ProjectPresentation {
+  const row = findProjectBySlug(slug) as (Record<string, unknown> & {
+    slug?: string
+    category?: string
+    featured?: boolean
+    liveDemo?: string | null
+    screenshotDir?: string | null
+    layout?: string
+    theme?: Partial<ProjectThemeMeta>
+  }) | undefined
+  const bundle = LONG_FORM[slug]
+
+  const category = cleanStr(row?.category) || "fullstack-web"
+  const catMeta = PROJECT_CATEGORIES.find((c) => c.id === category)
+
+  const rawLive = cleanStr(row?.liveDemo) || cleanStr(bundle?.liveDemo)
+  const liveDemo = rawLive && /^https?:\/\//i.test(rawLive) ? rawLive : null
+
+  const screenshotDir = cleanStr(row?.screenshotDir)
+  const rawShots = arr<Record<string, unknown>>(bundle?.screenshots)
+  const screenshots: ProjectScreenshot[] = []
+  if (screenshotDir) {
+    for (const item of rawShots) {
+      const filename = cleanStr(item?.filename)
+      if (!filename || !IMAGE_EXT_RE.test(filename)) continue
+      screenshots.push({
+        src: `/screenshots/${encodeURIComponent(screenshotDir)}/${encodeURIComponent(filename)}`,
+        caption: cleanStr(item.caption) || filename.replace(IMAGE_EXT_RE, "").replace(/[-_]+/g, " "),
+        category: cleanStr(item.category),
+        description: cleanStr(item.description),
+      })
+    }
+  }
+
+  const rawVid = bundle?.showcaseVideo as Record<string, unknown> | undefined
+  const vidUrl = cleanStr(rawVid?.url)
+  const showcaseVideo: ProjectShowcaseVideo | null =
+    vidUrl && /^https?:\/\//i.test(vidUrl)
+      ? {
+          url: vidUrl,
+          title: cleanStr(rawVid?.title) || "Watch Demo",
+          duration: cleanStr(rawVid?.duration),
+        }
+      : null
+
+  const rowTheme = row?.theme
+  const theme: ProjectThemeMeta = {
+    accent: cleanStr(rowTheme?.accent) || DEFAULT_THEME.accent,
+    accentSecondary: cleanStr(rowTheme?.accentSecondary) || DEFAULT_THEME.accentSecondary,
+    bg: cleanStr(rowTheme?.bg) || DEFAULT_THEME.bg,
+    surface: cleanStr(rowTheme?.surface) || DEFAULT_THEME.surface,
+    border: cleanStr(rowTheme?.border) || DEFAULT_THEME.border,
+    buttonStyle: cleanStr(rowTheme?.buttonStyle) || DEFAULT_THEME.buttonStyle,
+  }
+
+  return {
+    slug,
+    category,
+    categoryLabel: catMeta?.label ?? category,
+    featured: Boolean(row?.featured),
+    liveDemo,
+    layout: cleanStr(row?.layout) || "showcase",
+    theme,
+    screenshots,
+    showcaseVideo,
+  }
+}
+
+export function getFeaturedProjectsWithPresentation(): Array<{
+  summary: ProjectSummary
+  presentation: ProjectPresentation
+}> {
+  const all = getAllProjects()
+  const out: Array<{ summary: ProjectSummary; presentation: ProjectPresentation }> = []
+  for (const summary of all) {
+    const presentation = getProjectPresentation(summary.slug)
+    if (presentation.featured) {
+      out.push({ summary, presentation })
+      if (out.length >= MAX_FEATURED_PROJECTS) break
+    }
+  }
+  return out
+}
+
+export function getProjectCategoriesWithProjects(): ProjectCategoryGroup[] {
+  const all = getAllProjects().map((summary) => ({
+    summary,
+    presentation: getProjectPresentation(summary.slug),
+  }))
+
+  return PROJECT_CATEGORIES.map((cat) => ({
+    id: cat.id,
+    label: cat.label,
+    description: cat.description,
+    projects: all.filter((item) => item.presentation.category === cat.id),
+  })).filter((group) => group.projects.length > 0)
+}
 
 // ============================================================
 // Normalisation (raw bundle → ProjectDetail)

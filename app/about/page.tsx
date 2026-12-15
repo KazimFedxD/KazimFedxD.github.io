@@ -1,6 +1,19 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import {
+  Activity,
+  ArrowRight,
+  Briefcase,
+  CheckCircle2,
+  Code2,
+  Compass,
+  Mail,
+  Sparkles,
+  Trophy,
+  User,
+} from "lucide-react"
 import { PageShell, Breadcrumbs } from "@/components/seo/page-shell"
+import { OsPromoBanner, PageHero, SectionHeading } from "@/components/seo/seo-ui"
 import { JsonLd, breadcrumbsSchema, personSchema, websiteSchema } from "@/lib/portfolio/json-ld"
 import { getAchievements, getBiography, getContact, getExperience, getSkills } from "@/lib/portfolio/content"
 import { getIdentity } from "@/lib/portfolio/identity"
@@ -39,78 +52,78 @@ export default function AboutPage() {
     { name: "About", path: "/about" },
   ])
 
-  // Lightweight markdown → paragraph rendering. Preserves headings, lists,
-  // and emphasis. Conservative on purpose — no HTML/script allowed.
   const sections = splitMarkdown(biography)
 
   return (
-    <PageShell>
+    <PageShell activePath="/about">
       <JsonLd schema={breadcrumbs} />
       <JsonLd schema={personSchema()} />
       <JsonLd schema={websiteSchema()} />
 
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "About" }]} />
 
-      <header className="mb-10">
-        <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-          {identity.canonicalName}
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">{identity.jobTitle} · {identity.location.city}, Pakistan</p>
-        <p className="mt-4 max-w-3xl text-base leading-7 text-foreground/90">{identity.shortBio}</p>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Also indexed as:&nbsp;
-          {identity.alternateName.slice(0, 4).map((alias, i, arr) => (
-            <span key={alias}>
-              <span className="text-foreground/80">{alias}</span>
-              {i < arr.length - 1 && <span aria-hidden> · </span>}
+      <PageHero
+        eyebrow="Biography & Profile"
+        eyebrowIcon={<User className="h-3.5 w-3.5" aria-hidden />}
+        statusBadge={`${identity.location.city}, Pakistan · Remote-Ready`}
+        title={identity.canonicalName}
+        subtitle={identity.jobTitle}
+        description={identity.shortBio}
+      >
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-mono text-[#9e94be]">Also indexed as:</span>
+          {identity.alternateName.slice(0, 4).map((alias) => (
+            <span
+              key={alias}
+              className="rounded-full border border-violet-300/18 bg-[#17112a]/80 px-2.5 py-0.5 font-mono text-[#d5cde8]"
+            >
+              {alias}
             </span>
-          ))}.
-        </p>
-      </header>
+          ))}
+        </div>
+      </PageHero>
 
-      <section aria-labelledby="biography-heading" className="prose-invert max-w-none space-y-6">
-        <h2 id="biography-heading" className="text-2xl font-semibold tracking-tight">
-          Biography
-        </h2>
+      {/* Editorial Neon Bento Biography */}
+      <section aria-labelledby="biography-heading" className="seo-fade-up seo-delay-1 space-y-10">
+        <SectionHeading
+          id="biography-heading"
+          eyebrow="The Story"
+          icon={<Sparkles className="h-3.5 w-3.5 text-emerald-400" aria-hidden />}
+          title="Biography"
+        />
+
         {sections.map((section, idx) => (
-          <article key={idx}>
-            {section.heading && (
-              <h3 className="mb-3 mt-8 text-xl font-semibold tracking-tight text-foreground">
-                {section.heading}
-              </h3>
-            )}
-            {section.paragraphs.map((p, pIdx) => (
-              <p key={pIdx} className="leading-7 text-foreground/85">
-                {renderInlineReact(p)}
-              </p>
-            ))}
-            {section.listItems.length > 0 && (
-              <ul className="ml-5 list-disc space-y-1 text-foreground/85">
-                {section.listItems.map((li, lIdx) => (
-                  <li key={lIdx}>{renderInlineReact(li)}</li>
-                ))}
-              </ul>
-            )}
-          </article>
+          <BioSectionView key={section.heading ?? `intro-${idx}`} section={section} />
         ))}
       </section>
 
+      {/* Skills Snapshot */}
       <section aria-labelledby="skills-heading" className="mt-16">
-        <h2 id="skills-heading" className="mb-4 text-2xl font-semibold tracking-tight">
-          Skills & Tech
-        </h2>
-        <p className="mb-6 max-w-3xl text-sm text-muted-foreground">
-          A working toolkit spanning backend systems, applied AI, and Linux desktop development.
-        </p>
+        <SectionHeading
+          id="skills-heading"
+          eyebrow="Toolkit"
+          icon={<Code2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden />}
+          title="Skills & Tech"
+          subtitle="A working toolkit spanning backend systems, applied AI, and Linux desktop development."
+          action={{ href: "/skills", label: `View all ${skills.categories.length} categories` }}
+        />
+
         <div className="grid gap-4 sm:grid-cols-2">
           {skills.categories.slice(0, 4).map((cat) => (
-            <article key={cat.title} className="rounded-lg border border-border bg-card p-5">
-              <h3 className="mb-3 font-mono text-sm font-semibold tracking-wide text-primary uppercase">
+            <article key={cat.title} className="seo-glass seo-glass-hover rounded-2xl p-5">
+              <h3 className="mb-3.5 font-mono text-xs font-semibold uppercase tracking-widest text-violet-300">
                 {cat.title}
               </h3>
-              <ul className="flex flex-wrap gap-2 text-sm">
+              <ul className="flex flex-wrap gap-2">
                 {cat.skills.map((s) => (
-                  <li key={s.name} className="rounded-full bg-secondary px-3 py-1 font-mono text-xs text-secondary-foreground">
+                  <li
+                    key={s.name}
+                    className={
+                      s.level >= 90
+                        ? "rounded-lg border border-emerald-400/28 bg-emerald-400/10 px-2.5 py-1 font-mono text-xs text-emerald-200"
+                        : "rounded-lg border border-violet-300/15 bg-[#151026]/90 px-2.5 py-1 font-mono text-xs text-[#d5cde8]"
+                    }
+                  >
                     {s.name}
                   </li>
                 ))}
@@ -118,96 +131,128 @@ export default function AboutPage() {
             </article>
           ))}
         </div>
-        <p className="mt-5 text-sm">
-          <Link href="/skills" className="font-mono text-primary underline-offset-4 hover:underline">
-            View all {skills.categories.length} categories →
-          </Link>
-        </p>
       </section>
 
+      {/* Experience Timeline */}
       <section aria-labelledby="experience-heading" className="mt-16">
-        <h2 id="experience-heading" className="mb-6 text-2xl font-semibold tracking-tight">
-          Experience
-        </h2>
-        <ol className="space-y-6 border-l border-border pl-6">
+        <SectionHeading
+          id="experience-heading"
+          eyebrow="Timeline"
+          icon={<Briefcase className="h-3.5 w-3.5 text-violet-300" aria-hidden />}
+          title="Experience"
+          action={{ href: "/experience", label: "Full experience timeline" }}
+        />
+
+        <ol className="relative space-y-6 pl-7">
+          <div
+            className="seo-timeline-line absolute bottom-2 left-[5px] top-2 w-[2px] rounded-full"
+            aria-hidden
+          />
           {experience.experiences.map((exp) => (
             <li key={`${exp.company}-${exp.role}`} className="relative">
-              <span className="absolute -left-[27px] top-1 inline-block h-3 w-3 rounded-full bg-primary ring-4 ring-background" />
-              <div className="text-sm font-mono text-muted-foreground">{exp.period}</div>
-              <h3 className="mt-1 text-lg font-semibold">{exp.role} · {exp.company}</h3>
-              <p className="mt-1 text-sm text-foreground/80">{exp.description}</p>
-              <ul className="mt-2 ml-5 list-disc text-sm text-foreground/80">
-                {exp.achievements.map((a, i) => <li key={i}>{a}</li>)}
-              </ul>
-              <p className="mt-3 flex flex-wrap gap-2 text-xs">
-                {exp.tech.map((t) => (
-                  <span key={t} className="rounded-md bg-muted px-2 py-0.5 font-mono text-muted-foreground">
-                    {t}
-                  </span>
-                ))}
-              </p>
+              <span
+                className="absolute -left-[27px] top-6 h-3 w-3 rounded-full border-2 border-[#090612] bg-emerald-400 shadow-[0_0_12px_rgba(60,242,138,0.7)]"
+                aria-hidden
+              />
+              <div className="seo-glass rounded-2xl p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span className="text-[#a49bc4]">{exp.period}</span>
+                  {exp.current && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
+                      Current
+                    </span>
+                  )}
+                </div>
+                <h3 className="mt-2 text-lg font-bold text-[#f7f5ff]">
+                  {exp.role} <span className="text-violet-300">· {exp.company}</span>
+                </h3>
+                <p className="mt-2 text-[15px] leading-7 text-[#d5cde8]">{exp.description}</p>
+                <ul className="mt-3 space-y-1.5 text-sm leading-6 text-[#e2ddf3]">
+                  {exp.achievements.map((a, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />
+                      <span>{a}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 flex flex-wrap gap-1.5">
+                  {exp.tech.map((t) => (
+                    <span
+                      key={t}
+                      className="rounded-md border border-violet-300/15 bg-[#120d22]/90 px-2 py-0.5 font-mono text-[11px] text-[#b9afd4]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </p>
+              </div>
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-sm">
-          <Link href="/experience" className="font-mono text-primary underline-offset-4 hover:underline">
-            Full experience timeline →
-          </Link>
-        </p>
       </section>
 
+      {/* Awards */}
       <section aria-labelledby="achievements-heading" className="mt-16">
-        <h2 id="achievements-heading" className="mb-6 text-2xl font-semibold tracking-tight">
-          Awards & Recognition
-        </h2>
+        <SectionHeading
+          id="achievements-heading"
+          eyebrow="Milestones"
+          icon={<Trophy className="h-3.5 w-3.5 text-amber-300" aria-hidden />}
+          title="Awards & Recognition"
+          action={{ href: "/achievements", label: "More on achievements" }}
+        />
+
         <ul className="grid gap-4 sm:grid-cols-2">
           {achievements.achievements.map((ach) => (
-            <li key={ach.title} className="rounded-lg border border-border bg-card p-5">
-              <div className="text-sm font-mono text-muted-foreground">{ach.year}</div>
-              <h3 className="mt-1 text-base font-semibold">{ach.title}</h3>
-              <p className="mt-2 text-sm text-foreground/80">{ach.description}</p>
+            <li
+              key={ach.title}
+              className="seo-glass seo-glass-hover rounded-2xl border-amber-400/20 p-5"
+            >
+              <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 text-amber-300">
+                  {ach.position}
+                </span>
+                <span className="text-[#a49bc4]">{ach.year}</span>
+              </div>
+              <h3 className="mt-3 text-lg font-bold text-[#f7f5ff]">{ach.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#d5cde8]">{ach.description}</p>
             </li>
           ))}
         </ul>
-        <p className="mt-5 text-sm">
-          <Link href="/achievements" className="font-mono text-primary underline-offset-4 hover:underline">
-            More on achievements →
-          </Link>
-        </p>
       </section>
 
-      <section aria-labelledby="contact-heading" className="mt-16">
-        <h2 id="contact-heading" className="mb-4 text-2xl font-semibold tracking-tight">
-          Get in touch
-        </h2>
-        <p className="max-w-2xl text-sm text-foreground/80">{contact.header.subtitle}</p>
-        <p className="mt-4 text-sm">
-          <Link href="/contact" className="font-mono text-primary underline-offset-4 hover:underline">
-            Contact details →
-          </Link>
-        </p>
-      </section>
-
-      <section className="mt-16 rounded-xl border border-primary/40 bg-primary/5 p-6">
-        <h2 className="text-xl font-semibold tracking-tight">Open the interactive portfolio</h2>
-        <p className="mt-2 max-w-2xl text-sm text-foreground/85">
-          The same content above also lives inside a retro CRT-style operating system. Boot screen, terminal,
-          project windows, and a few games.
-        </p>
+      {/* Contact CTA */}
+      <section aria-labelledby="contact-heading" className="seo-glass mt-16 flex flex-col justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center">
+        <div>
+          <div className="mb-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-emerald-300">
+            <Mail className="h-3.5 w-3.5" aria-hidden />
+            <span>Direct Channels</span>
+          </div>
+          <h2 id="contact-heading" className="text-xl font-bold tracking-tight text-[#f7f5ff]">
+            Get in touch
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#d5cde8]">{contact.header.subtitle}</p>
+        </div>
         <Link
-          href={SITE_URL}
-          className="mt-4 inline-block rounded-md border border-primary bg-primary px-4 py-2 font-mono text-sm font-semibold text-primary-foreground transition hover:brightness-110"
+          href="/contact"
+          className="group inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-400/12 px-4 py-2.5 font-mono text-xs font-semibold text-emerald-300 transition hover:border-emerald-300/65 hover:bg-emerald-400/20"
         >
-          Open Interactive Portfolio →
+          <span>Contact details</span>
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       </section>
+
+      <OsPromoBanner
+        hintCommand="about"
+        description="The same biography also lives inside the FX-01 retro CRT workstation — complete with glass windows, interactive terminal commands, and mini-games."
+      />
     </PageShell>
   )
 }
 
 // ============================================================
-// Minimal markdown splitter for the bio page. The about.md file is the same
-// shape used by the OS engine, so we never duplicate prose.
+// Smart Editorial Neon Bento section renderer for about.md
+// Mirrors the FX-01 OS About app while keeping 100% semantic HTML.
 // ============================================================
 
 interface BioSection {
@@ -216,20 +261,209 @@ interface BioSection {
   listItems: string[]
 }
 
+function splitLeadItem(raw: string): { lead: string | null; body: string } {
+  const m = raw.match(/^\*\*([^*]+)\*\*\s*(?:[—–-]\s*|:?\s+)(.+)$/)
+  if (!m) return { lead: null, body: raw }
+  return { lead: m[1].trim(), body: m[2].trim() }
+}
+
+function BioSectionView({ section }: { section: BioSection }) {
+  const lower = (section.heading ?? "").toLowerCase()
+
+  // Leading Story Card (paragraphs before first ## heading)
+  if (!section.heading) {
+    return (
+      <article className="seo-glass relative overflow-hidden rounded-2xl border-l-2 border-l-violet-400 p-6 sm:p-7">
+        <div className="space-y-4">
+          {section.paragraphs.map((p, i) => (
+            <p key={i} className="text-[15.5px] leading-7 text-[#e6e1f6]">
+              {renderInlineReact(p)}
+            </p>
+          ))}
+        </div>
+      </article>
+    )
+  }
+
+  // What I Do → 2-Column Bento Grid
+  if (lower.includes("what i do") && section.listItems.length > 0) {
+    return (
+      <article>
+        <h3 className="mb-4 flex items-center gap-2 text-xl font-bold tracking-tight text-[#f7f5ff]">
+          <Compass className="h-4 w-4 text-violet-300" aria-hidden />
+          <span>{section.heading}</span>
+        </h3>
+        <ul className="grid gap-3.5 sm:grid-cols-2">
+          {section.listItems.map((item, i) => {
+            const { lead, body } = splitLeadItem(item)
+            const isEmerald = i % 2 === 1
+            return (
+              <li
+                key={i}
+                className="seo-glass seo-glass-hover rounded-xl p-5"
+                style={{
+                  borderTopColor: isEmerald
+                    ? "rgba(60, 242, 138, 0.28)"
+                    : "rgba(167, 139, 250, 0.28)",
+                }}
+              >
+                {lead ? (
+                  <>
+                    <div
+                      className={`font-mono text-xs font-semibold uppercase tracking-wider ${
+                        isEmerald ? "text-emerald-300" : "text-violet-300"
+                      }`}
+                    >
+                      {lead}
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-[#e2ddf3]">{renderInlineReact(body)}</p>
+                  </>
+                ) : (
+                  <p className="text-sm leading-6 text-[#e2ddf3]">{renderInlineReact(item)}</p>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </article>
+    )
+  }
+
+  // Core Values → Numbered Pillar Cards (01..04)
+  if ((lower.includes("core values") || lower.includes("how i work")) && section.listItems.length > 0) {
+    return (
+      <article>
+        <h3 className="mb-4 flex items-center gap-2 text-xl font-bold tracking-tight text-[#f7f5ff]">
+          <Sparkles className="h-4 w-4 text-emerald-400" aria-hidden />
+          <span>{section.heading}</span>
+        </h3>
+        <ol className="grid gap-3.5 sm:grid-cols-2">
+          {section.listItems.map((item, i) => {
+            const { lead, body } = splitLeadItem(item)
+            const num = String(i + 1).padStart(2, "0")
+            return (
+              <li key={i} className="seo-glass seo-glass-hover flex items-start gap-4 rounded-xl p-5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/15 font-mono text-xs font-bold text-violet-200">
+                  {num}
+                </span>
+                <div>
+                  {lead && <div className="font-semibold text-[#f7f5ff]">{lead}</div>}
+                  <p className="mt-1 text-sm leading-6 text-[#d5cde8]">{renderInlineReact(body)}</p>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </article>
+    )
+  }
+
+  // My Journey → Glowing Vertical Timeline
+  if (lower.includes("journey") && section.listItems.length > 0) {
+    return (
+      <article>
+        <h3 className="mb-4 text-xl font-bold tracking-tight text-[#f7f5ff]">{section.heading}</h3>
+        <ol className="relative space-y-4 pl-7">
+          <div
+            className="seo-timeline-line absolute bottom-2 left-[5px] top-2 w-[2px] rounded-full"
+            aria-hidden
+          />
+          {section.listItems.map((item, i) => {
+            const { lead, body } = splitLeadItem(item)
+            return (
+              <li key={i} className="relative">
+                <span
+                  className="absolute -left-[27px] top-5 h-3 w-3 rounded-full border-2 border-[#090612] bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,0.75)]"
+                  aria-hidden
+                />
+                <div className="seo-glass rounded-xl p-4 sm:flex sm:items-baseline sm:gap-4">
+                  {lead && (
+                    <span className="inline-block shrink-0 rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-300">
+                      {lead}
+                    </span>
+                  )}
+                  <p className="mt-2 text-sm leading-6 text-[#e2ddf3] sm:mt-0">
+                    {renderInlineReact(body)}
+                  </p>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </article>
+    )
+  }
+
+  // GitHub Activity → Metric Strip
+  if (lower.includes("github") && section.listItems.length > 0) {
+    return (
+      <article>
+        <h3 className="mb-4 flex items-center gap-2 text-xl font-bold tracking-tight text-[#f7f5ff]">
+          <Activity className="h-4 w-4 text-emerald-400" aria-hidden />
+          <span>{section.heading}</span>
+        </h3>
+        <ul className="grid gap-3.5 sm:grid-cols-3">
+          {section.listItems.map((item, i) => {
+            const { lead, body } = splitLeadItem(item)
+            return (
+              <li key={i} className="seo-glass seo-glass-hover rounded-xl p-5">
+                {lead && (
+                  <div className="font-mono text-2xl font-bold tracking-tight text-emerald-300">
+                    {lead}
+                  </div>
+                )}
+                <p className="mt-2 text-sm leading-6 text-[#d5cde8]">{renderInlineReact(body)}</p>
+              </li>
+            )
+          })}
+        </ul>
+      </article>
+    )
+  }
+
+  // Fallback for any custom future section added to about.md
+  return (
+    <article className="seo-glass rounded-2xl p-6">
+      <h3 className="mb-3 text-xl font-bold tracking-tight text-[#f7f5ff]">{section.heading}</h3>
+      <div className="space-y-3">
+        {section.paragraphs.map((p, pIdx) => (
+          <p key={pIdx} className="text-[15px] leading-7 text-[#e2ddf3]">
+            {renderInlineReact(p)}
+          </p>
+        ))}
+      </div>
+      {section.listItems.length > 0 && (
+        <ul className="mt-3 ml-5 list-disc space-y-2 text-[15px] leading-7 text-[#e2ddf3]">
+          {section.listItems.map((li, lIdx) => (
+            <li key={lIdx}>{renderInlineReact(li)}</li>
+          ))}
+        </ul>
+      )}
+    </article>
+  )
+}
+
 function renderInlineReact(text: string) {
   return parseInlineTokens(text).map((token, idx) => {
     switch (token.type) {
       case "bold":
         return (
-          <strong key={idx} className="font-semibold text-foreground">
+          <strong key={idx} className="seo-strong">
             {token.value}
           </strong>
         )
       case "italic":
-        return <em key={idx}>{token.value}</em>
+        return (
+          <em key={idx} className="italic text-[#f2edff]">
+            {token.value}
+          </em>
+        )
       case "code":
         return (
-          <code key={idx} className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-primary">
+          <code
+            key={idx}
+            className="rounded-md border border-violet-300/20 bg-[#151026] px-1.5 py-0.5 font-mono text-xs text-emerald-300"
+          >
             {token.value}
           </code>
         )
@@ -238,7 +472,7 @@ function renderInlineReact(text: string) {
           <a
             key={idx}
             href={token.href}
-            className="text-primary underline-offset-4 hover:underline"
+            className="text-violet-300 underline decoration-violet-400/50 underline-offset-4 transition hover:text-emerald-300"
             rel="noopener noreferrer"
           >
             {token.label}
@@ -255,7 +489,6 @@ function splitMarkdown(md: string): BioSection[] {
   const lines = md.split(/\r?\n/)
   const sections: BioSection[] = []
   let current: BioSection = { heading: null, paragraphs: [], listItems: [] }
-  let inList = false
 
   const flush = () => {
     if (current.heading || current.paragraphs.length || current.listItems.length) {
@@ -266,12 +499,7 @@ function splitMarkdown(md: string): BioSection[] {
 
   for (const raw of lines) {
     const line = raw.trimEnd()
-    if (!line.trim()) {
-      if (inList) {
-        inList = false
-      }
-      continue
-    }
+    if (!line.trim()) continue
     if (line.startsWith("# ")) {
       flush()
       current.heading = line.slice(2).trim()
@@ -283,12 +511,10 @@ function splitMarkdown(md: string): BioSection[] {
       continue
     }
     if (line.startsWith("- ") || line.startsWith("* ")) {
-      inList = true
       current.listItems.push(line.slice(2).trim())
       continue
     }
     if (line.startsWith("> ")) {
-      // Quote — treat as part of the running paragraph
       current.paragraphs.push(line.slice(2).trim())
       continue
     }

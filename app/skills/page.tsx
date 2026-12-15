@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Code2, Cpu, Layers } from "lucide-react"
 import { PageShell, Breadcrumbs } from "@/components/seo/page-shell"
+import { OsPromoBanner, PageHero, SectionHeading } from "@/components/seo/seo-ui"
 import { JsonLd, breadcrumbsSchema, personSchema } from "@/lib/portfolio/json-ld"
 import { getSkills } from "@/lib/portfolio/content"
 import { SITE_URL } from "@/config/constants"
@@ -23,6 +24,32 @@ export const metadata: Metadata = {
   },
 }
 
+function skillTier(level: number): {
+  label: string
+  badgeClass: string
+  barClass: string
+} {
+  if (level >= 90) {
+    return {
+      label: "Core",
+      badgeClass: "border-emerald-400/30 bg-emerald-400/12 text-emerald-300",
+      barClass: "bg-gradient-to-r from-emerald-400 to-teal-300",
+    }
+  }
+  if (level >= 80) {
+    return {
+      label: "Proficient",
+      badgeClass: "border-violet-400/30 bg-violet-500/15 text-violet-200",
+      barClass: "bg-gradient-to-r from-violet-400 to-purple-300",
+    }
+  }
+  return {
+    label: "Working",
+    badgeClass: "border-sky-400/25 bg-sky-400/10 text-sky-200",
+    barClass: "bg-gradient-to-r from-sky-400/90 to-indigo-400/90",
+  }
+}
+
 export default function SkillsPage() {
   const skills = getSkills()
 
@@ -32,69 +59,105 @@ export default function SkillsPage() {
   ])
 
   return (
-    <PageShell>
+    <PageShell activePath="/skills">
       <JsonLd schema={personSchema()} />
       <JsonLd schema={breadcrumbs} />
 
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Skills" }]} />
 
-      <header className="mb-12">
-        <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-          Skills & Expertise
-        </h1>
-        <p className="mt-3 max-w-3xl text-lg text-muted-foreground">
-          {skills.header.subtitle}
-        </p>
-        <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {skills.stats.map((s) => (
-            <li key={s.label} className="rounded-lg border border-border bg-card p-4 text-center">
-              <div className="font-mono text-2xl font-bold text-primary">{s.value}</div>
-              <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
+      <PageHero
+        eyebrow="Technical Stack"
+        eyebrowIcon={<Code2 className="h-3.5 w-3.5" aria-hidden />}
+        statusBadge={`${skills.categories.length} Engineering Domains`}
+        title="Skills & Expertise"
+        subtitle={skills.header.subtitle}
+      >
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {skills.stats.map((s, idx) => (
+            <li key={s.label} className="seo-glass rounded-xl p-4 text-center">
+              <div
+                className={`font-mono text-2xl font-bold tracking-tight ${
+                  idx % 2 === 0 ? "text-violet-300" : "text-emerald-300"
+                }`}
+              >
+                {s.value}
+              </div>
+              <div className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#9e94be]">
+                {s.label}
+              </div>
             </li>
           ))}
         </ul>
-      </header>
 
-      <div className="space-y-10">
-        {skills.categories.map((cat) => (
+        {/* Legend */}
+        <div className="mt-5 flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#a49bc4]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
+            Core (90%+)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-violet-400" aria-hidden />
+            Proficient (80–89%)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-sky-400" aria-hidden />
+            Working (&lt;80%)
+          </span>
+        </div>
+      </PageHero>
+
+      <div className="seo-fade-up seo-delay-1 space-y-12">
+        {skills.categories.map((cat, idx) => (
           <section key={cat.title} aria-labelledby={`skill-${cat.title}`}>
-            <h2 id={`skill-${cat.title}`} className="mb-4 font-mono text-sm font-semibold tracking-wide text-primary uppercase">
-              {cat.title}
-            </h2>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {cat.skills.map((s) => (
-                <li key={s.name} className="rounded-lg border border-border bg-card p-4">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-medium">{s.name}</span>
-                    <span className="font-mono text-xs text-muted-foreground">{s.level}%</span>
-                  </div>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${Math.max(0, Math.min(100, s.level))}%` }}
-                      aria-hidden
-                    />
-                  </div>
-                </li>
-              ))}
+            <SectionHeading
+              id={`skill-${cat.title}`}
+              eyebrow={`${cat.skills.length} Technologies`}
+              icon={
+                idx % 2 === 0 ? (
+                  <Cpu className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
+                ) : (
+                  <Layers className="h-3.5 w-3.5 text-violet-300" aria-hidden />
+                )
+              }
+              title={cat.title}
+            />
+
+            <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              {cat.skills.map((s) => {
+                const pct = Math.max(0, Math.min(100, s.level))
+                const tier = skillTier(pct)
+                return (
+                  <li key={s.name} className="seo-glass seo-glass-hover rounded-xl p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#f7f5ff]">{s.name}</span>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${tier.badgeClass}`}
+                        >
+                          {tier.label}
+                        </span>
+                        <span className="font-mono text-xs text-[#a49bc4]">{pct}%</span>
+                      </div>
+                    </div>
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#130e24]">
+                      <div
+                        className={`h-full rounded-full ${tier.barClass}`}
+                        style={{ width: `${pct}%` }}
+                        aria-hidden
+                      />
+                    </div>
+                  </li>
+                )
+              })}
             </ul>
           </section>
         ))}
       </div>
 
-      <section className="mt-16 rounded-xl border border-primary/40 bg-primary/5 p-6">
-        <h2 className="text-xl font-semibold tracking-tight">Open the interactive portfolio</h2>
-        <p className="mt-2 max-w-2xl text-sm text-foreground/85">
-          The same skills are also browseable inside the OS — open the Hire window or type{" "}
-          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">about</code> in the terminal.
-        </p>
-        <Link
-          href={SITE_URL}
-          className="mt-4 inline-block rounded-md border border-primary bg-primary px-4 py-2 font-mono text-sm font-semibold text-primary-foreground transition hover:brightness-110"
-        >
-          Open Interactive Portfolio →
-        </Link>
-      </section>
+      <OsPromoBanner
+        hintCommand="hire"
+        description="Explore this same technical toolkit inside the FX-01 Desktop Hire Me window — with interactive resume download and direct contact."
+      />
     </PageShell>
   )
 }
