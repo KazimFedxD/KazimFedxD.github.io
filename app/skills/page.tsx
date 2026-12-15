@@ -7,13 +7,13 @@ import { getSkills } from "@/lib/portfolio/content"
 import { buildPageMetadata } from "@/lib/portfolio/metadata"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Skills — Python, Django, AI & Linux",
+  title: "Skills — Python, Django, TypeScript, AI Agents & Linux",
   description:
-    "Technical skillset of Kazim Abbas (FedxD): Python, Django, DRF, PostgreSQL, Redis, Celery, Docker, React, Deepgram, Groq, ElevenLabs, PySide6, and Arch Linux.",
+    "Technical skillset of Kazim Abbas (FedxD): Python, Django, DRF, PostgreSQL, Redis, Celery, Docker, React, Next.js, FastAPI, ASP.NET Core, Entity Framework Core, Deepgram, Groq, ElevenLabs, AI agent tooling, PySide6, and Arch Linux.",
   canonicalPath: "/skills",
   ogType: "website",
   ogImage: "/og-image.png",
-  ogImageAlt: "Skills — Python, Django, AI & Linux | Kazim Abbas (FedxD)",
+  ogImageAlt: "Skills — Python, Django, TypeScript, AI Agents & Linux | Kazim Abbas (FedxD)",
 })
 
 function skillTier(level: number): {

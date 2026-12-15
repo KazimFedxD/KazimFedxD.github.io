@@ -12,6 +12,9 @@
       "skills": [
         { "name": "Python", "level": 95, "icon": "🐍" },
         { "name": "JavaScript", "level": 85, "icon": "⚡" },
+        { "name": "TypeScript", "level": 85, "icon": "🔷" },
+        { "name": "C#", "level": 80, "icon": "🎯" },
+        { "name": "Java", "level": 75, "icon": "☕" },
         { "name": "C++", "level": 75, "icon": "⚙️" },
         { "name": "C", "level": 75, "icon": "💻" },
         { "name": "SQL", "level": 85, "icon": "🗄️" },
@@ -28,7 +31,11 @@
         { "name": "Django Channels (WebSockets)", "level": 80, "icon": "🔌" },
         { "name": "React", "level": 85, "icon": "⚛️" },
         { "name": "Framer Motion", "level": 80, "icon": "🎬" },
-        { "name": "Tailwind CSS", "level": 90, "icon": "🎨" }
+        { "name": "Tailwind CSS", "level": 90, "icon": "🎨" },
+        { "name": "Next.js", "level": 85, "icon": "▲" },
+        { "name": "FastAPI", "level": 80, "icon": "⚡" },
+        { "name": "ASP.NET Core", "level": 75, "icon": "🧩" },
+        { "name": "Entity Framework Core", "level": 75, "icon": "🗃️" }
       ]
     },
     {
@@ -51,7 +58,19 @@
         { "name": "ElevenLabs (TTS)", "level": 75, "icon": "🔊" },
         { "name": "Groq API", "level": 85, "icon": "⚡" },
         { "name": "Anthropic API", "level": 75, "icon": "🤖" },
-        { "name": "OpenAI API", "level": 80, "icon": "🧠" }
+        { "name": "OpenAI API", "level": 80, "icon": "🧠" },
+        { "name": "MiniMax (LLM + TTS)", "level": 80, "icon": "🌀" }
+      ]
+    },
+    {
+      "title": "Agentic AI & Tooling",
+      "icon": "Cpu",
+      "color": "from-violet-600 to-fuchsia-600",
+      "skills": [
+        { "name": "Agent Skills & Playbooks", "level": 90, "icon": "🧰" },
+        { "name": "Self-Hosted Agent Runtime (OpenClaw)", "level": 85, "icon": "🤖" },
+        { "name": "AI Text Detection & Humanization", "level": 85, "icon": "🔍" },
+        { "name": "Browser Automation (Playwright)", "level": 75, "icon": "🎭" }
       ]
     },
     {
@@ -75,15 +94,17 @@
         { "name": "Git", "level": 90, "icon": "🌿" },
         { "name": "GitHub", "level": 90, "icon": "🐙" },
         { "name": "Nginx", "level": 80, "icon": "🌐" },
-        { "name": "Celery", "level": 80, "icon": "🌱" }
+        { "name": "Celery", "level": 80, "icon": "🌱" },
+        { "name": "Cloudflare (Workers, D1, R2)", "level": 80, "icon": "☁️" },
+        { "name": "GitHub Actions", "level": 75, "icon": "⚙️" }
       ]
     }
   ],
   "stats": [
-    { "value": "6+",   "label": "Languages",     "icon": "Code2" },
-    { "value": "12+",  "label": "Frameworks",    "icon": "Zap" },
+    { "value": "9+",   "label": "Languages",     "icon": "Code2" },
+    { "value": "13+",  "label": "Frameworks",    "icon": "Zap" },
     { "value": "4+",   "label": "Databases",     "icon": "Database" },
-    { "value": "15+",  "label": "Tools",         "icon": "Award" }
+    { "value": "22+",  "label": "Tools",         "icon": "Award" }
   ],
   "proficiencyLegend": [
     { "range": "90-100%", "label": "Expert",        "color": "from-green-500 to-emerald-600" },
