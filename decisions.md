@@ -308,3 +308,17 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *Adding third-party analytics `<script>` tags to `app/layout.tsx`.* Would require weakening the strict `script-src 'self'` CSP; Cloudflare Web Analytics at the edge solves AI-referral tracking with zero CSP relaxation.
 - *Rewriting `box-computer-engine.ts` into React components.* Violates scope and stability; a dynamic `import()` wrapper plus minimal anchor/boot-hub hooks achieves the 43.6% JS reduction with zero OS regressions.
 - *Inventing benchmark numbers for unmeasured projects (`VoiceMatter`, `Skyntel`, `FxChange`, `Webstore`, `FedxD-PiPy`).* Explicit "not yet benchmarked" notes with profiling methods maintain engineering credibility and Hard Constraint 3.
+
+## 2026-12-15 15:46 — CRT-Native OSD Standby Refactor, Non-Scroll Mobile Fit & Skip Boot Control
+
+**Decision:** Refactor the FX-01 standby hub (`#bootHub`) inside `components/machine/box-computer-markup.ts` and `components/machine/box-computer.css` into a sharp-cornered (`3px`), single-color muted phosphor CRT OSD panel rendered strictly beneath `.screen::before` (scanlines, `z-index: 50`) and `.screen::after` (vignette + glass glare, `z-index: 51`), replace the 10 rounded nav pills (and duplicate `Hire` link) with a single slash-separated monospace row, fix the `BSE Software Engineering` subtitle typo, enforce a compact non-scrolling mobile standby layout under `@media (max-width: 700px)` (plus a `@media (max-height: 540px)` short-viewport safeguard), and add a bottom-right `#bootSkip` (`Skip Boot »`) button wired to `skipBoot()` / `enterDesktop()` and `stopDriveHum()` in `components/machine/box-computer-engine.ts`.
+
+**Why:**
+- The prior `#bootHub` used `16px` rounded corners, purple/green gradients, heavy drop shadows, and 10 rounded pill tags — reading like a modern SaaS modal floating *above* the monitor rather than an OSD rendered *by* the CRT hardware.
+- On mobile viewports (`<= 700px`), `.boot-hub` had no responsive overrides, causing the standby card to exceed the `#screen` height and turn the simulated OS viewport into a scrollable webpage. Tightening mobile typography/spacing, arranging secondary CTAs in a 2-column row beneath a full-width Power On button, and hiding the desktop-specific "right bezel" hint fits the entire OSD + all 9 nav links into `~434px` (84px CRT glass margin top/bottom on `375×667` iPhone SE) with zero scrolling and zero SEO regressions (`verify-seo.mjs` retains 20 visible anchors).
+- Full CRT warm-up + BIOS + kernel + login + FX splash takes ~13.6s. Bumping `session++` inside `skipBoot()` reuses the engine's existing cancellation token so every in-flight async phase stops cleanly on its next `alive(s)` check, while `stopDriveHum()` and `stopStartupSound()` prevent stray Web Audio from bleeding onto the desktop.
+
+**Rejected:**
+- *Keeping `overflow-y: auto` on mobile `#bootHub`.* Preserves the "scrollable webpage inside a monitor" look that breaks the OS illusion.
+- *Truncating the recruiter summary on standard portrait phones.* Unnecessary once pill bloat and excessive vertical margins are removed; 3-line clamping is reserved strictly for ultra-short `@media (max-height: 540px)` viewports.
+- *Adding a separate cancellation boolean alongside `session` for Skip Boot.* Reusing `session++` + `clearAnimTimer()` guarantees uniform race safety across `powerOn()`, `powerOff()`, and `skipBoot()`.

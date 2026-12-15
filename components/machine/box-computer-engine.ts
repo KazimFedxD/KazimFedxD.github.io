@@ -281,6 +281,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
   var fxSplash = root.querySelector('#fxSplash');
   var fxSplashBar = root.querySelector('#fxSplashBar');
   var fxSplashStatus = root.querySelector('#fxSplashStatus');
+  var bootSkip = root.querySelector('#bootSkip');
 
   var powered = false;
   var bootTime = null;
@@ -295,6 +296,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
      ================================================================ */
   var actx = null;
   var activeStartup = null;
+  var activeDriveHum = null;
   function audioCtx(){
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume().catch(function(){});
@@ -307,6 +309,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
   root.addEventListener('keydown', unlockAudio, { signal: signal, passive: true });
   onCleanup(function(){
     stopStartupSound();
+    stopDriveHum();
     if (actx) { actx.close().catch(function(){}); }
   });
   function tone(freq, duration, type, startTime, gainVal){
@@ -479,7 +482,25 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
   }
   function playPostBeep(){ try { tone(825, 0.14, 'square', audioCtx().currentTime, 0.11); } catch(e) {} }
   function playKeyClick(){ try { tone(1300 + Math.random()*400, 0.018, 'square', audioCtx().currentTime, 0.018); } catch(e) {} }
+  function stopDriveHum(){
+    if (!activeDriveHum) return;
+    try {
+      var c = actx;
+      if (c && activeDriveHum.gain) {
+        var now = c.currentTime;
+        activeDriveHum.gain.gain.cancelScheduledValues(now);
+        activeDriveHum.gain.gain.setValueAtTime(activeDriveHum.gain.gain.value, now);
+        activeDriveHum.gain.gain.linearRampToValueAtTime(0.0001, now + 0.06);
+      }
+      var nodes = activeDriveHum.nodes || [];
+      setTimeout(function(){
+        nodes.forEach(function(n){ try { n.stop(); } catch(e) {} });
+      }, 80);
+    } catch(e) {}
+    activeDriveHum = null;
+  }
   function playDriveHum(duration){
+    stopDriveHum();
     try {
       var c = audioCtx(), t = c.currentTime;
       var osc = c.createOscillator(), lfo = c.createOscillator(), lfoGain = c.createGain(), gain = c.createGain();
@@ -492,6 +513,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       gain.gain.linearRampToValueAtTime(0, t + duration);
       osc.connect(gain).connect(c.destination);
       lfo.start(t); osc.start(t); lfo.stop(t + duration); osc.stop(t + duration);
+      activeDriveHum = { gain: gain, nodes: [lfo, osc] };
     } catch(e) {}
   }
   function playSeekClick(){
@@ -763,12 +785,35 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     await loginPhase(s);
   }
 
+  function setBootSkipVisible(visible){
+    if (!bootSkip) return;
+    bootSkip.hidden = !visible;
+  }
+
   function resetSplash(){
     if (!fxSplash) return;
     fxSplash.classList.remove('show');
     fxSplash.setAttribute('aria-hidden', 'true');
     if (fxSplashBar) fxSplashBar.style.width = '0%';
     if (fxSplashStatus) fxSplashStatus.textContent = 'Loading desktop environment...';
+  }
+
+  function enterDesktop(){
+    setBootSkipVisible(false);
+    mode = 'desktop';
+    desktop.classList.add('show');
+    updateClock();
+    if (fxSplash) {
+      fxSplash.classList.remove('show');
+      fxSplash.setAttribute('aria-hidden', 'true');
+    }
+    if (pendingApp) {
+      var appToOpen = pendingApp;
+      var projectToOpen = pendingProject;
+      pendingApp = null;
+      pendingProject = null;
+      openApp(appToOpen, projectToOpen ? { project: projectToOpen } : undefined);
+    }
   }
 
   async function loginPhase(s){
@@ -789,6 +834,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
 
   async function startxPhase(s){
     main.showPrompt(false);
+    setBootSkipVisible(true);
     resetSplash();
     if (fxSplash) {
       fxSplash.setAttribute('aria-hidden', 'false');
@@ -810,20 +856,22 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     if (fxSplashStatus) fxSplashStatus.textContent = 'Ready';
 
     await wait(650); if (!alive(s)) return;
-    mode = 'desktop';
-    desktop.classList.add('show');
-    updateClock();
-    if (fxSplash) {
-      fxSplash.classList.remove('show');
-      fxSplash.setAttribute('aria-hidden', 'true');
-    }
-    if (pendingApp) {
-      var appToOpen = pendingApp;
-      var projectToOpen = pendingProject;
-      pendingApp = null;
-      pendingProject = null;
-      openApp(appToOpen, projectToOpen ? { project: projectToOpen } : undefined);
-    }
+    enterDesktop();
+  }
+
+  function skipBoot(){
+    if (!powered || mode === 'desktop') return;
+    session++; // invalidates any in-flight bios/kernel/login/startx chain
+    clearAnimTimer();
+    stopStartupSound();
+    stopDriveHum();
+    playSwitchClick();
+    resetSplash();
+    main.clearLines();
+    main.showPrompt(false);
+    screenEl.classList.remove('poweron', 'poweroff');
+    screenEl.classList.add('flicker');
+    enterDesktop();
   }
 
   function focusCatcher(){ input.focus({ preventScroll: true }); }
@@ -844,10 +892,12 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     clearAnimTimer();
     powered = true; mode = 'boot'; bootTime = Date.now();
     if (bootHub) bootHub.classList.add('is-powered');
+    setBootSkipVisible(true);
     pwrring.classList.add('on');
     playSwitchClick();
     setTimeout(playDegauss, 90);
     stopStartupSound();
+    stopDriveHum();
     resetSplash();
     main.clearLines(); main.showPrompt(false);
     desktop.classList.remove('show');
@@ -885,6 +935,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     session++; // invalidates any boot/kernel/login/startx chain still in flight
     clearAnimTimer();
     powered = false; mode = 'boot';
+    setBootSkipVisible(false);
     if (bootHub) {
       bootHub.classList.remove('is-powered');
       if (bootHubPower) {
@@ -900,6 +951,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     playSwitchClick();
     playCollapseThump();
     stopStartupSound();
+    stopDriveHum();
     resetSplash();
     resetScreenAnim();
     if (!prefersReduced()) {
@@ -920,6 +972,10 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
   if (bootHubPower) {
     bootHubPower.addEventListener('click', function(){ if (!powered) pressAndRun(powerOn); }, { signal: signal });
   }
+  if (bootSkip) {
+    bootSkip.addEventListener('click', function(e){ e.stopPropagation(); skipBoot(); }, { signal: signal });
+  }
+  onCleanup(function(){ setBootSkipVisible(false); });
   shutdownBtn.addEventListener('click', function(){ rootmenu.classList.remove('show'); pressAndRun(powerOff); }, { signal: signal });
 
   /* ================================================================

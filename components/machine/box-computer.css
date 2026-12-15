@@ -111,17 +111,17 @@
 
 .rm-machine .screen::before {
     content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px);
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.24) 0 1px, transparent 1px 3px);
     mix-blend-mode: multiply;
   }
 
 .rm-machine .screen::after {
-    content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none;
+    content: ""; position: absolute; inset: 0; z-index: 51; pointer-events: none;
     box-shadow: inset 0 0 110px rgba(0,0,0,.58), inset 0 0 45px rgba(180,120,255,.045);
     border-radius: inherit;
     background:
-      radial-gradient(120% 90% at 38% 28%, rgba(255,255,255,.035), transparent 42%),
-      linear-gradient(115deg, rgba(255,255,255,.03), transparent 22%, transparent 78%, rgba(255,255,255,.012));
+      radial-gradient(120% 90% at 38% 28%, rgba(255,255,255,.04), transparent 42%),
+      linear-gradient(115deg, rgba(255,255,255,.032), transparent 22%, transparent 78%, rgba(255,255,255,.014));
   }
 
 .rm-machine .screen.flicker { animation: flicker 7s infinite; }
@@ -149,16 +149,15 @@
 .rm-machine .crt-inner { position: relative; z-index: 1; height: 100%; }
 
 /* ============================================================
-   FX-01 STANDBY BOOT HUB (visible pre-power-on + no-JS surface)
+   FX-01 STANDBY BOOT HUB (CRT-native OSD / BIOS standby screen)
    ============================================================ */
 .rm-machine .boot-hub {
     position: absolute; inset: 0; z-index: 8;
     display: flex; align-items: center; justify-content: center;
     padding: clamp(16px, 3.2vw, 36px);
-    overflow-y: auto;
+    overflow: hidden;
     background:
-      radial-gradient(65% 55% at 18% 12%, rgba(167, 139, 250, 0.14), transparent 60%),
-      radial-gradient(55% 50% at 85% 88%, rgba(60, 242, 138, 0.10), transparent 60%),
+      radial-gradient(65% 55% at 50% 48%, rgba(60, 242, 138, 0.045), transparent 70%),
       var(--screen-bg);
   }
 
@@ -166,33 +165,33 @@
 
 .rm-machine .boot-hub-card {
     width: min(760px, 100%);
-    padding: clamp(18px, 3vw, 30px);
-    border-radius: 16px;
-    border: 1px solid rgba(167, 139, 250, 0.24);
-    border-top: 2px solid rgba(60, 242, 138, 0.55);
-    background: rgba(16, 11, 30, 0.86);
-    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    padding: clamp(18px, 2.8vw, 28px);
+    border-radius: 3px;
+    border: 1px solid rgba(60, 242, 138, 0.28);
+    background: rgba(8, 12, 14, 0.58);
+    box-shadow: inset 0 0 0 1px rgba(60, 242, 138, 0.06);
     font-family: var(--sans);
   }
 
 .rm-machine .boot-hub-top {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 8px; margin-bottom: 14px;
+    gap: 8px; margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 1px solid rgba(60, 242, 138, 0.14);
     font-family: var(--mono); font-size: 11px;
   }
 
 .rm-machine .boot-hub-badge {
     display: inline-flex; align-items: center; gap: 7px;
-    padding: 4px 10px; border-radius: 999px;
-    border: 1px solid rgba(60, 242, 138, 0.35);
-    background: rgba(60, 242, 138, 0.10);
+    padding: 3px 8px; border-radius: 2px;
+    border: 1px solid rgba(60, 242, 138, 0.30);
+    background: rgba(60, 242, 138, 0.07);
     color: var(--accent-green); font-weight: 700; letter-spacing: .08em;
   }
 
 .rm-machine .boot-hub-dot {
-    width: 7px; height: 7px; border-radius: 50%;
+    width: 6px; height: 6px; border-radius: 50%;
     background: var(--accent-green);
-    box-shadow: 0 0 10px var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
   }
 
 .rm-machine .boot-hub-loc { color: var(--text-muted); }
@@ -227,87 +226,90 @@
 
 .rm-machine .boot-hub-pwr {
     display: inline-flex; align-items: center; gap: 9px;
-    padding: 10px 18px; border-radius: 10px;
-    border: 1px solid rgba(60, 242, 138, 0.55);
-    background: linear-gradient(135deg, rgba(60, 242, 138, 0.22), rgba(167, 139, 250, 0.22));
-    color: #f7f5ff; font-family: var(--mono); font-size: 12.5px; font-weight: 700;
-    cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
-    box-shadow: 0 0 24px -6px rgba(60, 242, 138, 0.45);
+    padding: 9px 16px; border-radius: 3px;
+    border: 1px solid rgba(60, 242, 138, 0.65);
+    background: rgba(60, 242, 138, 0.13);
+    color: #ebfff4; font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+    letter-spacing: .02em;
+    cursor: pointer; transition: background .15s ease, box-shadow .15s ease, border-color .15s ease, color .15s ease;
+    box-shadow: 0 0 16px -4px rgba(60, 242, 138, 0.35), inset 0 0 10px rgba(60, 242, 138, 0.08);
   }
 
 .rm-machine .boot-hub-pwr:hover:not(:disabled),
 .rm-machine .boot-hub-pwr:focus-visible {
-    transform: translateY(-1px);
     border-color: var(--accent-green);
-    box-shadow: 0 0 30px -4px rgba(60, 242, 138, 0.65);
+    background: rgba(60, 242, 138, 0.21);
+    color: #ffffff;
+    box-shadow: 0 0 22px -2px rgba(60, 242, 138, 0.52), inset 0 0 12px rgba(60, 242, 138, 0.14);
     outline: none;
   }
 
 .rm-machine .boot-hub-pwr:disabled { opacity: 0.72; cursor: wait; }
 
 .rm-machine .boot-hub-pwr-dot {
-    width: 8px; height: 8px; border-radius: 50%;
+    width: 7px; height: 7px; border-radius: 50%;
     background: var(--accent-green);
-    box-shadow: 0 0 10px var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
   }
 
 .rm-machine .boot-hub-cta {
-    display: inline-flex; align-items: center;
-    padding: 10px 15px; border-radius: 10px;
-    border: 1px solid rgba(167, 139, 250, 0.40);
-    background: rgba(167, 139, 250, 0.16);
-    color: #f7f5ff; font-family: var(--mono); font-size: 12px; font-weight: 600;
-    text-decoration: none; transition: border-color .15s ease, background .15s ease;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 9px 14px; border-radius: 3px;
+    border: 1px solid rgba(158, 148, 190, 0.34);
+    background: transparent;
+    color: var(--text-secondary); font-family: var(--mono); font-size: 12px; font-weight: 600;
+    text-decoration: none; transition: border-color .15s ease, background .15s ease, color .15s ease;
   }
 
 .rm-machine .boot-hub-cta:hover,
 .rm-machine .boot-hub-cta:focus-visible {
-    border-color: var(--accent-purple);
-    background: rgba(167, 139, 250, 0.26);
+    border-color: rgba(60, 242, 138, 0.60);
+    background: rgba(60, 242, 138, 0.08);
+    color: #ebfff4;
     outline: none;
   }
 
 .rm-machine .boot-hub-cta-ghost {
-    border-color: rgba(167, 139, 250, 0.22);
-    background: rgba(20, 15, 36, 0.72);
-    color: var(--text-secondary);
+    border-color: rgba(158, 148, 190, 0.24);
+    color: var(--text-muted);
   }
 
 .rm-machine .boot-hub-nav {
-    display: flex; flex-wrap: wrap; gap: 7px;
-    margin-top: 18px; padding-top: 16px;
-    border-top: 1px solid rgba(167, 139, 250, 0.16);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+    margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid rgba(60, 242, 138, 0.14);
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.5;
   }
 
 .rm-machine .boot-hub-nav a {
-    display: inline-flex; align-items: center;
-    padding: 5px 11px; border-radius: 999px;
-    border: 1px solid rgba(167, 139, 250, 0.20);
-    background: rgba(21, 15, 38, 0.78);
-    color: var(--text-secondary);
-    font-family: var(--mono); font-size: 11.5px; font-weight: 500;
-    text-decoration: none; transition: border-color .15s ease, color .15s ease, background .15s ease;
+    color: var(--text-muted); font-weight: 500;
+    text-decoration: none; padding: 1px 2px; border-radius: 2px;
+    transition: color .14s ease, text-shadow .14s ease;
   }
 
 .rm-machine .boot-hub-nav a:hover,
 .rm-machine .boot-hub-nav a:focus-visible {
-    border-color: rgba(60, 242, 138, 0.50);
-    background: rgba(60, 242, 138, 0.12);
-    color: #ffffff;
+    color: var(--accent-green);
+    text-shadow: 0 0 8px rgba(60, 242, 138, 0.45);
     outline: none;
+  }
+
+.rm-machine .boot-hub-sep {
+    color: rgba(60, 242, 138, 0.26);
+    user-select: none; pointer-events: none;
   }
 
 .rm-machine .boot-hub-foot {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; margin-top: 14px;
+    gap: 10px; margin-top: 12px;
     font-family: var(--mono); font-size: 11px; color: var(--text-muted);
   }
 
 .rm-machine .boot-hub-hint strong { color: var(--text-secondary); }
 
 .rm-machine .boot-hub-legal { display: inline-flex; gap: 12px; }
-.rm-machine .boot-hub-legal a { color: var(--text-muted); text-decoration: none; }
-.rm-machine .boot-hub-legal a:hover { color: var(--accent-purple); }
+.rm-machine .boot-hub-legal a { color: var(--text-muted); text-decoration: none; transition: color .14s ease; }
+.rm-machine .boot-hub-legal a:hover { color: var(--accent-green); }
 
 .rm-machine #crtCanvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: -moz-crisp-edges; }
 
@@ -408,6 +410,31 @@
     letter-spacing: .04em;
     min-height: 16px;
     text-align: center;
+  }
+
+/* Skip Boot button (visible bottom-right during BIOS/kernel/login/splash) */
+.rm-machine .boot-skip {
+    position: absolute; right: 16px; bottom: 16px; z-index: 32;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 3px;
+    border: 1px solid rgba(60, 242, 138, 0.36);
+    background: rgba(8, 12, 14, 0.84);
+    color: rgba(215, 245, 228, 0.88);
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    cursor: pointer; touch-action: manipulation;
+    transition: border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+
+.rm-machine .boot-skip[hidden] { display: none; }
+
+.rm-machine .boot-skip:hover,
+.rm-machine .boot-skip:focus-visible {
+    border-color: var(--accent-green);
+    background: rgba(60, 242, 138, 0.14);
+    color: #ffffff;
+    box-shadow: 0 0 14px -3px rgba(60, 242, 138, 0.45);
+    outline: none;
   }
 
 .rm-machine .desktop::after {
@@ -1607,13 +1634,101 @@
   .rm-machine .ctrl-group-power { margin: 0; padding: 0; }
   .rm-machine .ctrl-group-power > .ctrl-label { display: none; }
   .rm-machine .pwr .ring { left: auto; right: 5px; top: 5px; transform: none; width: 3px; height: 3px; }
+
+  /* Mobile standby OSD: frame cleanly inside CRT glass with zero scrolling */
+  .rm-machine .boot-hub {
+    padding: 12px;
+    overflow: hidden;
+  }
+  .rm-machine .boot-hub-card {
+    padding: 13px 14px;
+  }
+  .rm-machine .boot-hub-top {
+    margin-bottom: 8px;
+    padding-bottom: 7px;
+    font-size: 9.5px;
+  }
+  .rm-machine .boot-hub-badge {
+    padding: 2px 7px;
+    gap: 5px;
+  }
+  .rm-machine .boot-hub-loc { display: none; }
+  .rm-machine .boot-hub-title {
+    font-size: 20px;
+    line-height: 1.15;
+  }
+  .rm-machine .boot-hub-role {
+    margin-top: 4px;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .rm-machine .boot-hub-summary {
+    margin-top: 8px;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .rm-machine .boot-hub-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .rm-machine .boot-hub-pwr {
+    grid-column: 1 / -1;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 11.5px;
+  }
+  .rm-machine .boot-hub-cta {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .rm-machine .boot-hub-nav {
+    margin-top: 11px;
+    padding-top: 9px;
+    gap: 3px 6px;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .rm-machine .boot-hub-foot {
+    margin-top: 9px;
+    justify-content: flex-start;
+    font-size: 10px;
+  }
+  .rm-machine .boot-hub-hint { display: none; }
+
+  .rm-machine .boot-skip {
+    right: 12px;
+    bottom: 12px;
+    padding: 7px 11px;
+    font-size: 10.5px;
+  }
+}
+
+@media (max-height: 540px) {
+  .rm-machine .boot-hub { padding: 10px; }
+  .rm-machine .boot-hub-card { padding: 11px 14px; }
+  .rm-machine .boot-hub-top { margin-bottom: 6px; padding-bottom: 6px; }
+  .rm-machine .boot-hub-summary {
+    margin-top: 6px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .rm-machine .boot-hub-actions { margin-top: 10px; }
+  .rm-machine .boot-hub-nav { margin-top: 10px; padding-top: 8px; }
+  .rm-machine .boot-hub-hint { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rm-machine .pwr,
   .rm-machine .pwr::before,
   .rm-machine .pwr .icon-mask.icon-power,
-  .rm-machine .pwr .ring { transition: none; }
+  .rm-machine .pwr .ring,
+  .rm-machine .boot-skip { transition: none; }
 
   .rm-machine .screen.flicker { animation: none; }
 

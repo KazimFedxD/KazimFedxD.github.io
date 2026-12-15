@@ -29,7 +29,7 @@ export const BOX_COMPUTER_MARKUP = `
             </div>
 
             <h1 class="boot-hub-title">Kazim Abbas <span class="boot-hub-handle">(FedxD)</span></h1>
-            <p class="boot-hub-role">Backend &amp; Applied-AI Engineer · BSe Software Engineering, Bahria University Karachi Campus</p>
+            <p class="boot-hub-role">Backend &amp; Applied-AI Engineer · BSE Software Engineering, Bahria University Karachi Campus</p>
 
             <p class="boot-hub-summary">
               I engineer production backends in Python, Django, and PostgreSQL alongside voice-first AI pipelines (Deepgram, Groq, ElevenLabs) and Linux desktop tooling — including <strong>TeachBack</strong> (Best Use of AI, AI Preneur &apos;26) and <strong>Skyntel</strong> (2nd Place, NASA Space Apps Challenge Karachi 2025). Open to remote backend roles and freelance backend/AI engineering work.
@@ -46,15 +46,22 @@ export const BOX_COMPUTER_MARKUP = `
 
             <nav class="boot-hub-nav" aria-label="Primary portfolio sections">
               <a href="/about">About</a>
+              <span class="boot-hub-sep" aria-hidden="true">/</span>
               <a href="/projects">Projects</a>
-              <a href="/hire">Hire</a>
-              <a href="/blog">Blog</a>
-              <a href="/contact">Contact</a>
-              <a href="/portfolio">Portfolio Hub</a>
+              <span class="boot-hub-sep" aria-hidden="true">/</span>
               <a href="/skills">Skills</a>
+              <span class="boot-hub-sep" aria-hidden="true">/</span>
               <a href="/experience">Experience</a>
+              <span class="boot-hub-sep" aria-hidden="true">/</span>
               <a href="/education">Education</a>
+              <span class="boot-hub-sep" aria-hidden="true">/</span>
               <a href="/achievements">Awards</a>
+              <span class="boot-hub-sep" aria-hidden="true">/</span>
+              <a href="/blog">Blog</a>
+              <span class="boot-hub-sep" aria-hidden="true">/</span>
+              <a href="/contact">Contact</a>
+              <span class="boot-hub-sep" aria-hidden="true">/</span>
+              <a href="/portfolio">Portfolio Hub</a>
             </nav>
 
             <div class="boot-hub-foot">
@@ -164,6 +171,10 @@ export const BOX_COMPUTER_MARKUP = `
             <div class="fx-splash-status" id="fxSplashStatus">Loading desktop environment...</div>
           </div>
         </div>
+
+        <button type="button" class="boot-skip" id="bootSkip" aria-label="Skip boot sequence" hidden>
+          Skip Boot &raquo;
+        </button>
       </div>
     </div>
   </div>
