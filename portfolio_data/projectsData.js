@@ -114,41 +114,12 @@ export const projectsData = [
   // ============================================================
   // ORDER 3: CARPOOL (DAILY COMMUTE SHARING)
   // ============================================================
-  {
-    order: 3,
-    slug: 'carpool',
-    title: 'CarPool',
-    category: 'fullstack-web',
-    featured: false,
-    badge: '🚧 In development',
-    description: 'Daily commute and local city carpooling platform that connects CNIC-verified commuters with advanced-verified drivers on nearby routes, with transparent fuel-based cost sharing.',
-    tech: ['Django 5.2', 'React 19', 'PostgreSQL 16', 'Redis 7', 'Celery', 'Docker Compose', 'Nginx'],
-    github: 'https://github.com/KazimFedxD',
-    liveDemo: null,
-    screenshotDir: null,
-    layout: 'dashboard',
-    theme: {
-      accent: '#38BDF8',
-      accentSecondary: '#818CF8',
-      bg: '#07111E',
-      surface: 'rgba(12, 32, 58, 0.78)',
-      border: 'rgba(56, 189, 248, 0.30)',
-      buttonStyle: 'rounded',
-    },
-    detailData: null,
-    features: [
-      '🪪 Mandatory CNIC verification for every user before booking or driving',
-      '🧭 Route and time-window matching with comparable estimated seat costs',
-      '🔒 Ride lock on approval with cancellation support and full trip details',
-      '⛽ System-calculated seat price from the vehicle fuel average',
-    ],
-  },
 
   // ============================================================
   // ORDER 4: ANTI-THEFT AI SYSTEM (EDGE + HARDWARE)
   // ============================================================
   {
-    order: 4,
+    order: 3,
     slug: 'anti-theft-ai-system',
     title: 'Anti-Theft AI System',
     category: 'ai-voice',
@@ -179,72 +150,16 @@ export const projectsData = [
   // ============================================================
   // ORDER 5: AI OPD (OUTPATIENT CARE ASSISTANT)
   // ============================================================
-  {
-    order: 5,
-    slug: 'ai-opd',
-    title: 'AI OPD',
-    category: 'ai-voice',
-    featured: false,
-    badge: '⏸️ Paused',
-    description: 'AI outpatient care assistant where patients describe symptoms, upload images of visible issues and run short self-assessment tests that feed back into the model so its guidance improves over time.',
-    tech: ['Django 5.2', 'React 19', 'PostgreSQL', 'Redis', 'Celery', 'Docker Compose', 'Nginx'],
-    github: 'https://github.com/KazimFedxD',
-    liveDemo: null,
-    screenshotDir: null,
-    layout: 'dashboard',
-    theme: {
-      accent: '#14B8A6',
-      accentSecondary: '#38BDF8',
-      bg: '#061312',
-      surface: 'rgba(8, 40, 38, 0.78)',
-      border: 'rgba(20, 184, 166, 0.30)',
-      buttonStyle: 'rounded',
-    },
-    detailData: null,
-    features: [
-      '🩺 Symptom description plus image upload for visible conditions',
-      '🧪 Short self-assessment tests whose results go back into the model',
-      '🔐 Cookie-JWT auth with role-aware account flows',
-    ],
-  },
 
   // ============================================================
   // ORDER 6: FXMAIL (SELF-HOSTED MAIL PLATFORM)
   // ============================================================
-  {
-    order: 6,
-    slug: 'fxmail',
-    title: 'FxMail',
-    category: 'fullstack-web',
-    featured: false,
-    badge: '🌐 Live',
-    description: 'Self-hostable email client and platform: bring your own custom domains, create mailboxes, then use them from the built-in web client or from any external client over SMTP and IMAP.',
-    tech: ['Django 5.2', 'React 19', 'PostgreSQL', 'Redis', 'Celery', 'Docker Compose', 'Nginx'],
-    github: 'https://github.com/KazimFedxD',
-    liveDemo: 'https://mail.fedxd.net',
-    screenshotDir: null,
-    layout: 'dashboard',
-    theme: {
-      accent: '#0EA5E9',
-      accentSecondary: '#8B5CF6',
-      bg: '#050D18',
-      surface: 'rgba(10, 30, 54, 0.78)',
-      border: 'rgba(14, 165, 233, 0.30)',
-      buttonStyle: 'rounded',
-    },
-    detailData: null,
-    features: [
-      '✉️ Custom domains with mailbox scaffolding and a patch feed',
-      '📮 SMTP and IMAP so external clients work out of the box',
-      '🧾 Full account lifecycle — registration, verification, password reset, deletion',
-    ],
-  },
 
   // ============================================================
   // ORDER 7: JARVIS OPENCLAW (VOICE DESKTOP WIDGET)
   // ============================================================
   {
-    order: 7,
+    order: 4,
     slug: 'jarvis-openclaw',
     title: 'Jarvis OpenClaw',
     category: 'ai-voice',
@@ -276,7 +191,7 @@ export const projectsData = [
   // ORDER 8: CAMPUS COMPANION (OFFLINE-FIRST STUDENT TRACKER)
   // ============================================================
   {
-    order: 8,
+    order: 5,
     slug: 'campus-companion',
     title: 'Campus Companion',
     category: 'fullstack-web',
@@ -308,40 +223,12 @@ export const projectsData = [
   // ============================================================
   // ORDER 9: SKILLS-MANAGER (AI SKILL SELECTION LAYER)
   // ============================================================
-  {
-    order: 9,
-    slug: 'skills-manager',
-    title: 'skills-manager',
-    category: 'languages-libs',
-    featured: false,
-    badge: '🧪 Tooling',
-    description: 'Selection layer that gives an AI agent only the skills a task actually needs, instead of the whole installed catalog in every prompt.',
-    tech: ['Python', 'SQLite', 'XML', 'LLM selection'],
-    github: 'https://github.com/KazimFedxD/skills-manager',
-    liveDemo: null,
-    screenshotDir: null,
-    layout: 'terminal',
-    theme: {
-      accent: '#A78BFA',
-      accentSecondary: '#34D399',
-      bg: '#0D0A18',
-      surface: 'rgba(30, 22, 54, 0.78)',
-      border: 'rgba(167, 139, 250, 0.30)',
-      buttonStyle: 'sharp',
-    },
-    detailData: null,
-    features: [
-      '🗜️ Token economy — skill metadata is indexed locally, not re-sent every turn',
-      '🎯 Precision over recall — the selector returns zero skills when none are needed',
-      '🔄 Freshness — the skill folder is its own Git repo, so change detection is a git status away',
-    ],
-  },
 
   // ============================================================
   // ORDER 10: MAILFLARE (CLOUDFLARE EMAIL INBOX)
   // ============================================================
   {
-    order: 10,
+    order: 6,
     slug: 'mailflare',
     title: 'Mailflare',
     category: 'fullstack-web',
@@ -373,7 +260,7 @@ export const projectsData = [
   // ORDER 11: FXARCHIVE (RESEARCH ARCHIVE SERVICE)
   // ============================================================
   {
-    order: 11,
+    order: 7,
     slug: 'fxarchive',
     title: 'FxArchive',
     category: 'fullstack-web',
@@ -405,7 +292,7 @@ export const projectsData = [
   // ORDER 12: FEDXD AI (THE AGENT HARNESS)
   // ============================================================
   {
-    order: 12,
+    order: 8,
     slug: 'fedxd-ai',
     title: 'FedxD AI',
     category: 'ai-voice',
@@ -437,7 +324,7 @@ export const projectsData = [
   // ORDER 1: TEACHBACK — FEATURED #1 (AI PRENEUR '26 WINNER)
   // ============================================================
   {
-    order: 13,
+    order: 9,
     slug: 'teachback',
     title: 'TeachBack',
     category: 'ai-voice',
@@ -472,7 +359,7 @@ export const projectsData = [
   // ORDER 2: SKYNTEL — NASA SPACE APPS 2ND PLACE
   // ============================================================
   {
-    order: 14,
+    order: 10,
     slug: 'skyntel',
     title: 'Skyntel',
     category: 'ai-voice',
@@ -507,7 +394,7 @@ export const projectsData = [
   // ORDER 3: FxDC — FEATURED #2 (LIVE PYPI DATA CONTAINER)
   // ============================================================
   {
-    order: 15,
+    order: 11,
     slug: 'fedxd-data-container-fxdc',
     title: 'FedxD Data Container (FxDC)',
     category: 'languages-libs',
@@ -541,7 +428,7 @@ export const projectsData = [
   // ORDER 4: FxPy — INTERPRETED PROGRAMMING LANGUAGE
   // ============================================================
   {
-    order: 16,
+    order: 12,
     slug: 'fxpy',
     title: 'FxPy',
     category: 'languages-libs',
@@ -576,7 +463,7 @@ export const projectsData = [
   // ORDER 5: FULL-STACK TEMPLATE
   // ============================================================
   {
-    order: 17,
+    order: 13,
     slug: 'fullstack-template',
     title: 'Full-Stack Template',
     category: 'fullstack-web',
@@ -611,7 +498,7 @@ export const projectsData = [
   // ORDER 6: FINCORE — PERSONAL & ISLAMIC FINANCE
   // ============================================================
   {
-    order: 18,
+    order: 14,
     slug: 'fincore',
     title: 'FinCore',
     category: 'fullstack-web',
@@ -646,7 +533,7 @@ export const projectsData = [
   // ORDER 7: FeXoBot — ALL-IN-ONE DISCORD BOT
   // ============================================================
   {
-    order: 19,
+    order: 15,
     slug: 'fexobot',
     title: 'FeXoBot',
     category: 'discord-bots',
@@ -681,7 +568,7 @@ export const projectsData = [
   // ORDER 8: FxQuest — DISCORD GAMING & ECONOMY BOT
   // ============================================================
   {
-    order: 20,
+    order: 16,
     slug: 'fxquest',
     title: 'FxQuest',
     category: 'discord-bots',
@@ -716,7 +603,7 @@ export const projectsData = [
   // ORDER 9: FxChange — DEMO STOCK/CRYPTO EXCHANGE
   // ============================================================
   {
-    order: 21,
+    order: 17,
     slug: 'fxchange',
     title: 'FxChange',
     category: 'fullstack-web',
@@ -751,7 +638,7 @@ export const projectsData = [
   // ORDER 10: WEBSTORE — E-COMMERCE PLATFORM
   // ============================================================
   {
-    order: 22,
+    order: 18,
     slug: 'webstore',
     title: 'Webstore',
     category: 'fullstack-web',
@@ -786,7 +673,7 @@ export const projectsData = [
   // ORDER 11: VOICEMATTER — LINUX VOICE DICTATION DAEMON
   // ============================================================
   {
-    order: 23,
+    order: 19,
     slug: 'voicematter',
     title: 'VoiceMatter',
     category: 'ai-voice',
