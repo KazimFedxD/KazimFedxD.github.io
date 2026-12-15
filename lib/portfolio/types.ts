@@ -3,9 +3,7 @@
  * Re-exports shape from portfolio_data/* without copying values.
  */
 
-import type { PortfolioIdentity } from "@/lib/portfolio/identity"
-
-export type { PortfolioIdentity } from "@/lib/portfolio/identity"
+export type { PortfolioIdentity, VerifiedProfile } from "@/lib/portfolio/identity"
 
 export interface ProjectSummary {
   slug: string
@@ -29,6 +27,12 @@ export interface ProjectFeature {
   howItWorks?: string[]
 }
 
+export interface ProjectTelemetryMetric {
+  label: string
+  value: string
+  detail?: string
+}
+
 export interface ProjectDetail {
   slug: string
   title: string
@@ -41,6 +45,12 @@ export interface ProjectDetail {
   badge: string | null
   status: ProjectSummary["status"]
   hasLongForm: boolean
+  license: string | null
+  version: string | null
+  runtimePlatform: string | null
+  applicationCategory: string | null
+  operatingSystem: string | null
+  telemetry: ProjectTelemetryMetric[]
   techStack: { name: string; version: string; category: string }[]
   overview: {
     description: string
@@ -70,7 +80,10 @@ export interface ProjectDetail {
   setupSteps: { step: number; title: string; description: string; command?: string }[]
   requirements: {
     os: { name: string; supported: boolean; notes?: string }[]
-    hardware: { minimum: { ram: string; cpu: string; disk: string }; recommended: { ram: string; cpu: string; disk: string } }
+    hardware: {
+      minimum: { ram: string; cpu: string; disk: string }
+      recommended: { ram: string; cpu: string; disk: string }
+    }
     software: { name: string; version: string; required: boolean; purpose: string }[]
     externalServices: { name: string; purpose: string; freeTier: boolean }[]
   }
@@ -79,8 +92,11 @@ export interface ProjectDetail {
   relatedProjects: string[]
 }
 
-export interface PersonSchema {
-  "@context": "https://schema.org"
+// ============================================================
+// JSON-LD schema.org types
+// ============================================================
+
+export interface PersonNode {
   "@type": "Person"
   "@id": string
   name: string
@@ -94,12 +110,30 @@ export interface PersonSchema {
   jobTitle: string
   knowsAbout: string[]
   email: string
-  address: { "@type": "PostalAddress"; addressLocality: string; addressCountry: string }
+  address: { "@type": "PostalAddress"; addressLocality: string; addressRegion?: string; addressCountry: string }
+  hasOccupation?: {
+    "@type": "Occupation"
+    name: string
+    occupationalCategory?: string
+    skills?: string
+  }
+  worksFor?: {
+    "@type": "Organization"
+    name: string
+    description?: string
+  }
+  alumniOf?: {
+    "@type": "CollegeOrUniversity"
+    name: string
+  }
   sameAs: string[]
 }
 
-export interface WebSiteSchema {
+export interface PersonSchema extends PersonNode {
   "@context": "https://schema.org"
+}
+
+export interface WebSiteNode {
   "@type": "WebSite"
   "@id": string
   name: string
@@ -111,9 +145,30 @@ export interface WebSiteSchema {
   publisher: { "@id": string }
 }
 
+export interface WebSiteSchema extends WebSiteNode {
+  "@context": "https://schema.org"
+}
+
+export interface ProfilePageNode {
+  "@type": "ProfilePage"
+  "@id": string
+  url: string
+  name: string
+  description: string
+  dateCreated: string
+  dateModified: string
+  mainEntity: { "@id": string }
+  isPartOf: { "@id": string }
+}
+
+export interface GraphSchema {
+  "@context": "https://schema.org"
+  "@graph": Array<WebSiteNode | ProfilePageNode | PersonNode>
+}
+
 export interface SoftwareSourceCodeSchema {
   "@context": "https://schema.org"
-  "@type": "SoftwareSourceCode"
+  "@type": "SoftwareSourceCode" | ["SoftwareApplication", "SoftwareSourceCode"]
   "@id": string
   name: string
   alternateName?: string[]
@@ -121,6 +176,18 @@ export interface SoftwareSourceCodeSchema {
   url: string
   codeRepository?: string
   programmingLanguage: string[]
+  runtimePlatform?: string
+  applicationCategory?: string
+  operatingSystem?: string
+  softwareVersion?: string
+  license?: string
+  datePublished?: string
+  dateModified?: string
+  offers?: {
+    "@type": "Offer"
+    price: number
+    priceCurrency: "USD"
+  }
   author: { "@id": string }
   keywords?: string
 }
@@ -134,11 +201,49 @@ export interface CollectionPageSchema {
   description: string
   isPartOf: { "@id": string }
   author: { "@id": string }
-  hasPart: { "@type": "SoftwareSourceCode" | "CreativeWork"; "@id": string; name: string; url: string }[]
+  hasPart: {
+    "@type": "SoftwareSourceCode" | "CreativeWork" | "TechArticle" | "BlogPosting"
+    "@id": string
+    name: string
+    url: string
+  }[]
 }
 
 export interface BreadcrumbListSchema {
   "@context": "https://schema.org"
   "@type": "BreadcrumbList"
   itemListElement: { "@type": "ListItem"; position: number; name: string; item: string }[]
+}
+
+export interface FAQPageSchema {
+  "@context": "https://schema.org"
+  "@type": "FAQPage"
+  "@id": string
+  url: string
+  name: string
+  mainEntity: {
+    "@type": "Question"
+    name: string
+    acceptedAnswer: {
+      "@type": "Answer"
+      text: string
+    }
+  }[]
+}
+
+export interface TechArticleSchema {
+  "@context": "https://schema.org"
+  "@type": ["TechArticle", "BlogPosting"]
+  "@id": string
+  headline: string
+  description: string
+  url: string
+  image: string
+  datePublished: string
+  dateModified: string
+  inLanguage: string
+  keywords: string[]
+  author: { "@id": string }
+  publisher: { "@id": string }
+  mainEntityOfPage: { "@type": "WebPage"; "@id": string }
 }

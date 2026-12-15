@@ -6,25 +6,17 @@ import { OsPromoBanner, PageHero, SectionHeading } from "@/components/seo/seo-ui
 import { JsonLd, breadcrumbsSchema } from "@/lib/portfolio/json-ld"
 import { getAchievements } from "@/lib/portfolio/content"
 import { getAllProjects } from "@/lib/portfolio/projects"
-import { SITE_URL } from "@/config/constants"
+import { buildPageMetadata } from "@/lib/portfolio/metadata"
 
-export const metadata: Metadata = {
-  title: "Achievements",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Awards — AI Preneur & NASA Space Apps",
   description:
-    "Awards and recognitions earned by Kazim Abbas (FedxD): Best Use of AI at AI Preneur '26 (TeachBack) and 2nd Place at NASA Space Apps Challenge Karachi 2025 (Skyntel).",
-  alternates: { canonical: "/achievements" },
-  openGraph: {
-    title: "Achievements — Kazim Abbas (FedxD)",
-    description: "AI Preneur '26 (Best Use of AI) and NASA Space Apps '25 (2nd Place).",
-    url: `${SITE_URL}/achievements`,
-    type: "profile",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Achievements — Kazim Abbas (FedxD)",
-    description: "AI Preneur '26 (Best Use of AI) and NASA Space Apps '25 (2nd Place).",
-  },
-}
+    "Hackathon awards earned by Kazim Abbas (FedxD): Best Use of AI at AI Preneur 2026 for TeachBack and 2nd Place at NASA Space Apps Challenge Karachi 2025.",
+  canonicalPath: "/achievements",
+  ogType: "website",
+  ogImage: "/og-image.png",
+  ogImageAlt: "Awards and Achievements — Kazim Abbas (FedxD)",
+})
 
 export default function AchievementsPage() {
   const achievements = getAchievements()

@@ -4,12 +4,11 @@ import { SITE_URL } from "@/config/constants"
 // Static export: snapshot robots at build time.
 export const dynamic = "force-static"
 
-// User-confirmed policy:
-//   - Conventional search crawlers and AI-search crawlers (Google, Bing, OAI-SearchBot,
-//     PerplexityBot, DuckAssistBot) are allowed.
-//   - LLM training crawlers (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, CCBot,
-//     Applebot-Extended, ImagesiftBot, Diffbot) are explicitly disallowed — opt-out by
-//     default, override per-bucket if the user changes their mind.
+// User-confirmed policy (decisions.md 2026-10-11, re-confirmed 2026-12-15):
+//   - Conventional search crawlers and AI search / on-demand user fetchers are
+//     explicitly allowed, with DISALLOWED_PATHS repeated inside EVERY named group
+//     (named User-agent groups ignore `User-agent: *`).
+//   - Bulk LLM training crawlers remain explicitly disallowed.
 //   - /api/, /admin/, /500-test/ stay blocked for surface-area reasons.
 
 const DISALLOWED_PATHS = ["/api/", "/admin/", "/500-test/"]
@@ -18,17 +17,22 @@ const SEARCH_FRIENDLY_CRAWLERS = [
   "Googlebot",
   "Google-InspectionTool",
   "Bingbot",
+  "Applebot",
   "Slurp",
   "DuckDuckBot",
   "Baiduspider",
   "YandexBot",
-  // AI search / answer-engine crawlers — getting the answer from us is welcome.
+  // AI search / citation indexers and on-demand user fetchers
   "OAI-SearchBot",
+  "ChatGPT-User",
+  "Claude-SearchBot",
+  "Claude-User",
   "PerplexityBot",
+  "Perplexity-User",
   "Perplexity",
   "DuckAssistBot",
   "YouBot",
-  "ChatGPT-User",
+  "Meta-ExternalAgent",
 ] as const
 
 const TRAINING_CRAWLERS = [

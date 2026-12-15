@@ -32,25 +32,18 @@ import {
   getFeaturedProjectsWithPresentation,
   getProjectPresentation,
 } from "@/lib/portfolio/projects"
+import { buildPageMetadata } from "@/lib/portfolio/metadata"
 import { SITE_URL } from "@/config/constants"
 
-export const metadata: Metadata = {
-  title: "Portfolio",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Portfolio Hub — Semantic Index",
   description:
-    "An accessible, no-JS index of Kazim Abbas's (FedxD) portfolio: identity, projects, skills, experience, education, achievements, and contact details. The same content is also available as an interactive OS-style portfolio at the homepage.",
-  alternates: { canonical: "/portfolio" },
-  openGraph: {
-    title: "Portfolio — Kazim Abbas (FedxD)",
-    description: "An accessible index of projects, skills, achievements, experience, and contact details.",
-    url: `${SITE_URL}/portfolio`,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Portfolio — Kazim Abbas (FedxD)",
-    description: "Accessible portfolio index — same data as the OS, no JS required.",
-  },
-}
+    "Accessible no-JS portfolio index of Kazim Abbas (FedxD): 13 open-source projects, Python and Django skills, hackathon awards, experience, and direct contact.",
+  canonicalPath: "/portfolio",
+  ogType: "website",
+  ogImage: "/og-image.png",
+  ogImageAlt: "Kazim Abbas (FedxD) — Semantic Portfolio Hub",
+})
 
 export default function PortfolioHubPage() {
   const identity = getIdentity()

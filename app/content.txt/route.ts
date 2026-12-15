@@ -13,6 +13,7 @@ import {
   getSkills,
 } from "@/lib/portfolio/content"
 import { getAllProjects } from "@/lib/portfolio/projects"
+import { getAllBlogPosts } from "@/lib/portfolio/blog"
 import { SITE_URL } from "@/config/constants"
 
 export const dynamic = "force-static"
@@ -20,6 +21,7 @@ export const dynamic = "force-static"
 export function GET() {
   const identity = getIdentity()
   const projects = getAllProjects()
+  const blogPosts = getAllBlogPosts()
   const skills = getSkills()
   const experience = getExperience()
   const education = getEducation()
@@ -40,7 +42,10 @@ export function GET() {
   push(`Canonical name: ${identity.canonicalName}`)
   push(`Alternate names: ${identity.alternateName.join(", ")}`)
   push(`Role: ${identity.jobTitle}`)
-  push(`Location: ${identity.location.city}, ${identity.location.country}`)
+  push(`Education: ${identity.alumniOf.program}, ${identity.alumniOf.name} (${identity.alumniOf.period})`)
+  push(`Current Organization: ${identity.worksFor.name} (${identity.worksFor.role})`)
+  push(`Hiring & Availability: ${SITE_URL}/hire`)
+  push(`Location: ${identity.location.city}, ${identity.location.country} (${identity.location.timezone})`)
   push(`Email: ${identity.email}`)
   push(`SameAs:`)
   identity.sameAs.forEach((s) => push(`  - ${s}`))
@@ -111,10 +116,21 @@ export function GET() {
   push(`Response time: ${contact.responseTime}`)
   push(`Tags: ${contact.tags.join(", ")}`)
 
+  push("Engineering Blog")
+  push("-".repeat(60))
+  blogPosts.forEach((post) => {
+    push(`${post.title} (${post.dateModified})`)
+    push(`URL: ${SITE_URL}/blog/${post.slug}`)
+    push(`Summary: ${post.leadAnswer}`)
+    push()
+  })
+
   push("Machine-readable endpoints")
   push("-".repeat(60))
-  push(`/content.json — Structured JSON`)
-  push(`/content.txt  — This file`)
+  push(`/content.json  — Structured JSON`)
+  push(`/schemas/portfolio.json — JSON Schema`)
+  push(`/content.txt   — This file`)
+  push(`/rss.xml       — RSS 2.0 Feed`)
   push(`/llms.txt      — Concise AI site index`)
   push(`/llms-full.txt — Extended AI site description`)
 
@@ -122,6 +138,7 @@ export function GET() {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=3600",
+      "X-Robots-Tag": "noindex",
     },
   })
 }

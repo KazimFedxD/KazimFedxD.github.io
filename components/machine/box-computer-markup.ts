@@ -3,6 +3,11 @@
 // none of dangerouslySetInnerHTML's usual XSS risk. It's kept as a plain
 // HTML string (not JSX) specifically so it matches box-computer.css's
 // selectors and box-computer-engine.ts's DOM lookups byte-for-byte.
+//
+// Phase 4 (D17/D18): includes a visible, server-rendered FX-01 Standby Boot
+// Hub inside #screen (visible H1, bio, Power On button, and real <a href>
+// links) plus real <a href> desktop app tiles so non-JS crawlers and users
+// with JS disabled see real visible content and links with zero sr-only hiding.
 export const BOX_COMPUTER_MARKUP = `
 <div class="monitor" id="monitor">
   <div class="nameplate-wrap">
@@ -16,6 +21,53 @@ export const BOX_COMPUTER_MARKUP = `
         <canvas id="crtCanvas" aria-hidden="true"></canvas>
         <input class="typecatcher" id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Console input" />
 
+        <section class="boot-hub" id="bootHub" aria-label="FX-01 Workstation Standby">
+          <div class="boot-hub-card">
+            <div class="boot-hub-top">
+              <span class="boot-hub-badge"><span class="boot-hub-dot" aria-hidden="true"></span>FX-01 STANDBY · REMOTE-READY</span>
+              <span class="boot-hub-loc">Karachi, Pakistan (PKT UTC+5)</span>
+            </div>
+
+            <h1 class="boot-hub-title">Kazim Abbas <span class="boot-hub-handle">(FedxD)</span></h1>
+            <p class="boot-hub-role">Backend &amp; Applied-AI Engineer · BSe Software Engineering, Bahria University Karachi Campus</p>
+
+            <p class="boot-hub-summary">
+              I engineer production backends in Python, Django, and PostgreSQL alongside voice-first AI pipelines (Deepgram, Groq, ElevenLabs) and Linux desktop tooling — including <strong>TeachBack</strong> (Best Use of AI, AI Preneur &apos;26) and <strong>Skyntel</strong> (2nd Place, NASA Space Apps Challenge Karachi 2025). Open to remote backend roles and freelance backend/AI engineering work.
+            </p>
+
+            <div class="boot-hub-actions">
+              <button type="button" class="boot-hub-pwr" id="bootHubPower">
+                <span class="boot-hub-pwr-dot" aria-hidden="true"></span>
+                <span>Power On FX-01 Desktop</span>
+              </button>
+              <a class="boot-hub-cta" href="/hire">Hire Me</a>
+              <a class="boot-hub-cta boot-hub-cta-ghost" href="/resume.pdf">Resume (PDF)</a>
+            </div>
+
+            <nav class="boot-hub-nav" aria-label="Primary portfolio sections">
+              <a href="/about">About</a>
+              <a href="/projects">Projects</a>
+              <a href="/hire">Hire</a>
+              <a href="/blog">Blog</a>
+              <a href="/contact">Contact</a>
+              <a href="/portfolio">Portfolio Hub</a>
+              <a href="/skills">Skills</a>
+              <a href="/experience">Experience</a>
+              <a href="/education">Education</a>
+              <a href="/achievements">Awards</a>
+            </nav>
+
+            <div class="boot-hub-foot">
+              <span class="boot-hub-hint">Press <strong>POWER</strong> on the right bezel or click <strong>Power On</strong> above to boot the interactive retro CRT desktop.</span>
+              <nav class="boot-hub-legal" aria-label="Legal and feeds">
+                <a href="/privacy">Privacy</a>
+                <a href="/tos">Terms</a>
+                <a href="/rss.xml">RSS</a>
+              </nav>
+            </div>
+          </div>
+        </section>
+
         <div class="desktop" id="desktop">
           <div class="mobile-statusbar" id="mobileStatusbar" aria-hidden="true">
             <span class="msb-time" id="msbTime">--:--</span>
@@ -26,49 +78,49 @@ export const BOX_COMPUTER_MARKUP = `
           </div>
 
           <div class="dicons">
-            <div class="dicon" data-app="term" tabindex="0">
+            <div class="dicon" data-app="term" tabindex="0" role="button">
               <div class="glyph icon-terminal"></div><span>Terminal</span>
             </div>
-            <div class="dicon" data-app="about" tabindex="0">
+            <a class="dicon" href="/about" data-app="about">
               <div class="glyph icon-user"></div><span>About Me</span>
-            </div>
-            <div class="dicon" data-app="projects" tabindex="0">
+            </a>
+            <a class="dicon" href="/projects" data-app="projects">
               <div class="glyph icon-code"></div><span>Projects</span>
-            </div>
-            <div class="dicon" data-app="contact" tabindex="0">
+            </a>
+            <a class="dicon" href="/contact" data-app="contact">
               <div class="glyph icon-mail"></div><span>Contact</span>
-            </div>
-            <div class="dicon" data-app="hire" tabindex="0">
+            </a>
+            <a class="dicon" href="/hire" data-app="hire">
               <div class="glyph icon-briefcase"></div><span>Hire Me</span>
-            </div>
-            <div class="dicon" data-app="resume" tabindex="0">
+            </a>
+            <a class="dicon" href="/resume.pdf" data-app="resume">
               <div class="glyph icon-resume"></div><span>Resume</span>
-            </div>
-            <div class="dicon" data-app="legal" tabindex="0">
+            </a>
+            <a class="dicon" href="/privacy" data-app="legal">
               <div class="glyph icon-legal"></div><span>Legal</span>
-            </div>
-            <div class="dicon" data-app="files" tabindex="0">
+            </a>
+            <div class="dicon" data-app="files" tabindex="0" role="button">
               <div class="glyph icon-folder"></div><span>My Files</span>
             </div>
-            <div class="dicon" data-app="minesweeper" tabindex="0">
+            <div class="dicon" data-app="minesweeper" tabindex="0" role="button">
               <div class="glyph icon-bomb"></div><span>Minesweeper</span>
             </div>
-            <div class="dicon" data-app="snake" tabindex="0">
+            <div class="dicon" data-app="snake" tabindex="0" role="button">
               <div class="glyph icon-snake"></div><span>Snake</span>
             </div>
-            <div class="dicon" data-app="tictactoe" tabindex="0">
+            <div class="dicon" data-app="tictactoe" tabindex="0" role="button">
               <div class="glyph icon-grid-3x3"></div><span>Tic-Tac-Toe</span>
             </div>
-            <div class="dicon" data-app="2048" tabindex="0">
+            <div class="dicon" data-app="2048" tabindex="0" role="button">
               <div class="glyph icon-grid-2x2"></div><span>2048</span>
             </div>
-            <div class="dicon" data-app="pong" tabindex="0">
+            <div class="dicon" data-app="pong" tabindex="0" role="button">
               <div class="glyph icon-target"></div><span>Pong</span>
             </div>
-            <div class="dicon" data-app="memory" tabindex="0">
+            <div class="dicon" data-app="memory" tabindex="0" role="button">
               <div class="glyph icon-card"></div><span>Memory Match</span>
             </div>
-            <div class="dicon" data-app="simon" tabindex="0">
+            <div class="dicon" data-app="simon" tabindex="0" role="button">
               <div class="glyph icon-repeat"></div><span>Simon Says</span>
             </div>
           </div>

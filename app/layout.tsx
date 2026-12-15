@@ -23,11 +23,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: `%s | ${SITE_NAME}`,
+    template: `%s | ${SITE_NAME} (FedxD)`,
   },
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,
-  authors: [{ name: SITE_AUTHOR }],
+  authors: [{ name: SITE_AUTHOR, url: `${SITE_URL}/about` }],
+  alternates: {
+    canonical: "/",
+    types: {
+      "application/rss+xml": `${SITE_URL}/rss.xml`,
+    },
+  },
   icons: {
     icon: [
       { url: '/favicon.jpg', sizes: 'any', type: 'image/jpeg' },
@@ -40,14 +46,21 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     type: 'website',
     url: SITE_URL,
-    siteName: SITE_NAME,
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: `${SITE_NAME} - an interactive retro terminal` }],
+    siteName: `${SITE_NAME} (FedxD)`,
+    images: [
+      {
+        url: `${SITE_URL}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: `${SITE_TITLE} — FX-01 Workstation & Portfolio`,
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ['/og-image.jpg'],
+    images: [`${SITE_URL}/og-image.png`],
   },
   other: { 'theme-color': THEME_COLOR },
 }

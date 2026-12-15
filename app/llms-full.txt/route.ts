@@ -14,6 +14,7 @@ import {
   getSkills,
 } from "@/lib/portfolio/content"
 import { getAllProjectDetails } from "@/lib/portfolio/projects"
+import { getAllBlogPosts } from "@/lib/portfolio/blog"
 import { SITE_URL } from "@/config/constants"
 
 export const dynamic = "force-static"
@@ -27,6 +28,7 @@ export function GET() {
   const achievements = getAchievements()
   const contact = getContact()
   const projects = getAllProjectDetails()
+  const blogPosts = getAllBlogPosts()
 
   const lines: string[] = []
   const push = (s?: string) => {
@@ -45,7 +47,11 @@ export function GET() {
   push(`- Canonical name: ${identity.canonicalName}`)
   push(`- Alternate names: ${identity.alternateName.join(", ")}`)
   push(`- Role: ${identity.jobTitle}`)
-  push(`- Location: ${identity.location.city}, ${identity.location.country}`)
+  push(`- Occupation: ${identity.hasOccupation.name}`)
+  push(`- Affiliation: ${identity.worksFor.role}, ${identity.worksFor.name}`)
+  push(`- Education: ${identity.alumniOf.program}, ${identity.alumniOf.name} (${identity.alumniOf.period})`)
+  push(`- Location: ${identity.location.city}, ${identity.location.country} (${identity.location.timezone})`)
+  push(`- Hiring page: ${SITE_URL}/hire`)
   push(`- Email: ${identity.email}`)
   push(`- GitHub: ${identity.sameAs.find((u) => u.includes("github")) ?? ""}`)
   push(`- LinkedIn: ${identity.sameAs.find((u) => u.includes("linkedin")) ?? ""}`)
@@ -167,18 +173,35 @@ export function GET() {
   lines.push(`Full contact details: ${SITE_URL}/contact`)
   push()
 
+  lines.push("## Engineering Blog")
+  push()
+  for (const post of blogPosts) {
+    lines.push(`### ${post.title}`)
+    lines.push(`*${post.category} · Published ${post.datePublished} · Updated ${post.dateModified}*`)
+    push()
+    lines.push(post.leadAnswer)
+    push()
+    lines.push(`- URL: ${SITE_URL}/blog/${post.slug}`)
+    lines.push(`- Keywords: ${post.keywords.join(", ")}`)
+    push()
+  }
+  push()
+
   lines.push("## Machine-readable endpoints")
   push()
   lines.push(`- JSON: ${SITE_URL}/content.json`)
+  lines.push(`- JSON Schema: ${SITE_URL}/schemas/portfolio.json`)
   lines.push(`- Plain text: ${SITE_URL}/content.txt`)
-  lines.push(`- LLM index (this file): ${SITE_URL}/llms.txt`)
-  lines.push(`- LLM full description: ${SITE_URL}/llms-full.txt`)
+  lines.push(`- RSS feed: ${SITE_URL}/rss.xml`)
+  lines.push(`- LLM index: ${SITE_URL}/llms.txt`)
+  lines.push(`- LLM full description (this file): ${SITE_URL}/llms-full.txt`)
   push()
 
   return new Response(lines.join("\n"), {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=3600",
+      "X-Robots-Tag": "noindex",
     },
   })
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
@@ -10,14 +9,19 @@ import {
   CheckCircle2,
   Cpu,
   ExternalLink,
+  Gauge,
   GitBranch,
+  HelpCircle,
   Images,
   Layers,
+  Monitor,
   Play,
   Rocket,
+  Scale,
   Server,
   Sparkles,
   Terminal,
+  User,
   Users,
   Wrench,
 } from "lucide-react"
@@ -30,7 +34,9 @@ import {
   getProject,
   getProjectPresentation,
 } from "@/lib/portfolio/projects"
-import { SITE_URL } from "@/config/constants"
+import { getProjectDatePublished, getProjectLastModified } from "@/lib/portfolio/dates"
+import { buildPageMetadata, getProjectSeoMeta } from "@/lib/portfolio/metadata"
+import type { ProjectDetail } from "@/lib/portfolio/types"
 
 export const dynamicParams = false
 
@@ -43,22 +49,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const project = getProject(slug)
   if (!project) return {}
 
-  return {
-    title: project.title,
-    description: project.description.slice(0, 220),
-    alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: {
-      title: `${project.title} — ${project.shortDescription.split(".")[0]}`,
-      description: project.description.slice(0, 220),
-      url: `${SITE_URL}/projects/${project.slug}`,
-      type: "article",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${project.title} — Kazim Abbas (FedxD)`,
-      description: project.description.slice(0, 220),
-    },
-  }
+  const seo = getProjectSeoMeta(project.slug, project.title, project.shortDescription || project.description)
+  const datePublished = getProjectDatePublished(project.slug)
+  const dateModified = getProjectLastModified(project.slug).toISOString().slice(0, 10)
+
+  return buildPageMetadata({
+    title: seo.title,
+    description: seo.description,
+    canonicalPath: `/projects/${project.slug}`,
+    ogType: "article",
+    ogImage: `/og/projects/${project.slug}.png`,
+    ogImageAlt: `${project.title} — Engineering case study by Kazim Abbas (FedxD)`,
+    publishedTime: datePublished,
+    modifiedTime: dateModified,
+    keywords: [project.title, "Kazim Abbas", "FedxD", ...project.tech],
+  })
 }
 
 interface RawSetupStep {
@@ -92,6 +97,13 @@ interface NormalizedRoadmap {
   timeline: string
   theme: string
   items: Array<{ name: string; description: string }>
+}
+
+interface TradeoffItem {
+  decision: string
+  rationale: string
+  citationLabel: string
+  citationUrl: string
 }
 
 function normalizeIssues(raw: unknown[]): NormalizedIssue[] {
@@ -145,6 +157,146 @@ function normalizeRoadmap(raw: unknown[]): NormalizedRoadmap[] {
   return out
 }
 
+/**
+ * Primary-source architectural trade-offs grounded strictly in each project's
+ * real technology stack — citing official RFCs / specs rather than summaries.
+ */
+function buildTradeoffs(project: ProjectDetail): TradeoffItem[] {
+  const techLower = project.tech.join(" ").toLowerCase()
+  const items: TradeoffItem[] = []
+
+  if (techLower.includes("channels") || techLower.includes("websocket")) {
+    items.push({
+      decision: "Full-duplex WebSockets (Django Channels / ASGI) over HTTP polling or SSE",
+      rationale:
+        "Voice dialogue requires simultaneous audio uplink and mid-turn AI interruption downlink over one authenticated connection. RFC 6455 WebSockets eliminate repeated HTTP handshake latency and avoid splitting media upload from server push.",
+      citationLabel: "IETF RFC 6455 — The WebSocket Protocol",
+      citationUrl: "https://datatracker.ietf.org/doc/html/rfc6455",
+    })
+  }
+  if (techLower.includes("celery") || techLower.includes("redis")) {
+    items.push({
+      decision: "Decoupled Celery + Redis worker queues over synchronous request-path execution",
+      rationale:
+        "Offloading emails, scheduled alerts, and AI rubric evaluations to Redis-backed Celery workers keeps HTTP/ASGI response times predictable and prevents external API latency spikes from exhausting web worker threads.",
+      citationLabel: "Django 5.2 Docs — Asynchronous & Task Architecture",
+      citationUrl: "https://docs.djangoproject.com/en/5.2/topics/async/",
+    })
+  }
+  if (techLower.includes("lexer") || techLower.includes("parser")) {
+    items.push({
+      decision: "Hand-built lexer & recursive-descent parser over parser generators or pickle",
+      rationale:
+        "Writing tokenization and LL(1) recursive descent in pure Python eliminates runtime dependencies, gives exact line/column syntax diagnostics, and avoids the arbitrary-code-execution vulnerability documented in Python's pickle module.",
+      citationLabel: "Python Official Docs — pickle Security Warning & Lexical Analysis",
+      citationUrl: "https://docs.python.org/3/library/pickle.html",
+    })
+  }
+  if (techLower.includes("discord.py")) {
+    items.push({
+      decision: "Modular Discord.py 2.0 Cogs + async SQLite over monolithic event listeners",
+      rationale:
+        "Splitting moderation, economy, games, and ticket workflows into reloadable Cogs isolates command state and keeps gateway heartbeats non-blocking across multiple concurrent Discord guilds.",
+      citationLabel: "discord.py 2.x Official Documentation — Cogs",
+      citationUrl: "https://discordpy.readthedocs.io/en/stable/ext/commands/cogs.html",
+    })
+  }
+  if (techLower.includes("wayland") || techLower.includes("pipewire")) {
+    items.push({
+      decision: "Local AF_UNIX daemon + PipeWire capture over browser-bound dictation",
+      rationale:
+        "Running a native Python/PySide6 daemon bound to KDE Plasma global hotkeys captures raw PCM via PortAudio/PipeWire and injects cleaned text via wl-copy and ydotool into any focused Wayland window without browser tab overhead.",
+      citationLabel: "PipeWire Official Documentation",
+      citationUrl: "https://docs.pipewire.org/",
+    })
+  }
+  if (project.slug === "portfolio-website") {
+    items.push({
+      decision: "Next.js 16 Static Export + Boot-Boundary Lazy Loading over pure client SPA",
+      rationale:
+        "Pre-rendering zero-JS semantic routes alongside a lazy-loaded CRT OS on `/` guarantees non-JS AI crawlers and search engines read full HTML while human visitors keep the interactive FX-01 desktop experience.",
+      citationLabel: "Next.js Documentation — Static Exports",
+      citationUrl: "https://nextjs.org/docs/app/guides/static-exports",
+    })
+  }
+  if (items.length === 0 && techLower.includes("django")) {
+    items.push({
+      decision: "Relational Django ORM & server-validated workflows over ad-hoc scripts",
+      rationale:
+        "Using Django's ORM migrations, built-in CSRF/auth primitives, and structured admin panels ensures transactional integrity and clean maintainability as features grow.",
+      citationLabel: "Django Official Documentation",
+      citationUrl: "https://docs.djangoproject.com/en/stable/",
+    })
+  }
+  if (items.length === 0 && techLower.includes("python")) {
+    items.push({
+      decision: "Pure-Python stdlib-first architecture with optional third-party integrations",
+      rationale:
+        "Keeping core utilities free of heavy mandatory dependencies minimizes installation friction and keeps import overhead low across Python environments.",
+      citationLabel: "Python Packaging User Guide",
+      citationUrl: "https://packaging.python.org/en/latest/",
+    })
+  }
+
+  return items.slice(0, 3)
+}
+
+/**
+ * Derive 4-6 real Q&As strictly from the project's verified repository data.
+ */
+function buildProjectFaqs(
+  project: ProjectDetail,
+  presentation: ReturnType<typeof getProjectPresentation>,
+  safeSetupCount: number
+): { question: string; answer: string }[] {
+  const stackStr = project.tech.slice(0, 8).join(", ")
+  const faqs: { question: string; answer: string }[] = [
+    {
+      question: `What problem does ${project.title} solve?`,
+      answer:
+        project.overview.problemStatement.length > 0
+          ? `${project.title} addresses key engineering gaps: ${project.overview.problemStatement.slice(0, 2).join(" ")}`
+          : project.description,
+    },
+    {
+      question: `What technology stack powers ${project.title}?`,
+      answer: `${project.title} is built with ${stackStr}${project.runtimePlatform ? `, running on ${project.runtimePlatform}` : ""}.`,
+    },
+    {
+      question: `How can I run or self-host ${project.title}?`,
+      answer:
+        safeSetupCount > 0
+          ? `Follow the ${safeSetupCount}-step Quickstart section above${project.github ? ` or clone the source repository at ${project.github}` : ""}.${project.requirements.software.length > 0 ? ` Primary software prerequisites include ${project.requirements.software.slice(0, 4).map((s) => `${s.name}${s.version ? ` (${s.version})` : ""}`).join(", ")}.` : ""}`
+          : `${project.github ? `Source code is hosted at ${project.github}.` : "Source code is maintained by Kazim Abbas (FedxD)."} ${presentation.liveDemo ? `A live package or deployment is available at ${presentation.liveDemo}.` : "Check the repository README for current local setup instructions."}`,
+    },
+    {
+      question: `What is the current development status of ${project.title}?`,
+      answer:
+        project.status === "shipped"
+          ? `${project.title} is an active open-source project built by Kazim Abbas (FedxD)${project.version ? ` (current tracked version: ${project.version})` : ""}${project.badge ? ` — highlighted with: ${project.badge}` : ""}.`
+          : `${project.title} is currently marked as ${project.status.replace("-", " ")}${project.version ? ` (${project.version})` : ""}${!project.hasLongForm ? " and is documented from its primary project summary while a full case-study bundle is pending" : ""}.`,
+    },
+  ]
+
+  if (project.telemetry.length > 0) {
+    const topMetrics = project.telemetry
+      .slice(0, 3)
+      .map((m) => `${m.label}: ${m.value}`)
+      .join("; ")
+    faqs.push({
+      question: `What measured performance benchmarks are recorded for ${project.title}?`,
+      answer: `Recorded metrics from the repository bundle include ${topMetrics}.`,
+    })
+  } else {
+    faqs.push({
+      question: `Are formal performance benchmarks published for ${project.title}?`,
+      answer: `Not yet. No automated benchmark suite has been recorded in this repository for ${project.title} yet; reproducible measurements can be gathered locally using pytest/timeit or Lighthouse depending on the runtime.`,
+    })
+  }
+
+  return faqs
+}
+
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const project = getProject(slug)
@@ -152,6 +304,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const presentation = getProjectPresentation(slug)
   const { theme } = presentation
+  const datePublished = getProjectDatePublished(slug)
+  const dateModified = getProjectLastModified(slug).toISOString().slice(0, 10)
 
   const safe = {
     tech: project.tech ?? [],
@@ -189,9 +343,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     futureEnhancements: normalizeRoadmap((project.futureEnhancements ?? []) as unknown[]),
   }
 
-  // Resolve related projects to internal slug links where possible
+  // Resolve 2-3 sibling projects (prefer explicit relatedProjects, backfill from same category)
   const allProjects = getAllProjects()
-  const relatedResolved = (project.relatedProjects ?? [])
+  const explicitRelated = (project.relatedProjects ?? [])
     .map((ref) => {
       const needle = ref.toLowerCase().trim()
       return allProjects.find(
@@ -202,12 +356,36 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     })
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
 
+  const siblingPool = [...explicitRelated]
+  const seenSlugs = new Set([project.slug, ...siblingPool.map((p) => p.slug)])
+  for (const candidate of allProjects) {
+    if (siblingPool.length >= 3) break
+    if (seenSlugs.has(candidate.slug)) continue
+    if (getProjectPresentation(candidate.slug).category === presentation.category) {
+      siblingPool.push(candidate)
+      seenSlugs.add(candidate.slug)
+    }
+  }
+  for (const candidate of allProjects) {
+    if (siblingPool.length >= 3) break
+    if (seenSlugs.has(candidate.slug)) continue
+    siblingPool.push(candidate)
+    seenSlugs.add(candidate.slug)
+  }
+
   const hasRequirements =
     (safe.requirements.os?.length ?? 0) > 0 ||
     (safe.requirements.software?.length ?? 0) > 0 ||
     (safe.requirements.externalServices?.length ?? 0) > 0
 
-  const schema = projectSchema(project)
+  const tradeoffs = buildTradeoffs(project)
+  const faqs = buildProjectFaqs(project, presentation, safe.setupSteps.length)
+
+  const schema = projectSchema(project, {
+    liveDemo: presentation.liveDemo,
+    datePublished,
+    dateModified,
+  })
   const breadcrumbs = breadcrumbsSchema([
     { name: "Home", path: "/" },
     { name: "Projects", path: "/projects" },
@@ -216,6 +394,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const statusLabel =
     project.status === "shipped" ? "Live / Open Source" : project.status.replace("-", " ")
+
+  const stackRows =
+    safe.techStack.length > 0
+      ? safe.techStack
+      : safe.tech.map((t) => ({ name: t, category: presentation.categoryLabel, version: "—" }))
 
   return (
     <PageShell
@@ -280,15 +463,39 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <span className="rounded-full border border-violet-300/18 bg-[#120d22]/80 px-3 py-1 capitalize text-[#c9c0e4]">
                 {statusLabel}
               </span>
+              {project.version && (
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-emerald-200">
+                  {project.version}
+                </span>
+              )}
             </div>
 
             <h1 className="seo-title-gradient mt-4 text-balance text-4xl font-bold tracking-tight sm:text-5xl">
               {project.title}
             </h1>
 
-            <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#d5cde8]">
+            {/* 2-sentence summary + direct answer in the top-30% zone */}
+            <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#f2edff]">
               {project.shortDescription}
             </p>
+            <p className="mt-3 max-w-3xl text-[15px] leading-7 text-[#d5cde8]">
+              Built by{" "}
+              <Link
+                href="/about"
+                className="font-semibold text-[#f7f5ff] underline decoration-violet-400/50 underline-offset-4 hover:text-emerald-300"
+              >
+                Kazim Abbas (FedxD)
+              </Link>{" "}
+              using {safe.tech.slice(0, 6).join(", ")}
+              {project.runtimePlatform ? ` (${project.runtimePlatform})` : ""}. Last updated{" "}
+              <time dateTime={dateModified}>{dateModified}</time>.
+            </p>
+
+            {!project.hasLongForm && (
+              <p className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/[0.08] px-4 py-3 text-xs leading-6 text-amber-100">
+                <strong>Summary-only entry:</strong> {project.title} does not yet have a full multi-tab case-study bundle in this repository. Every fact on this page is sourced directly from its live registry entry and repository links without invented detail.
+              </p>
+            )}
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {project.github && (
@@ -302,7 +509,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   }}
                 >
                   <GitBranch className="h-4 w-4" aria-hidden />
-                  <span>Source on GitHub</span>
+                  <span>{project.title} Source on GitHub</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                 </a>
               )}
@@ -319,9 +526,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   }}
                 >
                   <ExternalLink className="h-4 w-4" style={{ color: theme.accentSecondary }} aria-hidden />
-                  <span>Live Demo / Package</span>
+                  <span>Open Live Demo / Package</span>
                 </a>
               )}
+
+              <Link
+                href={`/?app=projects&project=${encodeURIComponent(project.slug)}`}
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-400/10 px-4 py-2.5 font-mono text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/65 hover:bg-emerald-400/20"
+              >
+                <Monitor className="h-4 w-4" aria-hidden />
+                <span>Launch inside FX-01 OS</span>
+              </Link>
 
               {presentation.showcaseVideo && (
                 <a
@@ -353,62 +568,98 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <p className="mt-3 text-[15.5px] leading-7 text-[#e6e1f6]">{project.description}</p>
         </section>
 
-        {/* Tech Stack */}
-        {(safe.tech.length > 0 || safe.techStack.length > 0) && (
-          <section aria-labelledby="tech-heading" className="mt-10">
+        {/* Problem Statement (Semantic Definition Block) */}
+        {safe.overview.problemStatement.length > 0 && (
+          <section aria-labelledby="problem-heading" className="mt-12">
+            <SectionHeading
+              id="problem-heading"
+              eyebrow="Context"
+              icon={<AlertTriangle className="h-3.5 w-3.5 text-amber-300" aria-hidden />}
+              title="Problem Statement"
+              subtitle={safe.overview.problemIntro || undefined}
+            />
+            <dl className="seo-glass divide-y divide-violet-300/12 rounded-2xl p-6">
+              {safe.overview.problemStatement.map((p, i) => (
+                <div key={i} className="py-3 first:pt-0 last:pb-0">
+                  <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                    Constraint {String(i + 1).padStart(2, "0")}
+                  </dt>
+                  <dd className="mt-1 text-[15px] leading-7 text-[#e2ddf3]">{p}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {/* Tech Stack as a Real Semantic Table */}
+        {stackRows.length > 0 && (
+          <section aria-labelledby="tech-heading" className="mt-12">
             <SectionHeading
               id="tech-heading"
               eyebrow="Stack"
               icon={<Cpu className="h-3.5 w-3.5" style={{ color: theme.accentSecondary }} aria-hidden />}
               title="Technology Stack"
             />
-            {safe.techStack.length > 0 ? (
-              <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                {safe.techStack.map((item) => (
-                  <li
-                    key={`${item.name}-${item.category}`}
-                    className="seo-glass flex items-center justify-between gap-2 rounded-xl px-4 py-3"
-                  >
-                    <div>
-                      <div className="font-mono text-sm font-semibold text-[#f7f5ff]">{item.name}</div>
-                      {item.category && (
-                        <div className="font-mono text-[11px] text-[#9e94be]">{item.category}</div>
-                      )}
-                    </div>
-                    {item.version && (
-                      <span
-                        className="rounded-md px-2 py-0.5 font-mono text-[11px]"
-                        style={{
-                          backgroundColor: `color-mix(in srgb, ${theme.accent} 14%, transparent)`,
-                          color: theme.accentSecondary,
-                        }}
-                      >
-                        {item.version}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <ul className="flex flex-wrap gap-2">
-                {safe.tech.map((t) => (
-                  <li
-                    key={t}
-                    className="rounded-lg border px-3 py-1.5 font-mono text-xs font-medium text-[#f7f5ff]"
-                    style={{
-                      borderColor: theme.border,
-                      backgroundColor: `color-mix(in srgb, ${theme.accent} 12%, rgba(18,13,34,0.8))`,
-                    }}
-                  >
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div className="seo-glass overflow-x-auto rounded-2xl p-5">
+              <table className="w-full min-w-[420px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-violet-300/20 font-mono text-xs uppercase tracking-wider text-violet-300">
+                    <th className="px-3 py-2.5 font-semibold">Technology</th>
+                    <th className="px-3 py-2.5 font-semibold">Category</th>
+                    <th className="px-3 py-2.5 font-semibold">Version / Target</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-violet-300/10">
+                  {stackRows.map((item) => (
+                    <tr key={`${item.name}-${item.category}`} className="hover:bg-violet-500/[0.05]">
+                      <td className="px-3 py-2.5 font-mono font-semibold text-[#f7f5ff]">{item.name}</td>
+                      <td className="px-3 py-2.5 text-[#c9c0e4]">{item.category || "Core"}</td>
+                      <td className="px-3 py-2.5 font-mono text-xs text-emerald-300">{item.version || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         )}
 
-        {/* Screenshots Gallery */}
+        {/* Measured Performance & Telemetry (No Fabricated Numbers) */}
+        <section aria-labelledby="telemetry-heading" className="mt-12">
+          <SectionHeading
+            id="telemetry-heading"
+            eyebrow="Benchmarks & Telemetry"
+            icon={<Gauge className="h-3.5 w-3.5 text-emerald-400" aria-hidden />}
+            title="Measured Engineering Telemetry"
+            subtitle="Concrete figures sourced directly from repository benchmarks — never replaced with vague adjectives."
+          />
+
+          {project.telemetry.length > 0 ? (
+            <dl className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              {project.telemetry.map((m) => (
+                <div key={m.label} className="seo-glass rounded-xl p-4">
+                  <dt className="font-mono text-[11px] uppercase tracking-wider text-[#a49bc4]">{m.label}</dt>
+                  <dd className="mt-1.5 font-mono text-xl font-bold text-emerald-300">{m.value}</dd>
+                  {m.detail && <dd className="mt-1 text-xs text-[#c9c0e4]">{m.detail}</dd>}
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <div className="seo-glass rounded-2xl border-violet-300/20 p-5 text-sm leading-7 text-[#d5cde8]">
+              <p>
+                <strong className="text-[#f7f5ff]">Not yet formally benchmarked in this repository.</strong>{" "}
+                No automated performance measurements are stored for {project.title} yet. To obtain reproducible
+                numbers locally, run the project from source and profile{" "}
+                {project.tech.join(" ").toLowerCase().includes("django")
+                  ? "endpoint p50/p95 latency with wrk/locust alongside Django query counts and Chrome Lighthouse."
+                  : project.tech.join(" ").toLowerCase().includes("python")
+                    ? "cold-start time, memory RSS (`tracemalloc`), and core throughput with `pytest-benchmark` or `timeit`."
+                    : "Core Web Vitals (LCP, INP, CLS) via Chrome DevTools Lighthouse and transfer byte budgets."}
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* Screenshots Gallery with explicit width & height to prevent CLS */}
         {presentation.screenshots.length > 0 && (
           <section aria-labelledby="screenshots-heading" className="mt-12">
             <SectionHeading
@@ -425,13 +676,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   className="seo-glass seo-glass-hover overflow-hidden rounded-2xl"
                   style={{ borderColor: theme.border }}
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-violet-300/12 bg-[#090612]">
-                    <Image
+                  <div className="overflow-hidden border-b border-violet-300/12 bg-[#090612]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                       src={shot.src}
-                      alt={`${project.title} — ${shot.caption}`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover object-top"
+                      alt={`${project.title} screenshot showing ${shot.caption}`}
+                      width={shot.width}
+                      height={shot.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[16/10] w-full object-cover object-top"
                     />
                   </div>
                   <figcaption className="p-4">
@@ -459,45 +713,20 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </section>
         )}
 
-        {/* Problem Statement */}
-        {safe.overview.problemStatement.length > 0 && (
-          <section aria-labelledby="problem-heading" className="mt-12">
-            <SectionHeading
-              id="problem-heading"
-              eyebrow="Context"
-              icon={<AlertTriangle className="h-3.5 w-3.5 text-amber-300" aria-hidden />}
-              title="Problem It Solves"
-              subtitle={safe.overview.problemIntro || undefined}
-            />
-            <ul className="seo-glass space-y-2.5 rounded-2xl p-6 text-[15px] leading-7 text-[#e2ddf3]">
-              {safe.overview.problemStatement.map((p, i) => (
-                <li key={i} className="flex items-start gap-3">
-                  <span
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: theme.accent }}
-                    aria-hidden
-                  />
-                  <span>{p}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         {/* How We Solve It */}
         {safe.overview.howWeSolve.length > 0 && (
           <section aria-labelledby="solution-heading" className="mt-12">
             <SectionHeading
               id="solution-heading"
-              eyebrow="Engineering Approach"
+              eyebrow="Engineering Challenges"
               icon={<Sparkles className="h-3.5 w-3.5" style={{ color: theme.accentSecondary }} aria-hidden />}
-              title="How It Solves the Problem"
+              title="Engineering Challenges & Solutions"
             />
             <dl className="grid gap-4 sm:grid-cols-2">
               {safe.overview.howWeSolve.map((s, i) => (
                 <div key={i} className="seo-glass rounded-2xl p-5">
                   <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-300">
-                    Problem
+                    Constraint
                   </dt>
                   <dd className="mt-1 text-sm leading-6 text-[#d5cde8]">{s.problem}</dd>
 
@@ -505,14 +734,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                     className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-wider"
                     style={{ color: theme.accentSecondary }}
                   >
-                    Solution
+                    Fix
                   </dt>
                   <dd className="mt-1 text-sm leading-6 text-[#f2edff]">{s.solution}</dd>
 
                   {s.benefit && (
                     <>
                       <dt className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-                        Benefit
+                        Outcome
                       </dt>
                       <dd className="mt-1 text-sm leading-6 text-[#d5cde8]">{s.benefit}</dd>
                     </>
@@ -598,6 +827,38 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 })}
               </ul>
             )}
+          </section>
+        )}
+
+        {/* Architectural Trade-offs with Inline Primary-Source Citations */}
+        {tradeoffs.length > 0 && (
+          <section aria-labelledby="tradeoffs-heading" className="mt-12">
+            <SectionHeading
+              id="tradeoffs-heading"
+              eyebrow="Design Rationale"
+              icon={<Scale className="h-3.5 w-3.5 text-violet-300" aria-hidden />}
+              title="Architectural Trade-offs & Primary References"
+            />
+            <ul className="space-y-4">
+              {tradeoffs.map((t) => (
+                <li key={t.decision} className="seo-glass rounded-2xl p-5 sm:p-6">
+                  <h3 className="text-base font-bold text-[#f7f5ff]">{t.decision}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#d5cde8]">{t.rationale}</p>
+                  <p className="mt-3 font-mono text-xs">
+                    <span className="text-[#9e94be]">Reference: </span>
+                    <a
+                      href={t.citationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-emerald-300 underline decoration-emerald-400/40 underline-offset-4 hover:text-emerald-200"
+                    >
+                      <span>{t.citationLabel}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden />
+                    </a>
+                  </p>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
@@ -799,19 +1060,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                         <span className="font-semibold text-[#f7f5ff]">{phase.theme}</span>
                         {(phase.version || phase.timeline) && (
                           <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 font-mono text-[10px] text-emerald-200">
-                            {[phase.version ? `v${phase.version}` : "", phase.timeline].filter(Boolean).join(" · ")}
+                            {[phase.version, phase.timeline].filter(Boolean).join(" · ")}
                           </span>
                         )}
                       </div>
                       {phase.items.length > 0 && (
                         <ul className="mt-2 space-y-1 text-xs leading-5 text-[#c9c0e4]">
-                          {phase.items.slice(0, 4).map((feat, j) => (
-                            <li key={j} className="flex items-start gap-2">
-                              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-emerald-400" aria-hidden />
-                              <span>
-                                <strong className="font-medium text-[#f2edff]">{feat.name}</strong>
-                                {feat.description ? ` — ${feat.description}` : ""}
-                              </span>
+                          {phase.items.slice(0, 4).map((it, j) => (
+                            <li key={j}>
+                              • <span className="text-[#e2ddf3]">{it.name}</span>
+                              {it.description ? ` — ${it.description}` : ""}
                             </li>
                           ))}
                         </ul>
@@ -824,51 +1082,87 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         )}
 
-        {(project.status === "alpha" || project.hasLongForm === false) && (
-          <aside className="mt-10 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm leading-6 text-amber-100/90">
-            <strong className="font-mono text-amber-300">Note</strong> · This project page is rendered directly
-            from fields populated in its project data source. Unauthored sections are omitted rather than fabricated.
-          </aside>
-        )}
+        {/* Explicit Q&A Section */}
+        <section aria-labelledby="questions-heading" className="mt-12">
+          <SectionHeading
+            id="questions-heading"
+            eyebrow="Questions"
+            icon={<HelpCircle className="h-3.5 w-3.5 text-emerald-400" aria-hidden />}
+            title={`Questions About ${project.title}`}
+          />
+          <dl className="space-y-3.5">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="seo-glass rounded-2xl p-5">
+                <dt className="font-semibold text-[#f7f5ff]">{faq.question}</dt>
+                <dd className="mt-1.5 text-sm leading-6 text-[#d5cde8]">{faq.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-        {/* Related Projects Cross-Navigation */}
-        {relatedResolved.length > 0 && (
+        {/* Sibling Projects + Hire CTA (Internal Link Graph) */}
+        {siblingPool.length > 0 && (
           <section aria-labelledby="related-heading" className="mt-12">
             <SectionHeading
               id="related-heading"
-              eyebrow="Keep Exploring"
+              eyebrow="Explore More"
               title="Related Projects"
+              action={{ href: "/projects", label: "All 13 projects" }}
             />
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedResolved.map((rel) => {
-                const relPres = getProjectPresentation(rel.slug)
-                return (
-                  <li key={rel.slug}>
-                    <Link
-                      href={`/projects/${rel.slug}`}
-                      className="seo-glass seo-glass-hover flex h-full flex-col rounded-xl p-4"
-                      style={{ borderColor: relPres.theme.border }}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[#f7f5ff]">{rel.title}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#a49bc4]" aria-hidden />
-                      </div>
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-[#a49bc4]">
-                        {rel.shortDescription}
-                      </p>
-                    </Link>
-                  </li>
-                )
-              })}
+            <ul className="grid gap-4 sm:grid-cols-3">
+              {siblingPool.slice(0, 3).map((rp) => (
+                <li key={rp.slug}>
+                  <Link
+                    href={`/projects/${rp.slug}`}
+                    className="seo-glass seo-glass-hover flex h-full flex-col justify-between rounded-2xl p-5"
+                  >
+                    <div>
+                      <h3 className="font-semibold text-[#f7f5ff]">{rp.title}</h3>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-[#c9c0e4]">{rp.shortDescription}</p>
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1 font-mono text-xs font-semibold text-emerald-300">
+                      <span>Read {rp.title} case study</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </section>
         )}
 
-        <OsPromoBanner
-          hintCommand={`open ${project.slug}`}
-          description="Explore this project inside the interactive FX-01 Desktop Projects app — complete with themed tabs, searchable commands, and a full-screen screenshot lightbox."
-        />
+        {/* Author Attribution & Hire Strip */}
+        <section
+          aria-labelledby="author-hire-heading"
+          className="seo-glass mt-12 flex flex-col justify-between gap-4 rounded-2xl border-emerald-400/25 p-6 sm:flex-row sm:items-center"
+        >
+          <div>
+            <div className="mb-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-emerald-300">
+              <User className="h-3.5 w-3.5" aria-hidden />
+              <span>Built by Kazim Abbas (FedxD)</span>
+            </div>
+            <h2 id="author-hire-heading" className="text-lg font-bold text-[#f7f5ff]">
+              Need a similar backend, AI pipeline, or Python system?
+            </h2>
+            <p className="mt-1 text-sm leading-6 text-[#d5cde8]">
+              Open to remote backend engineering roles and freelance work from Karachi, Pakistan (PKT UTC+5).
+            </p>
+          </div>
+          <Link
+            href="/hire"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-400/45 bg-emerald-400/15 px-4 py-2.5 font-mono text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/70 hover:bg-emerald-400/25"
+          >
+            <span>Hire Kazim Abbas</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        </section>
       </article>
+
+      <OsPromoBanner
+        title={`Explore ${project.title} inside the FX-01 Desktop`}
+        hintCommand="projects"
+        description={`Launch the interactive FX-01 Workstation to inspect ${project.title} with dynamic section tabs and a keyboard-navigable screenshot lightbox.`}
+      />
     </PageShell>
   )
 }

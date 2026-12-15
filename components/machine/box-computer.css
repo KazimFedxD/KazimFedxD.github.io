@@ -148,6 +148,167 @@
 
 .rm-machine .crt-inner { position: relative; z-index: 1; height: 100%; }
 
+/* ============================================================
+   FX-01 STANDBY BOOT HUB (visible pre-power-on + no-JS surface)
+   ============================================================ */
+.rm-machine .boot-hub {
+    position: absolute; inset: 0; z-index: 8;
+    display: flex; align-items: center; justify-content: center;
+    padding: clamp(16px, 3.2vw, 36px);
+    overflow-y: auto;
+    background:
+      radial-gradient(65% 55% at 18% 12%, rgba(167, 139, 250, 0.14), transparent 60%),
+      radial-gradient(55% 50% at 85% 88%, rgba(60, 242, 138, 0.10), transparent 60%),
+      var(--screen-bg);
+  }
+
+.rm-machine .boot-hub.is-powered { display: none; }
+
+.rm-machine .boot-hub-card {
+    width: min(760px, 100%);
+    padding: clamp(18px, 3vw, 30px);
+    border-radius: 16px;
+    border: 1px solid rgba(167, 139, 250, 0.24);
+    border-top: 2px solid rgba(60, 242, 138, 0.55);
+    background: rgba(16, 11, 30, 0.86);
+    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    font-family: var(--sans);
+  }
+
+.rm-machine .boot-hub-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 14px;
+    font-family: var(--mono); font-size: 11px;
+  }
+
+.rm-machine .boot-hub-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid rgba(60, 242, 138, 0.35);
+    background: rgba(60, 242, 138, 0.10);
+    color: var(--accent-green); font-weight: 700; letter-spacing: .08em;
+  }
+
+.rm-machine .boot-hub-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 10px var(--accent-green);
+  }
+
+.rm-machine .boot-hub-loc { color: var(--text-muted); }
+
+.rm-machine .boot-hub-title {
+    margin: 0;
+    font-size: clamp(24px, 3.6vw, 38px);
+    font-weight: 800; line-height: 1.15; letter-spacing: -.025em;
+    color: var(--text-primary);
+  }
+
+.rm-machine .boot-hub-handle { color: var(--accent-purple); }
+
+.rm-machine .boot-hub-role {
+    margin: 6px 0 0;
+    font-family: var(--mono); font-size: clamp(11.5px, 1.4vw, 13px);
+    color: var(--accent-green); letter-spacing: .01em;
+  }
+
+.rm-machine .boot-hub-summary {
+    margin: 14px 0 0;
+    font-size: clamp(13.5px, 1.55vw, 15px); line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+.rm-machine .boot-hub-summary strong { color: #ffffff; font-weight: 600; }
+
+.rm-machine .boot-hub-actions {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-top: 18px;
+  }
+
+.rm-machine .boot-hub-pwr {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 10px 18px; border-radius: 10px;
+    border: 1px solid rgba(60, 242, 138, 0.55);
+    background: linear-gradient(135deg, rgba(60, 242, 138, 0.22), rgba(167, 139, 250, 0.22));
+    color: #f7f5ff; font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    box-shadow: 0 0 24px -6px rgba(60, 242, 138, 0.45);
+  }
+
+.rm-machine .boot-hub-pwr:hover:not(:disabled),
+.rm-machine .boot-hub-pwr:focus-visible {
+    transform: translateY(-1px);
+    border-color: var(--accent-green);
+    box-shadow: 0 0 30px -4px rgba(60, 242, 138, 0.65);
+    outline: none;
+  }
+
+.rm-machine .boot-hub-pwr:disabled { opacity: 0.72; cursor: wait; }
+
+.rm-machine .boot-hub-pwr-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 10px var(--accent-green);
+  }
+
+.rm-machine .boot-hub-cta {
+    display: inline-flex; align-items: center;
+    padding: 10px 15px; border-radius: 10px;
+    border: 1px solid rgba(167, 139, 250, 0.40);
+    background: rgba(167, 139, 250, 0.16);
+    color: #f7f5ff; font-family: var(--mono); font-size: 12px; font-weight: 600;
+    text-decoration: none; transition: border-color .15s ease, background .15s ease;
+  }
+
+.rm-machine .boot-hub-cta:hover,
+.rm-machine .boot-hub-cta:focus-visible {
+    border-color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.26);
+    outline: none;
+  }
+
+.rm-machine .boot-hub-cta-ghost {
+    border-color: rgba(167, 139, 250, 0.22);
+    background: rgba(20, 15, 36, 0.72);
+    color: var(--text-secondary);
+  }
+
+.rm-machine .boot-hub-nav {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-top: 18px; padding-top: 16px;
+    border-top: 1px solid rgba(167, 139, 250, 0.16);
+  }
+
+.rm-machine .boot-hub-nav a {
+    display: inline-flex; align-items: center;
+    padding: 5px 11px; border-radius: 999px;
+    border: 1px solid rgba(167, 139, 250, 0.20);
+    background: rgba(21, 15, 38, 0.78);
+    color: var(--text-secondary);
+    font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+    text-decoration: none; transition: border-color .15s ease, color .15s ease, background .15s ease;
+  }
+
+.rm-machine .boot-hub-nav a:hover,
+.rm-machine .boot-hub-nav a:focus-visible {
+    border-color: rgba(60, 242, 138, 0.50);
+    background: rgba(60, 242, 138, 0.12);
+    color: #ffffff;
+    outline: none;
+  }
+
+.rm-machine .boot-hub-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-top: 14px;
+    font-family: var(--mono); font-size: 11px; color: var(--text-muted);
+  }
+
+.rm-machine .boot-hub-hint strong { color: var(--text-secondary); }
+
+.rm-machine .boot-hub-legal { display: inline-flex; gap: 12px; }
+.rm-machine .boot-hub-legal a { color: var(--text-muted); text-decoration: none; }
+.rm-machine .boot-hub-legal a:hover { color: var(--accent-purple); }
+
 .rm-machine #crtCanvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: -moz-crisp-edges; }
 
 .rm-machine .typecatcher {
@@ -272,7 +433,7 @@
     display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 12px 18px;
   }
 
-.rm-machine .dicon { width: 78px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.rm-machine .dicon { width: 78px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; user-select: none; text-decoration: none; color: inherit; }
 
 .rm-machine .dicon .glyph {
     width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;

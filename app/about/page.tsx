@@ -3,41 +3,35 @@ import Link from "next/link"
 import {
   Activity,
   ArrowRight,
+  ArrowUpRight,
   Briefcase,
   CheckCircle2,
   Code2,
   Compass,
   Mail,
+  ShieldCheck,
   Sparkles,
   Trophy,
   User,
 } from "lucide-react"
 import { PageShell, Breadcrumbs } from "@/components/seo/page-shell"
 import { OsPromoBanner, PageHero, SectionHeading } from "@/components/seo/seo-ui"
-import { JsonLd, breadcrumbsSchema, personSchema, websiteSchema } from "@/lib/portfolio/json-ld"
+import { JsonLd, aboutGraphSchema, breadcrumbsSchema } from "@/lib/portfolio/json-ld"
 import { getAchievements, getBiography, getContact, getExperience, getSkills } from "@/lib/portfolio/content"
 import { getIdentity } from "@/lib/portfolio/identity"
+import { getLastModifiedForFiles } from "@/lib/portfolio/dates"
 import { parseInlineTokens } from "@/lib/portfolio/legal-inline"
-import { SITE_URL } from "@/config/constants"
+import { buildPageMetadata } from "@/lib/portfolio/metadata"
 
-export const metadata: Metadata = {
-  title: "About",
+export const metadata: Metadata = buildPageMetadata({
+  title: "About — Backend & AI Engineer",
   description:
-    "Kazim Abbas (FedxD) — backend and applied-AI engineer based in Karachi, Pakistan. Backend developer shipping production systems in Django, Python, and PostgreSQL; won Best Use of AI at AI Preneur '26 (TeachBack) and 2nd Place at NASA Space Apps '25 (Skyntel).",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    title: "About — Kazim Abbas (FedxD)",
-    description:
-      "Backend and applied-AI engineer based in Karachi, Pakistan. Bachelor of Software Engineering at Bahria University Karachi Campus. Open to remote backend roles.",
-    url: `${SITE_URL}/about`,
-    type: "profile",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About — Kazim Abbas (FedxD)",
-    description: "Backend and applied-AI engineer based in Karachi, Pakistan.",
-  },
-}
+    "Kazim Abbas (FedxD), backend and applied-AI engineer in Karachi, Pakistan. BSe Software Engineering at Bahria University. Python, Django, PostgreSQL, voice AI.",
+  canonicalPath: "/about",
+  ogType: "profile",
+  ogImage: "/og/about.png",
+  ogImageAlt: "About Kazim Abbas (FedxD) — Backend and Applied-AI Engineer",
+})
 
 export default function AboutPage() {
   const identity = getIdentity()
@@ -47,32 +41,101 @@ export default function AboutPage() {
   const contact = getContact()
   const biography = getBiography()
 
+  const aboutLastMod = getLastModifiedForFiles([
+    "portfolio_data/content/about.ts",
+    "lib/portfolio/identity.ts",
+    "app/about/page.tsx",
+  ])
+    .toISOString()
+    .slice(0, 10)
+
   const breadcrumbs = breadcrumbsSchema([
     { name: "Home", path: "/" },
     { name: "About", path: "/about" },
   ])
+  const entityGraph = aboutGraphSchema({
+    dateCreated: "2026-10-11",
+    dateModified: aboutLastMod,
+  })
 
   const sections = splitMarkdown(biography)
 
   return (
     <PageShell activePath="/about">
       <JsonLd schema={breadcrumbs} />
-      <JsonLd schema={personSchema()} />
-      <JsonLd schema={websiteSchema()} />
+      <JsonLd schema={entityGraph} />
 
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "About" }]} />
 
       <PageHero
-        eyebrow="Biography & Profile"
+        eyebrow="Entity Home & Biography"
         eyebrowIcon={<User className="h-3.5 w-3.5" aria-hidden />}
-        statusBadge={`${identity.location.city}, Pakistan · Remote-Ready`}
-        title={identity.canonicalName}
-        subtitle={identity.jobTitle}
-        description={identity.shortBio}
+        statusBadge={`${identity.location.city}, Pakistan · ${identity.location.timezone} · Remote-Ready`}
+        title={`${identity.canonicalName} (${identity.additionalName})`}
+        subtitle={`${identity.jobTitle} · ${identity.alumniOf.name}`}
       >
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        {/* First-150-words Entity Home declarative summary (4 foundational facts + verified rel="me" profiles) */}
+        <div className="seo-glass rounded-2xl border-l-2 border-l-emerald-400 p-5 sm:p-6">
+          <p className="text-[15.5px] leading-7 text-[#f2edff]">
+            <strong className="seo-strong">Kazim Abbas</strong> (online handle{" "}
+            <strong className="seo-strong">FedxD</strong>, GitHub{" "}
+            <code className="rounded border border-violet-300/20 bg-[#151026] px-1.5 py-0.5 font-mono text-xs text-emerald-300">
+              {identity.homepageHandle}
+            </code>
+            ) is a <strong className="seo-strong">backend and applied-AI engineer</strong> based in{" "}
+            <strong className="seo-strong">Karachi, Pakistan</strong>, pursuing a{" "}
+            {identity.alumniOf.program} at{" "}
+            <strong className="seo-strong">{identity.alumniOf.name}</strong> ({identity.alumniOf.period})
+            and serving as {identity.worksFor.role} at <strong className="seo-strong">{identity.worksFor.name}</strong>.
+            He engineers production systems in Python, Django, PostgreSQL, WebSockets, voice-first AI
+            pipelines (Deepgram, Groq, ElevenLabs), and Linux desktop tooling, and is{" "}
+            <Link href="/hire" className="text-emerald-300 underline decoration-emerald-400/50 underline-offset-4 hover:text-emerald-200">
+              available for remote backend roles and freelance backend/AI work
+            </Link>
+            . Verifiable proof includes{" "}
+            <Link href="/projects/teachback" className="text-violet-300 underline decoration-violet-400/50 underline-offset-4 hover:text-emerald-300">
+              TeachBack
+            </Link>{" "}
+            (Best Use of AI, AI Preneur &apos;26),{" "}
+            <Link href="/projects/skyntel" className="text-violet-300 underline decoration-violet-400/50 underline-offset-4 hover:text-emerald-300">
+              Skyntel
+            </Link>{" "}
+            (2nd Place, NASA Space Apps Challenge Karachi 2025), and{" "}
+            <Link href="/projects/fedxd-data-container-fxdc" className="text-violet-300 underline decoration-violet-400/50 underline-offset-4 hover:text-emerald-300">
+              FxDC
+            </Link>{" "}
+            on PyPI.
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-violet-300/12 pt-4">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+              <span>Verified Profiles:</span>
+            </span>
+            {identity.verifiedProfiles.map((profile) => (
+              <a
+                key={profile.url}
+                href={profile.url}
+                target="_blank"
+                rel="me noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 font-mono text-xs font-medium text-emerald-200 transition hover:border-emerald-300/60 hover:bg-emerald-400/20"
+              >
+                <span>{profile.label} ({profile.handle})</span>
+                <ArrowUpRight className="h-3 w-3" aria-hidden />
+              </a>
+            ))}
+            <a
+              href={`mailto:${identity.email}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/25 bg-violet-500/12 px-3 py-1 font-mono text-xs text-violet-200 transition hover:border-violet-300/50"
+            >
+              <span>{identity.email}</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
           <span className="font-mono text-[#9e94be]">Also indexed as:</span>
-          {identity.alternateName.slice(0, 4).map((alias) => (
+          {identity.alternateName.map((alias) => (
             <span
               key={alias}
               className="rounded-full border border-violet-300/18 bg-[#17112a]/80 px-2.5 py-0.5 font-mono text-[#d5cde8]"

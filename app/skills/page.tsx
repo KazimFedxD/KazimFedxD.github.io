@@ -4,25 +4,17 @@ import { PageShell, Breadcrumbs } from "@/components/seo/page-shell"
 import { OsPromoBanner, PageHero, SectionHeading } from "@/components/seo/seo-ui"
 import { JsonLd, breadcrumbsSchema, personSchema } from "@/lib/portfolio/json-ld"
 import { getSkills } from "@/lib/portfolio/content"
-import { SITE_URL } from "@/config/constants"
+import { buildPageMetadata } from "@/lib/portfolio/metadata"
 
-export const metadata: Metadata = {
-  title: "Skills",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Skills — Python, Django, AI & Linux",
   description:
-    "Technical skillset of Kazim Abbas (FedxD): Python, Django, Django REST Framework, PostgreSQL, Redis, Celery, Docker, React 19, TypeScript, WebSockets, Deepgram, ElevenLabs, Groq, Anthropic, PySide6, Wayland/PipeWire.",
-  alternates: { canonical: "/skills" },
-  openGraph: {
-    title: "Skills — Kazim Abbas (FedxD)",
-    description: "Backend, AI/voice, Linux desktop, and DevOps toolkit in one place.",
-    url: `${SITE_URL}/skills`,
-    type: "profile",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Skills — Kazim Abbas (FedxD)",
-    description: "Backend, AI/voice, Linux desktop, and DevOps toolkit.",
-  },
-}
+    "Technical skillset of Kazim Abbas (FedxD): Python, Django, DRF, PostgreSQL, Redis, Celery, Docker, React, Deepgram, Groq, ElevenLabs, PySide6, and Arch Linux.",
+  canonicalPath: "/skills",
+  ogType: "website",
+  ogImage: "/og-image.png",
+  ogImageAlt: "Skills — Python, Django, AI & Linux | Kazim Abbas (FedxD)",
+})
 
 function skillTier(level: number): {
   label: string

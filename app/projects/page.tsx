@@ -10,25 +10,17 @@ import {
   getFeaturedProjectsWithPresentation,
   getProjectCategoriesWithProjects,
 } from "@/lib/portfolio/projects"
-import { SITE_URL } from "@/config/constants"
+import { buildPageMetadata } from "@/lib/portfolio/metadata"
 
-export const metadata: Metadata = {
-  title: "Projects",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Projects — 13 Open-Source Builds",
   description:
-    "Open-source projects by Kazim Abbas (FedxD): TeachBack (Best Use of AI '26), Skyntel (NASA Space Apps '25, 2nd place), FedxD Data Container (FxDC), FxPy, FeXoBot, FxQuest, FinCore, Full-Stack Template, and more.",
-  alternates: { canonical: "/projects" },
-  openGraph: {
-    title: "Projects — Kazim Abbas (FedxD)",
-    description: "Open-source projects spanning web backends, AI voice pipelines, Discord bots, custom languages, and Linux desktop tools.",
-    url: `${SITE_URL}/projects`,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Projects — Kazim Abbas (FedxD)",
-    description: "Open-source projects by Kazim Abbas (FedxD).",
-  },
-}
+    "13 open-source projects by Kazim Abbas (FedxD): TeachBack, Skyntel, FxDC on PyPI, FxPy language, VoiceMatter Linux daemon, Django templates, and Discord bots.",
+  canonicalPath: "/projects",
+  ogType: "website",
+  ogImage: "/og/projects.png",
+  ogImageAlt: "Projects by Kazim Abbas (FedxD) — 13 Open-Source Builds",
+})
 
 export default function ProjectsIndexPage() {
   const projects = getAllProjects()

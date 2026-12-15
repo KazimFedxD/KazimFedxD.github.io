@@ -1,14 +1,22 @@
 /**
- * Canonical identity for fedxd.net — single place where the persona is
- * defined for SEO/structured-data layers. The OS engine still imports
- * portfolio_data/content/{home,about,contact}.json directly.
+ * Canonical identity for fedxd.net — single source of truth where the persona
+ * is defined for Entity SEO, JSON-LD (@graph), /about, /hire, and feeds.
  *
- * Adding alternateName entries expands discoverability for misspelt
- * searches (e.g. "Kasim Abbas") without inflating markup with the same
- * keywords.
+ * Disambiguation note (D7): "Kazim Abbas" collides with unrelated public
+ * figures; every identity surface pairs the canonical name with the handle
+ * "FedxD" and verified qualifiers: "backend and applied-AI engineer",
+ * "Karachi, Pakistan", and "Bahria University Karachi Campus".
+ *
+ * Only strictly verified profiles owned by Kazim Abbas are included in sameAs.
  */
 
 import { SITE_URL, GITHUB_URL, getEmail, SITE_NAME, SITE_DESCRIPTION, SITE_LOCATION } from "@/config/constants"
+
+export interface VerifiedProfile {
+  label: string
+  handle: string
+  url: string
+}
 
 export interface PortfolioIdentity {
   "@id": string
@@ -24,30 +32,61 @@ export interface PortfolioIdentity {
   image: string
   email: string
   knowsAbout: string[]
-  location: { city: string; country: string }
+  location: { city: string; country: string; region: string; timezone: string }
+  hasOccupation: {
+    name: string
+    occupationalCategory: string
+    skills: string[]
+  }
+  worksFor: {
+    name: string
+    role: string
+    description: string
+  }
+  alumniOf: {
+    name: string
+    program: string
+    period: string
+    location: string
+  }
   sameAs: string[]
+  verifiedProfiles: VerifiedProfile[]
   homepageHandle: string
 }
+
+const VERIFIED_PROFILES: VerifiedProfile[] = [
+  {
+    label: "GitHub",
+    handle: "@KazimFedxD",
+    url: GITHUB_URL,
+  },
+  {
+    label: "LinkedIn",
+    handle: "kazim-abbas-60b1b5257",
+    url: "https://www.linkedin.com/in/kazim-abbas-60b1b5257/",
+  },
+]
 
 export function getIdentity(): PortfolioIdentity {
   return {
     "@id": `${SITE_URL}#person`,
     canonicalName: SITE_NAME,
-    alternateName: ["Kasim Abbas", "FedxD", "FedXD", "Kazim FedxD", "Kasim Abbas FedxD"],
+    alternateName: ["Kazim Abbas", "FedxD", "FedXD", "Kasim Abbas", "Kazim FedxD", "Kasim Abbas FedxD"],
     givenName: "Kazim",
     familyName: "Abbas",
     additionalName: "FedxD",
-    jobTitle: "Backend Engineer · Applied AI",
+    jobTitle: "Backend and Applied-AI Engineer",
     description: SITE_DESCRIPTION,
     shortBio:
-      "Kazim Abbas (FedxD) is a backend and applied-AI engineer based in Karachi, Pakistan. Builds production systems in Python, Django, and PostgreSQL; ships voice-first and AI-driven interfaces.",
+      "Kazim Abbas (FedxD) is a backend and applied-AI engineer in Karachi, Pakistan, studying BSe Software Engineering at Bahria University Karachi Campus. He builds production systems in Python, Django, and PostgreSQL alongside voice-first AI interfaces.",
     url: SITE_URL,
-    image: `${SITE_URL}/og-image.jpg`,
+    image: `${SITE_URL}/og-image.png`,
     email: getEmail(),
     knowsAbout: [
       "Python",
       "Django",
       "Django REST Framework",
+      "Django Channels",
       "PostgreSQL",
       "Redis",
       "Celery",
@@ -65,12 +104,28 @@ export function getIdentity(): PortfolioIdentity {
     ],
     location: {
       city: SITE_LOCATION.replace(/,\s*Pakistan$/, "").trim(),
+      region: "Sindh",
       country: "PK",
+      timezone: "PKT (UTC+5)",
     },
-    sameAs: [
-      GITHUB_URL,
-      "https://www.linkedin.com/in/kazim-abbas-60b1b5257/",
-    ],
+    hasOccupation: {
+      name: "Backend and Applied-AI Engineer",
+      occupationalCategory: "Software Developers",
+      skills: ["Python", "Django", "PostgreSQL", "Django Channels", "Applied AI", "Linux Systems"],
+    },
+    worksFor: {
+      name: "KayzBlog",
+      role: "Manager & Content Creator",
+      description: "Medical blog platform management, custom admin panels, and SEO operations",
+    },
+    alumniOf: {
+      name: "Bahria University Karachi Campus",
+      program: "Bachelor of Software Engineering (BSe)",
+      period: "2026–2030",
+      location: "Karachi, Pakistan",
+    },
+    sameAs: VERIFIED_PROFILES.map((p) => p.url),
+    verifiedProfiles: VERIFIED_PROFILES,
     homepageHandle: "@KazimFedxD",
   }
 }

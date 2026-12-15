@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fedxd.net/schemas/portfolio.json",
+  "title": "fedxd.net Portfolio Content Schema",
+  "description": "Structured JSON payload emitted at https://fedxd.net/content.json describing Kazim Abbas (FedxD), open-source projects, blog articles, skills, experience, education, achievements, and public contact channels.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "generated",
+    "site",
+    "identity",
+    "biography",
+    "projects",
+    "blog",
+    "skills",
+    "experience",
+    "education",
+    "achievements",
+    "contact",
+    "pages",
+    "machineReadables"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri" },
+    "generated": { "type": "string", "format": "date-time" },
+    "site": {
+      "type": "object",
+      "required": ["url", "name", "alternateNames", "jobTitle", "description", "email", "location"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "name": { "type": "string" },
+        "alternateNames": { "type": "array", "items": { "type": "string" } },
+        "jobTitle": { "type": "string" },
+        "description": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "city": { "type": "string" },
+            "region": { "type": "string" },
+            "country": { "type": "string" },
+            "timezone": { "type": "string" }
+          }
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": ["@id", "canonicalName", "alternateName", "knowsAbout", "sameAs"],
+      "properties": {
+        "@id": { "type": "string", "format": "uri" },
+        "canonicalName": { "type": "string" },
+        "alternateName": { "type": "array", "items": { "type": "string" } },
+        "givenName": { "type": "string" },
+        "familyName": { "type": "string" },
+        "additionalName": { "type": "string" },
+        "hasOccupation": { "type": "object" },
+        "worksFor": { "type": "object" },
+        "alumniOf": { "type": "object" },
+        "knowsAbout": { "type": "array", "items": { "type": "string" } },
+        "sameAs": { "type": "array", "items": { "type": "string", "format": "uri" } }
+      }
+    },
+    "biography": { "type": "string" },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slug", "title", "shortDescription", "tech"],
+        "properties": {
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "shortDescription": { "type": "string" },
+          "description": { "type": "string" },
+          "github": { "type": ["string", "null"] },
+          "tech": { "type": "array", "items": { "type": "string" } },
+          "features": { "type": "array", "items": { "type": "string" } },
+          "badge": { "type": ["string", "null"] },
+          "status": { "type": "string" },
+          "hasLongForm": { "type": "boolean" }
+        }
+      }
+    },
+    "blog": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slug", "title", "url", "description", "datePublished", "dateModified"],
+        "properties": {
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "description": { "type": "string" },
+          "category": { "type": "string" },
+          "datePublished": { "type": "string" },
+          "dateModified": { "type": "string" },
+          "keywords": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "skills": { "type": "object" },
+    "experience": { "type": "object" },
+    "education": { "type": "object" },
+    "achievements": { "type": "object" },
+    "contact": {
+      "type": "object",
+      "description": "Public contact channels only; internal EmailJS form configuration is stripped."
+    },
+    "pages": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "format": "uri" }
+    },
+    "machineReadables": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "format": "uri" }
+    }
+  }
+}

@@ -22,10 +22,10 @@ const NAV: NavItem[] = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/about", label: "About" },
   { href: "/projects", label: "Projects" },
+  { href: "/hire", label: "Hire" },
+  { href: "/blog", label: "Blog" },
   { href: "/skills", label: "Skills" },
   { href: "/experience", label: "Experience" },
-  { href: "/education", label: "Education" },
-  { href: "/achievements", label: "Awards" },
   { href: "/contact", label: "Contact" },
 ]
 
@@ -168,6 +168,18 @@ function SiteFooter() {
             <Link href="/projects" className="transition hover:text-[#f7f5ff]">
               Projects
             </Link>
+            <Link href="/hire" className="transition hover:text-[#f7f5ff]">
+              Hire
+            </Link>
+            <Link href="/blog" className="transition hover:text-[#f7f5ff]">
+              Blog
+            </Link>
+            <Link href="/education" className="transition hover:text-[#f7f5ff]">
+              Education
+            </Link>
+            <Link href="/achievements" className="transition hover:text-[#f7f5ff]">
+              Awards
+            </Link>
             <Link href="/privacy" className="transition hover:text-[#f7f5ff]">
               Privacy
             </Link>
@@ -177,6 +189,9 @@ function SiteFooter() {
           </nav>
 
           <nav aria-label="Machine readable feeds" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#847aa4]">
+            <a href="/rss.xml" className="transition hover:text-emerald-300">
+              rss.xml
+            </a>
             <a href="/llms.txt" className="transition hover:text-violet-300">
               llms.txt
             </a>

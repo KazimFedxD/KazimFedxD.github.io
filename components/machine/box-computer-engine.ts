@@ -229,7 +229,13 @@ var IDENTITY = {
   contactTags: contact.tags,
 };
 
-export function initBoxComputer(root: HTMLElement) {
+export interface BoxComputerOptions {
+  autoPowerOn?: boolean;
+  initialApp?: string | null;
+  initialProject?: string | null;
+}
+
+export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions) {
   var cleanupFns = [];
   function onCleanup(fn){ cleanupFns.push(fn); }
   // Every listener directly owned by this function (not per-window/per-app
@@ -267,6 +273,10 @@ export function initBoxComputer(root: HTMLElement) {
   var menubtn = root.querySelector('#menubtn');
   var pwr = root.querySelector('#pwr');
   var pwrring = root.querySelector('#pwrring');
+  var bootHub = root.querySelector('#bootHub');
+  var bootHubPower = root.querySelector('#bootHubPower');
+  var pendingApp = bootOpts && bootOpts.initialApp ? bootOpts.initialApp : null;
+  var pendingProject = bootOpts && bootOpts.initialProject ? bootOpts.initialProject : null;
   var shutdownBtn = root.querySelector('#shutdownBtn');
   var fxSplash = root.querySelector('#fxSplash');
   var fxSplashBar = root.querySelector('#fxSplashBar');
@@ -807,6 +817,13 @@ export function initBoxComputer(root: HTMLElement) {
       fxSplash.classList.remove('show');
       fxSplash.setAttribute('aria-hidden', 'true');
     }
+    if (pendingApp) {
+      var appToOpen = pendingApp;
+      var projectToOpen = pendingProject;
+      pendingApp = null;
+      pendingProject = null;
+      openApp(appToOpen, projectToOpen ? { project: projectToOpen } : undefined);
+    }
   }
 
   function focusCatcher(){ input.focus({ preventScroll: true }); }
@@ -826,6 +843,7 @@ export function initBoxComputer(root: HTMLElement) {
     session++; var mySession = session;
     clearAnimTimer();
     powered = true; mode = 'boot'; bootTime = Date.now();
+    if (bootHub) bootHub.classList.add('is-powered');
     pwrring.classList.add('on');
     playSwitchClick();
     setTimeout(playDegauss, 90);
@@ -867,6 +885,14 @@ export function initBoxComputer(root: HTMLElement) {
     session++; // invalidates any boot/kernel/login/startx chain still in flight
     clearAnimTimer();
     powered = false; mode = 'boot';
+    if (bootHub) {
+      bootHub.classList.remove('is-powered');
+      if (bootHubPower) {
+        bootHubPower.disabled = false;
+        var hubLabel = bootHubPower.querySelector('span:last-child');
+        if (hubLabel) hubLabel.textContent = 'Power On FX-01 Desktop';
+      }
+    }
     rootmenu.classList.remove('show');
     main.showPrompt(false);
     desktop.classList.remove('show');
@@ -891,6 +917,9 @@ export function initBoxComputer(root: HTMLElement) {
     cb();
   }
   pwr.addEventListener('click', function(){ pressAndRun(function(){ powered ? powerOff() : powerOn(); }); }, { signal: signal });
+  if (bootHubPower) {
+    bootHubPower.addEventListener('click', function(){ if (!powered) pressAndRun(powerOn); }, { signal: signal });
+  }
   shutdownBtn.addEventListener('click', function(){ rootmenu.classList.remove('show'); pressAndRun(powerOff); }, { signal: signal });
 
   /* ================================================================
@@ -2335,6 +2364,7 @@ export function initBoxComputer(root: HTMLElement) {
       });
     } else if (id === 'projects') {
       cleanup = buildProjectsApp(body, {
+        initialProject: opts && opts.project ? opts.project : null,
         openExternal: function (url) {
           if (/^https?:\/\//i.test(url)) {
             window.open(url, '_blank', 'noopener,noreferrer');
@@ -2451,15 +2481,30 @@ export function initBoxComputer(root: HTMLElement) {
     a.rel = 'noopener noreferrer';
     document.body.appendChild(a); a.click(); a.remove();
   }
+  function isPlainLeftClick(e){
+    return !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && (e.button === 0 || e.button === undefined);
+  }
   root.querySelectorAll('.dicon').forEach(function(el){
     var app = el.getAttribute('data-app');
+    var isAnchor = el.tagName === 'A';
     if (app === 'resume') {
-      el.addEventListener('click', downloadResume, { signal: signal });
-      el.addEventListener('keydown', function(e){ if (e.key === 'Enter') downloadResume(); }, { signal: signal });
+      el.addEventListener('click', function(e){
+        if (isAnchor && !isPlainLeftClick(e)) return;
+        if (isAnchor) e.preventDefault();
+        downloadResume();
+      }, { signal: signal });
+      if (!isAnchor) el.addEventListener('keydown', function(e){ if (e.key === 'Enter') downloadResume(); }, { signal: signal });
       return;
     }
-    el.addEventListener('click', function(){ openApp(app); }, { signal: signal });
-    el.addEventListener('keydown', function(e){ if (e.key === 'Enter') openApp(app); }, { signal: signal });
+    el.addEventListener('click', function(e){
+      // Preserve Cmd/Ctrl/Shift/middle-click on real <a href> tiles so users
+      // can open standalone SEO pages in a new tab while plain left-click
+      // launches the in-OS window (D17).
+      if (isAnchor && !isPlainLeftClick(e)) return;
+      if (isAnchor) e.preventDefault();
+      openApp(app);
+    }, { signal: signal });
+    if (!isAnchor) el.addEventListener('keydown', function(e){ if (e.key === 'Enter') openApp(app); }, { signal: signal });
   });
   rootmenu.querySelectorAll('button[data-app]').forEach(function(el){
     el.addEventListener('click', function(){
@@ -2491,6 +2536,9 @@ export function initBoxComputer(root: HTMLElement) {
   }
 
   main.resize();
+  if (bootOpts && bootOpts.autoPowerOn) {
+    pressAndRun(powerOn);
+  }
   onCleanup(function(){ main.destroy(); });
   onCleanup(function(){
     // close any still-open app windows and their own timers/listeners

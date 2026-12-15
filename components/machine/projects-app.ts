@@ -1,3 +1,4 @@
+import './projects-app.css';
 import {
   PROJECT_CATEGORIES,
   getFeaturedProjects,
@@ -43,6 +44,7 @@ interface ResolvedScreenshot {
 
 interface ProjectsAppHooks {
   openExternal: (url: string) => void;
+  initialProject?: string | null;
 }
 
 type ViewState =
@@ -1048,6 +1050,14 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
 
   let view: ViewState = { type: 'explorer' };
   const history: ViewState[] = [];
+  if (hooks.initialProject) {
+    const targetSlug = hooks.initialProject.toLowerCase().trim();
+    const matched = allProjects.find((p) => p.slug.toLowerCase() === targetSlug);
+    if (matched) {
+      history.push({ type: 'explorer' });
+      view = { type: 'detail', slug: matched.slug, tab: 'overview' };
+    }
+  }
   let activeCategory = 'all';
   let searchQuery = '';
   let cmdFilter = '';

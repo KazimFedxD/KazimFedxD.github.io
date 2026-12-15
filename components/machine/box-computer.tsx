@@ -1,29 +1,83 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { initBoxComputer } from "./box-computer-engine"
 import { BOX_COMPUTER_MARKUP } from "./box-computer-markup"
 import "./box-computer.css"
-import "./projects-app.css"
 
 // Full-screen retro CRT boot simulation - BIOS -> kernel -> login -> shell,
 // `startx` launches a small desktop (window manager, Terminal, a file
 // manager, a handful of games, and per-page "browser" windows for the
-// site's real content). This IS the site now (rendered from app/page.tsx),
-// not an add-on route - see MEMORY.md / project memory for the full history
-// of that decision. Entirely client-driven: canvas rendering, a synthesized
-// Web Audio engine, and imperative window management, none of which has any
-// use for server rendering. See box-computer-engine.ts for why this stays
-// one large ported module instead of many small components.
+// site's real content).
+//
+// Phase 4 & 11 (D17 / D18 / D20):
+//   - Renders the static BOX_COMPUTER_MARKUP immediately (including the visible
+//     FX-01 Standby Boot Hub with H1, bio, and real <a href> links).
+//   - Code-splits and lazy-loads `box-computer-engine` + `projects-app` + all
+//     9 portfolio_data/*-data.js bundles strictly AFTER the user clicks Power On
+//     (or arrives with a `?app=...` deep-link query parameter). This cuts the
+//     initial homepage JS payload dramatically while keeping the OS identical.
 export function BoxComputer() {
   const rootRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const cleanup = initBoxComputer(root)
+
+    let disposed = false
+    let engineCleanup: (() => void) | undefined
+    let loadingPromise: Promise<void> | null = null
+
+    const bootEngine = (initialApp?: string | null, initialProject?: string | null) => {
+      if (disposed || loadingPromise) return
+      const hubBtn = root.querySelector("#bootHubPower") as HTMLButtonElement | null
+      if (hubBtn) {
+        hubBtn.disabled = true
+        const label = hubBtn.querySelector("span:last-child")
+        if (label) label.textContent = "Booting FX-01..."
+      }
+      loadingPromise = import("./box-computer-engine")
+        .then(({ initBoxComputer }) => {
+          if (disposed) return
+          engineCleanup = initBoxComputer(root, {
+            autoPowerOn: true,
+            initialApp: initialApp ?? null,
+            initialProject: initialProject ?? null,
+          })
+        })
+        .catch(() => {
+          loadingPromise = null
+          if (hubBtn) {
+            hubBtn.disabled = false
+            const label = hubBtn.querySelector("span:last-child")
+            if (label) label.textContent = "Power On FX-01 Desktop"
+          }
+        })
+    }
+
+    const pwrBtn = root.querySelector("#pwr")
+    const hubPowerBtn = root.querySelector("#bootHubPower")
+    const onPowerTrigger = () => bootEngine()
+
+    pwrBtn?.addEventListener("click", onPowerTrigger, { once: true })
+    hubPowerBtn?.addEventListener("click", onPowerTrigger, { once: true })
+
+    // Support deep-links from static project/SEO pages: /?app=projects&project=<slug>
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const appParam = params.get("app")
+      const projectParam = params.get("project")
+      if (appParam) {
+        bootEngine(appParam, projectParam)
+      }
+    } catch {
+      // ignore invalid URL search strings
+    }
+
     return () => {
-      cleanup?.()
+      disposed = true
+      pwrBtn?.removeEventListener("click", onPowerTrigger)
+      hubPowerBtn?.removeEventListener("click", onPowerTrigger)
+      engineCleanup?.()
     }
   }, [])
 

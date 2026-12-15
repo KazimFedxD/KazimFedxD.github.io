@@ -60,3 +60,8 @@ git worktree add --detach "$WORKTREE" HEAD
 )
 
 echo "Published to $PUBLISH_BRANCH."
+
+# Notify IndexNow (Bing, Yandex, Naver, Seznam, Yep) for genuinely modified URLs
+if [ -f "scripts/ping-indexnow.mjs" ]; then
+  node scripts/ping-indexnow.mjs || true
+fi

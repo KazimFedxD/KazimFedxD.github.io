@@ -9,9 +9,22 @@ export const LEGACY_DOMAIN = "https://kazimfedxd.github.io"
 
 // ── Site Metadata ────────────────────────────────────────────────────────────
 export const SITE_NAME = "Kazim Abbas"
-export const SITE_TITLE = "Kazim Abbas — Backend Developer"
-export const SITE_DESCRIPTION = "Backend developer from Karachi, Pakistan — Django, Python, PostgreSQL. NASA Space Apps '25 2nd place. Open to remote backend roles."
-export const SITE_KEYWORDS = ["Kazim Abbas", "fedxd", "backend developer", "Django", "Python", "PostgreSQL", "NASA Space Apps", "portfolio"]
+export const SITE_TITLE = "Kazim Abbas (FedxD) — Backend & Applied-AI Engineer"
+export const SITE_DESCRIPTION =
+  "Kazim Abbas (FedxD) — Backend and applied-AI engineer in Karachi, Pakistan. Python, Django, PostgreSQL, voice AI. Open to remote backend and freelance roles."
+export const SITE_KEYWORDS = [
+  "Kazim Abbas",
+  "FedxD",
+  "backend engineer",
+  "applied AI engineer",
+  "Django",
+  "Python",
+  "PostgreSQL",
+  "Karachi",
+  "NASA Space Apps",
+  "AI Preneur",
+  "portfolio",
+]
 export const SITE_AUTHOR = "Kazim Abbas"
 export const SITE_LOCATION = "Karachi, Pakistan"
 

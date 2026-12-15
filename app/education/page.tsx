@@ -4,25 +4,17 @@ import { PageShell, Breadcrumbs } from "@/components/seo/page-shell"
 import { OsPromoBanner, PageHero, SectionHeading } from "@/components/seo/seo-ui"
 import { JsonLd, breadcrumbsSchema } from "@/lib/portfolio/json-ld"
 import { getEducation } from "@/lib/portfolio/content"
-import { SITE_URL } from "@/config/constants"
+import { buildPageMetadata } from "@/lib/portfolio/metadata"
 
-export const metadata: Metadata = {
-  title: "Education",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Education — BSe Software Engineering",
   description:
-    "Education path of Kazim Abbas (FedxD): BSe Software Engineering at Bahria University Karachi Campus (BUKC, 2026-2030), Intermediate Computer Science (Fatimiyah Boys College), and parallel self-taught learning.",
-  alternates: { canonical: "/education" },
-  openGraph: {
-    title: "Education — Kazim Abbas (FedxD)",
-    description: "Bachelor's program and self-taught learning trajectory.",
-    url: `${SITE_URL}/education`,
-    type: "profile",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Education — Kazim Abbas (FedxD)",
-    description: "Bachelor's program and self-taught learning trajectory.",
-  },
-}
+    "Education of Kazim Abbas (FedxD): BSe Software Engineering at Bahria University Karachi Campus (2026-2030), Intermediate CS, and self-taught backend study.",
+  canonicalPath: "/education",
+  ogType: "website",
+  ogImage: "/og-image.png",
+  ogImageAlt: "Education — Kazim Abbas (FedxD)",
+})
 
 export default function EducationPage() {
   const education = getEducation()

@@ -4,25 +4,17 @@ import { PageShell, Breadcrumbs } from "@/components/seo/page-shell"
 import { OsPromoBanner, PageHero, SectionHeading } from "@/components/seo/seo-ui"
 import { JsonLd, breadcrumbsSchema } from "@/lib/portfolio/json-ld"
 import { getExperience } from "@/lib/portfolio/content"
-import { SITE_URL } from "@/config/constants"
+import { buildPageMetadata } from "@/lib/portfolio/metadata"
 
-export const metadata: Metadata = {
-  title: "Experience",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Experience — Backend & Content Roles",
   description:
-    "Professional experience of Kazim Abbas (FedxD): backend and content creation roles across KayzBlog and Disutils, plus leadership and growth skills gained.",
-  alternates: { canonical: "/experience" },
-  openGraph: {
-    title: "Experience — Kazim Abbas (FedxD)",
-    description: "Backend engineering and content creation experience timeline.",
-    url: `${SITE_URL}/experience`,
-    type: "profile",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Experience — Kazim Abbas (FedxD)",
-    description: "Backend engineering and content creation experience timeline.",
-  },
-}
+    "Work history of Kazim Abbas (FedxD): Lead Developer at Disutils (Python and Discord.py bots across 10+ servers) and Manager at KayzBlog with 40,000+ views.",
+  canonicalPath: "/experience",
+  ogType: "website",
+  ogImage: "/og-image.png",
+  ogImageAlt: "Experience — Kazim Abbas (FedxD)",
+})
 
 export default function ExperiencePage() {
   const experience = getExperience()

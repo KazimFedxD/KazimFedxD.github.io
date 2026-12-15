@@ -4,25 +4,17 @@ import { PageShell, Breadcrumbs } from "@/components/seo/page-shell"
 import { OsPromoBanner, PageHero, SectionHeading } from "@/components/seo/seo-ui"
 import { JsonLd, breadcrumbsSchema } from "@/lib/portfolio/json-ld"
 import { getContact } from "@/lib/portfolio/content"
-import { SITE_URL } from "@/config/constants"
+import { buildPageMetadata } from "@/lib/portfolio/metadata"
 
-export const metadata: Metadata = {
-  title: "Contact",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact — Remote Backend & AI Roles",
   description:
-    "Get in touch with Kazim Abbas (FedxD): email, GitHub, and LinkedIn. Open to remote backend roles and freelance work.",
-  alternates: { canonical: "/contact" },
-  openGraph: {
-    title: "Contact — Kazim Abbas (FedxD)",
-    description: "Email, GitHub, and LinkedIn. Replies within 24-48 hours.",
-    url: `${SITE_URL}/contact`,
-    type: "profile",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Contact — Kazim Abbas (FedxD)",
-    description: "Email, GitHub, and LinkedIn. Replies within 24-48 hours.",
-  },
-}
+    "Contact Kazim Abbas (FedxD) via email, GitHub, and LinkedIn. Based in Karachi, Pakistan (PKT UTC+5), open to remote backend and applied-AI engineering roles.",
+  canonicalPath: "/contact",
+  ogType: "website",
+  ogImage: "/og-image.png",
+  ogImageAlt: "Contact Kazim Abbas (FedxD)",
+})
 
 function channelIcon(title: string) {
   const lower = title.toLowerCase()
@@ -64,7 +56,7 @@ export default function ContactPage() {
               <a
                 href={c.link}
                 target={isExternal ? "_blank" : undefined}
-                rel={isExternal ? "noopener noreferrer" : undefined}
+                rel={isExternal ? "me noopener noreferrer" : undefined}
                 className="seo-glass seo-glass-hover group flex h-full flex-col justify-between rounded-2xl p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div>
