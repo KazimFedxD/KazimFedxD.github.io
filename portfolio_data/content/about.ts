@@ -12,10 +12,11 @@ As a **self-taught developer** running in parallel with formal education, I've b
 
 ## What I Do
 
-- **Backend Development** — Building robust and scalable server-side applications
+- **Backend Development** — Robust server-side applications in Python, Django, FastAPI and .NET
 - **AI & Voice Systems** — STT/LLM/TTS pipelines, voice-first UX, real-time WebSocket dialogue
+- **Agentic Systems** — Self-hosted agent runtimes, reusable skills, tool use and long-term memory
 - **Linux & Systems** — Wayland, PipeWire, PySide6, low-level desktop tooling
-- **Automation** — Creating efficient workflows and automated solutions
+- **Automation** — Efficient workflows, scheduled jobs and automated pipelines
 - **Hardware-Software Integration** — Bridging physical and digital worlds
 
 ## Core Values
@@ -27,14 +28,13 @@ As a **self-taught developer** running in parallel with formal education, I've b
 
 ## My Journey
 
-- **2026** — Started BSe Software Engineering at Bahria University Karachi Campus; won Best Use of AI at AI Preneur '26 with TeachBack; shipped VoiceMatter v0.1.0 (Linux voice-dictation daemon)
+- **2026** — Started BSe Software Engineering at Bahria University Karachi Campus; won Best Use of AI at AI Preneur '26 with TeachBack; shipped VoiceMatter v0.1.0 (Linux voice-dictation daemon); built SkillSwap, a peer-to-peer skill exchange on ASP.NET Core and React; took NASA Space Apps 2026 with BioRegen, a deterministic soil-carbon planner for regenerative farms; built the FedxD AI agent runtime with a reusable skill library
 - **2025** — NASA Space Apps Challenge Karachi — 2nd Place (Skyntel)
 - **2024** — Started KayzBlog Management
 - **2023** — Began Self-Taught Developer Journey
 
 ## GitHub Activity
 
-- **1,500+** total contributions across open-source and personal repositories (\`KazimFedxD\`)
-- **50+** public repositories spanning Python, Django, TypeScript, C/C++, and Linux tooling
-- **10+** languages with an active contribution streak
-`;
+- **650+** contributions in the last 12 months across open-source and personal repositories (\`KazimFedxD\`)
+- **20+** public repositories spanning Python, Django, TypeScript, C#, C/C++, and Linux tooling
+- **10+** languages with an active contribution streak`;

@@ -15,6 +15,9 @@
         { "name": "TypeScript", "level": 85, "icon": "🔷" },
         { "name": "C#", "level": 80, "icon": "🎯" },
         { "name": "Java", "level": 75, "icon": "☕" },
+        { "name": "Node.js", "level": 80, "icon": "🟩" },
+        { "name": "Kotlin", "level": 75, "icon": "🟪" },
+        { "name": "JavaFX", "level": 70, "icon": "🎛️" },
         { "name": "C++", "level": 75, "icon": "⚙️" },
         { "name": "C", "level": 75, "icon": "💻" },
         { "name": "SQL", "level": 85, "icon": "🗄️" },
@@ -35,7 +38,11 @@
         { "name": "Next.js", "level": 85, "icon": "▲" },
         { "name": "FastAPI", "level": 80, "icon": "⚡" },
         { "name": "ASP.NET Core", "level": 75, "icon": "🧩" },
-        { "name": "Entity Framework Core", "level": 75, "icon": "🗃️" }
+        { "name": "Entity Framework Core", "level": 75, "icon": "🗃️" },
+        { "name": "Vite", "level": 80, "icon": "⚡" },
+        { "name": "Discord.py", "level": 80, "icon": "🤖" },
+        { "name": "React Native", "level": 70, "icon": "📱" },
+        { "name": "JWT Authentication", "level": 80, "icon": "🔑" }
       ]
     },
     {
@@ -59,7 +66,9 @@
         { "name": "Groq API", "level": 85, "icon": "⚡" },
         { "name": "Anthropic API", "level": 75, "icon": "🤖" },
         { "name": "OpenAI API", "level": 80, "icon": "🧠" },
-        { "name": "MiniMax (LLM + TTS)", "level": 80, "icon": "🌀" }
+        { "name": "MiniMax (LLM + TTS)", "level": 80, "icon": "🌀" },
+        { "name": "LLM Tool Use & Function Calling", "level": 85, "icon": "🛠️" },
+        { "name": "Computer Vision (OpenCV)", "level": 70, "icon": "👁️" }
       ]
     },
     {
@@ -70,7 +79,8 @@
         { "name": "Agent Skills & Playbooks", "level": 90, "icon": "🧰" },
         { "name": "Self-Hosted Agent Runtime (OpenClaw)", "level": 85, "icon": "🤖" },
         { "name": "AI Text Detection & Humanization", "level": 85, "icon": "🔍" },
-        { "name": "Browser Automation (Playwright)", "level": 75, "icon": "🎭" }
+        { "name": "Browser Automation (Playwright)", "level": 75, "icon": "🎭" },
+        { "name": "Agent Memory & Scheduling", "level": 80, "icon": "🧠" }
       ]
     },
     {
@@ -82,7 +92,10 @@
         { "name": "PySide6 / Qt 6", "level": 75, "icon": "🪟" },
         { "name": "Wayland / PipeWire", "level": 75, "icon": "🔊" },
         { "name": "sounddevice / PortAudio", "level": 70, "icon": "🎤" },
-        { "name": "ydotool / wl-copy", "level": 65, "icon": "📋" }
+        { "name": "ydotool / wl-copy", "level": 65, "icon": "📋" },
+        { "name": "systemd Services", "level": 80, "icon": "🧭" },
+        { "name": "FFmpeg", "level": 80, "icon": "🎞️" },
+        { "name": "Remotion (React Video)", "level": 75, "icon": "🎬" }
       ]
     },
     {
@@ -96,15 +109,17 @@
         { "name": "Nginx", "level": 80, "icon": "🌐" },
         { "name": "Celery", "level": 80, "icon": "🌱" },
         { "name": "Cloudflare (Workers, D1, R2)", "level": 80, "icon": "☁️" },
-        { "name": "GitHub Actions", "level": 75, "icon": "⚙️" }
+        { "name": "GitHub Actions", "level": 75, "icon": "⚙️" },
+        { "name": "Docker Compose", "level": 85, "icon": "🐙" },
+        { "name": "uv (Python Tooling)", "level": 80, "icon": "🐍" }
       ]
     }
   ],
   "stats": [
-    { "value": "9+",   "label": "Languages",     "icon": "Code2" },
-    { "value": "13+",  "label": "Frameworks",    "icon": "Zap" },
+    { "value": "12+",  "label": "Languages",     "icon": "Code2" },
+    { "value": "14+",  "label": "Frameworks",    "icon": "Zap" },
     { "value": "4+",   "label": "Databases",     "icon": "Database" },
-    { "value": "22+",  "label": "Tools",         "icon": "Award" }
+    { "value": "30+",  "label": "Tools",         "icon": "Award" }
   ],
   "proficiencyLegend": [
     { "range": "90-100%", "label": "Expert",        "color": "from-green-500 to-emerald-600" },

@@ -26,7 +26,7 @@ import { buildPageMetadata } from "@/lib/portfolio/metadata"
 export const metadata: Metadata = buildPageMetadata({
   title: "About — Backend & AI Engineer",
   description:
-    "Kazim Abbas (FedxD), backend and applied-AI engineer in Karachi, Pakistan. BSe Software Engineering at Bahria University. Python, Django, PostgreSQL, voice AI.",
+    "Kazim Abbas (FedxD), backend and applied-AI engineer in Karachi, Pakistan. BSe Software Engineering at Bahria University. Python, Django, TypeScript, .NET, PostgreSQL, agent tooling and voice AI.",
   canonicalPath: "/about",
   ogType: "profile",
   ogImage: "/og/about.png",
