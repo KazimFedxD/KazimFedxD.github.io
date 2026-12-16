@@ -1,0 +1,876 @@
+FEDXD.NET — PORTFOLIO CONTENT
+============================================================
+
+Site URL: https://fedxd.net
+
+Canonical name: Kazim Abbas
+
+Alternate names: Kazim Abbas, FedxD, FedXD, Kasim Abbas, Kazim FedxD, Kasim Abbas FedxD
+
+Role: Backend and Applied-AI Engineer
+
+Education: Bachelor of Software Engineering (BSe), Bahria University Karachi Campus (2026–2030)
+
+Current Organization: KayzBlog (Manager & Content Creator)
+
+Hiring & Availability: https://fedxd.net/hire
+
+Location: Karachi, PK (PKT (UTC+5))
+
+Email: kazim@fedxd.net
+
+SameAs:
+
+  - https://github.com/KazimFedxD
+
+  - https://www.linkedin.com/in/kazim-abbas-60b1b5257/
+
+Knows about:
+
+  - Python
+
+  - Django
+
+  - Django REST Framework
+
+  - Django Channels
+
+  - PostgreSQL
+
+  - Redis
+
+  - Celery
+
+  - Docker
+
+  - TypeScript
+
+  - C#
+
+  - ASP.NET Core
+
+  - Entity Framework Core
+
+  - Java
+
+  - React
+
+  - Next.js
+
+  - FastAPI
+
+  - WebSockets
+
+  - Deepgram STT
+
+  - ElevenLabs TTS
+
+  - Anthropic / Groq LLM Tooling
+
+  - AI Agent Tooling
+
+  - AI Text Detection
+
+  - Cloudflare Workers
+
+  - GitHub Actions
+
+  - Linux (Arch / KDE Plasma)
+
+  - PySide6 / Qt 6
+
+  - Backend Engineering
+
+  - Applied AI
+
+Biography
+
+------------------------------------------------------------
+
+I'm a **Software Engineering** student at **Bahria University Karachi Campus**, specializing in backend engineering and full-stack development. Currently in Semester 1 of the BSe program (Aug 2026 - June 2030), I combine academic coursework with hands-on experience shipping production systems.
+
+My journey in tech is driven by curiosity and a desire to create solutions that make a difference. From winning **2nd place at NASA Space Apps Challenge 2025** with Skyntel, to **Best Use of AI at AI Preneur '26** with TeachBack, to shipping **VoiceMatter** (a Linux voice-dictation daemon) — I thrive on challenges that push me to learn and grow.
+
+As a **self-taught developer** running in parallel with formal education, I've built a strong foundation in modern web, AI, and systems technologies, with a particular focus on Python, Django, and building scalable systems.
+
+## What I Do
+
+- **Backend Development** — Robust server-side applications in Python, Django, FastAPI and .NET
+- **AI & Voice Systems** — STT/LLM/TTS pipelines, voice-first UX, real-time WebSocket dialogue
+- **Agentic Systems** — Self-hosted agent runtimes, reusable skills, tool use and long-term memory
+- **Linux & Systems** — Wayland, PipeWire, PySide6, low-level desktop tooling
+- **Automation** — Efficient workflows, scheduled jobs and automated pipelines
+- **Hardware-Software Integration** — Bridging physical and digital worlds
+
+## Core Values
+
+- **Problem Solver** — Analytical approach to complex challenges
+- **Passionate Learner** — Constantly expanding my skillset
+- **Professional** — Committed to quality and best practices
+- **Team Player** — Collaborative and communicative
+
+## My Journey
+
+- **2026** — Started BSe Software Engineering at Bahria University Karachi Campus; won Best Use of AI at AI Preneur '26 with TeachBack; shipped VoiceMatter v0.1.0 (Linux voice-dictation daemon); built SkillSwap, a peer-to-peer skill exchange on ASP.NET Core and React; took NASA Space Apps 2026 with BioRegen, a deterministic soil-carbon planner for regenerative farms; built the FedxD AI agent runtime with a reusable skill library
+- **2025** — NASA Space Apps Challenge Karachi — 2nd Place (Skyntel)
+- **2024** — Started KayzBlog Management
+- **2023** — Began Self-Taught Developer Journey
+
+## GitHub Activity
+
+- **650+** contributions in the last 12 months across open-source and personal repositories (`KazimFedxD`)
+- **20+** public repositories spanning Python, Django, TypeScript, C#, C/C++, and Linux tooling
+- **10+** languages with an active contribution streak
+
+Projects
+
+------------------------------------------------------------
+
+SkillSwap — 🚧 Active — CSC 113
+
+URL: https://fedxd.net/projects/skillswap
+
+Description: Peer-to-peer skill exchange where students trade skills instead of money, with an AI-evaluated Favor Points economy, proof-of-work verification, a community leaderboard and an auto-generated verified portfolio.
+
+Repository: https://github.com/KazimFedxD/SkillSwap
+
+Tech: C#, ASP.NET Core (.NET 10), Entity Framework Core, SQLite, React 19, TypeScript, Vite, JWT bearer auth
+
+Features:
+
+  - 🔁 Dual-balance profiles — spendable Favor Points next to a lifetime reputation score
+
+  - 🤖 AI skill valuation — an LLM scores every exchange 1-10 with a rule-based fallback
+
+  - 🧾 Proof-of-work verification — delivered work is confirmed before points clear
+
+  - 🏆 Leaderboard and a verified portfolio generated from completed exchanges
+
+
+BioRegen Field Shift — 🚀 NASA Space Apps 2026
+
+URL: https://fedxd.net/projects/bioregen-field-shift
+
+Description: Farmer decision-support app for regenerative farms: deterministic crop planning from published agronomy rules and NASA POWER climate data, with no LLM, no API key and no cloud model at runtime.
+
+Repository: https://github.com/KazimFedxD
+
+Tech: Python 3.12, FastAPI, React, TypeScript, Vite, nginx, Docker Compose, SQLite
+
+Features:
+
+  - 🌱 Deterministic plan engine — published FAO, IPCC, ICRISAT and SoilGrids coefficients
+
+  - 🌍 NASA POWER climate plus NEX-GDDP-CMIP6 future scenarios as the forcing
+
+  - 📊 Yearly soil carbon, N, P, K, pH, yield and a soil health score for every plan
+
+  - 🔁 Test, diagnose and improve loop — the farmer plan is compared against the suggested and the improved plan
+
+
+Anti-Theft AI System — 🧪 Experiment
+
+URL: https://fedxd.net/projects/anti-theft-ai-system
+
+Description: Edge anti-theft system built as two halves: a Python vision engine that watches and decides, and a C++ Arduino hub that handles the hardware side in real time.
+
+Repository: https://github.com/KazimFedxD
+
+Tech: Python, C++, Arduino
+
+Features:
+
+  - 👁️ Vision engine in Python feeding decisions, not raw frames
+
+  - ⚙️ C++ Arduino hub running the hardware loop on its own
+
+  - 🧩 Split engine and hub so either half can be tested alone
+
+
+Jarvis OpenClaw — ✅ v1 shipped
+
+URL: https://fedxd.net/projects/jarvis-openclaw
+
+Description: Frameless desktop push-to-talk widget for OpenClaw: hold the key to talk, the agent answers aloud and shows its full execution trace in an on-demand chat panel.
+
+Repository: https://github.com/KazimFedxD
+
+Tech: Python 3.12, PySide6, QML, python-evdev, Deepgram STT, MiniMax TTS, WebSocket gateway
+
+Features:
+
+  - 🎙️ Hold-to-talk hotkey on Linux through python-evdev
+
+  - 🔊 STT in, spoken reply out, full agent trace on screen
+
+  - 🪟 Two frameless windows, one daemon, a position that survives restarts
+
+
+Campus Companion — 📦 v1.0 — 28 features
+
+URL: https://fedxd.net/projects/campus-companion
+
+Description: Offline-first attendance, GPA and course-review tracker for university students. One local SQLite file, no cloud, no SaaS and no account to set up.
+
+Repository: https://github.com/KazimFedxD/campus-companion
+
+Tech: Python, FastAPI, Jinja2, SQLite, Local-first
+
+Features:
+
+  - 📊 Attendance per class with target percentage and holiday planning
+
+  - 🎓 GPA calculation plus a personal review for every course finished
+
+  - 💾 Local-first — backup is copying the SQLite file
+
+  - 🔌 Optional pluggable AI and an optional app lock
+
+
+FxArchive — 🔒 Private archive
+
+URL: https://fedxd.net/projects/fxarchive
+
+Description: Password-protected research archive where every investigation gets its own folder, its own static website and one permanent entry in the index.
+
+Repository: https://github.com/KazimFedxD
+
+Tech: Python 3, markdown-it-py, sqlite3, HTTP server, Cookie session auth
+
+Features:
+
+  - 🔒 Password-protected browse UI over a compiled research corpus
+
+  - 🗂️ One folder and one static site per investigation
+
+  - 🧭 A single index that the folder scan keeps in sync
+
+
+FedxD AI — 🤖 Always on
+
+URL: https://fedxd.net/projects/fedxd-ai
+
+Description: The self-hosted agent harness behind FedxD AI: a workspace with skills, long-term memory, scheduled jobs and live WhatsApp, Discord and Telegram channels.
+
+Repository: https://github.com/KazimFedxD
+
+Tech: Python, TypeScript, Node.js, SQLite, WebSocket gateway
+
+Features:
+
+  - 🧠 Workspace memory, skills and scheduled jobs that survive restarts
+
+  - 📱 Live channels on WhatsApp, Discord and Telegram, one agent behind all of them
+
+  - 🧰 Reusable skills so repeated work runs the same way every time
+
+
+TeachBack — 🏆 Best Use Of AI - AI Preneur '26
+
+URL: https://fedxd.net/projects/teachback
+
+Description: A revolutionary learning platform where students learn by teaching AI. Explain topics verbally, get interrupted with questions, and receive detailed evaluations on your understanding.
+
+Repository: https://github.com/KazimFedxD/TeachBack
+
+Tech: React 19, Django 5.2, Django Channels, WebSockets, PostgreSQL, Redis, Deepgram, Groq, ElevenLabs
+
+Features:
+
+  - Voice-First Learning with Multi-Language Support
+
+  - AI as Curious Student
+
+  - Real-Time WebSocket Communication
+
+  - Multi-Dimensional Evaluation
+
+  - Natural Text-to-Speech
+
+  - Secure Authentication System
+
+
+Skyntel — 🏆 2nd Place - NASA Space Apps Challenge 2025
+
+URL: https://fedxd.net/projects/skyntel
+
+Description: Interactive weather app with AI query support, personalized alerts, daily email subscriptions, and live weather reports from users.
+
+Repository: https://github.com/KazimFedxD/Skyntel
+
+Tech: Django REST Framework, Celery, PostgreSQL, Redis, Docker, Nginx, Groq AI
+
+Features:
+
+  - AI-powered weather queries using Groq AI
+
+  - Personalized weather alerts and notifications
+
+  - Daily email subscriptions with weather updates
+
+  - Live weather reports from community users
+
+  - Backend powered by Django REST Framework with Celery automation
+
+  - Deployed using Docker and Nginx reverse proxy
+
+
+FedxD Data Container (FxDC) — Published on PyPI
+
+URL: https://fedxd.net/projects/fedxd-data-container-fxdc
+
+Description: A lightweight, human-readable data serialization format for Python with native support for custom classes, type hints, and nested structures—cleaner than JSON, more Pythonic than YAML.
+
+Repository: https://github.com/KazimFedxD/FedxD-Data-Container
+
+Tech: Python, Lexer, Parser, Custom Object System, Decorators
+
+Features:
+
+  - Custom Lexer & Parser Implementation
+
+  - Type-Safe Serialization with FxDCField
+
+  - Automatic Class Mapping & Serialization
+
+  - Direct JSON Conversion
+
+  - Pre-Built Support for Common Python Types
+
+  - Configuration Export & Import System
+
+
+FxPy - Custom Programming Language — Pure Python Implementation
+
+URL: https://fedxd.net/projects/fxpy
+
+Description: A dynamically-typed, interpreted programming language built from scratch in Python with support for functions, control flow, modules, and comprehensive error reporting.
+
+Repository: https://github.com/KazimFedxD/FxPy
+
+Tech: Python, Lexer, Parser, Interpreter, AST
+
+Features:
+
+  - Dynamic Type System with Runtime Checking
+
+  - First-Class Functions with Closures
+
+  - Advanced Module System with Import Resolution
+
+  - Variadic Functions with *args and **kwargs
+
+  - Rich Error Reporting with Visual Context
+
+  - Interactive REPL with Live Feedback
+
+
+Full-Stack Web Application Template — Production-Ready
+
+URL: https://fedxd.net/projects/fullstack-template
+
+Description: A production-ready, containerized full-stack template featuring React 19, Django REST Framework, PostgreSQL, Redis, and comprehensive JWT authentication with email verification.
+
+Repository: https://github.com/KazimFedxD/FullStack-Template
+
+Tech: Django 5.2, React 19, PostgreSQL, Redis, Nginx, Docker, Celery
+
+Features:
+
+  - Secure JWT Authentication with HttpOnly Cookies
+
+  - Automated Email Verification System
+
+  - Modern UI with Glassmorphism Design
+
+  - Complete Docker Containerization
+
+  - Celery Background Task Processing
+
+  - Persistent Authentication State
+
+
+FinCore - Personal Finance & Islamic Wealth Management System — In Active Development
+
+URL: https://fedxd.net/projects/fincore
+
+Description: A full-stack finance management application that helps users track income, expenses, and assets with upcoming Islamic financial principles integration (Khums & Zakat).
+
+Repository: https://github.com/KazimFedxD/FinCore
+
+Tech: Django 5.2, React 19, PostgreSQL, Redis, Celery, Docker, Tailwind CSS
+
+Features:
+
+  - JWT-Based Authentication with Email Verification
+
+  - Hierarchical Category System
+
+  - Real-Time Financial Dashboard
+
+  - Comprehensive Income & Expense Tracking
+
+  - Detailed Financial Reporting
+
+  - Responsive Modern UI
+
+
+FeXoBot - Feature-Rich Discord Bot — 100+ Commands
+
+URL: https://fedxd.net/projects/fexobot
+
+Description: A comprehensive, multi-purpose Discord bot with 100+ commands, advanced moderation, interactive games, AI integration, and extensive API integrations for enhanced server management.
+
+Repository: https://github.com/KazimFedxD/FeXoBot
+
+Tech: Python 3.12, Discord.py 2.0, SQLite, Celery, Multiple APIs
+
+Features:
+
+  - Advanced Moderation System
+
+  - Interactive Games System
+
+  - AI-Powered ChatGPT Integration
+
+  - 12+ External API Integrations
+
+  - Automated Leveling System
+
+  - Complete Support Ticketing System
+
+
+FxQuest - Advanced Discord Gaming & Leveling Bot — Production Ready
+
+URL: https://fedxd.net/projects/fxquest
+
+Description: A feature-rich Discord bot offering 8+ interactive games (UNO, Poker, Blackjack), economy system, XP-based leveling with role rewards, Minecraft-inspired mining mechanics, and comprehensive server management tools.
+
+Repository: https://github.com/KazimFedxD/FxQuest
+
+Tech: Python 3.12, Discord.py 2.0, SQLite, PyPokerEngine, Discord UI
+
+Features:
+
+  - Multi-Player Interactive Games
+
+  - Advanced Economy System
+
+  - XP-Based Leveling with Role Rewards
+
+  - Minecraft-Inspired Mining & Inventory System
+
+  - Automated Chat Games with Rewards
+
+  - Comprehensive Server Customization
+
+
+FxChange
+
+URL: https://fedxd.net/projects/fxchange
+
+Description: Demo stock and crypto exchange where users can trade with virtual currency, track portfolios, and grow their profiles.
+
+Repository: https://github.com/KazimFedxD
+
+Tech: Django, SQLite, JavaScript, External APIs, Email Verification
+
+Features:
+
+  - Virtual currency trading for stocks and crypto
+
+  - Portfolio tracking and profile growth system
+
+  - Custom admin panels for management
+
+  - Live graphs with real-time data
+
+  - Secure email verification
+
+  - API integrations for market data
+
+
+Webstore
+
+URL: https://fedxd.net/projects/webstore
+
+Description: Complete e-commerce platform featuring inventory control, discounts, carts, and checkout systems with real-time calculations.
+
+Repository: https://github.com/KazimFedxD
+
+Tech: Django, SQLite, JavaScript, Admin Panels, Email Verification
+
+Features:
+
+  - Inventory control and management
+
+  - Discount system and cart functionality
+
+  - Checkout with real-time calculations
+
+  - Custom admin panels
+
+  - Email verification for security
+
+  - Search system for smooth UX
+
+
+VoiceMatter — 🚧 Alpha — v0.1.0
+
+URL: https://fedxd.net/projects/voicematter
+
+Description: Press-to-record Linux voice dictation daemon: Deepgram STT + Anthropic-compatible LLM formatter, with a frameless PySide6 overlay and auto-paste via ydotool.
+
+Repository: https://github.com/KazimFedxD
+
+Tech: Python 3.11+, PySide6 (Qt 6), sounddevice (PortAudio), NumPy, Deepgram Nova-3 SDK, Anthropic SDK, wl-copy (Wayland clipboard), ydotool (synthetic input), PipeWire + WirePlumber, Unix domain sockets (AF_UNIX), python-dotenv, uv package manager
+
+Features:
+
+  - Press-to-record hotkey daemon
+
+  - Deepgram Nova-3 transcription
+
+  - LLM-powered formatter
+
+  - Auto-copy + auto-paste
+
+  - Floating PySide6 overlay
+
+  - KDE global hotkeys
+
+
+Kazim Abbas - Portfolio Website — Modern UI/UX
+
+URL: https://fedxd.net/projects/portfolio-website
+
+Description: A modern, responsive portfolio website built with React 19, Tailwind CSS, and Framer Motion showcasing award-winning projects and professional experience.
+
+Repository: https://github.com/KazimFedxD/KazimFedxD.github.io
+
+Tech: React 19, Tailwind CSS, Framer Motion, EmailJS, React Router, GitHub Pages
+
+Features:
+
+  - Modern Single Page Application (SPA) with Smooth Page Transitions
+
+  - Dynamic Project Showcase with Detailed Project Pages
+
+  - Interactive Contact Form with EmailJS Integration
+
+  - GitHub Stats Integration with Real-Time Data
+
+  - Responsive Design with Mobile-First Approach
+
+  - Custom Animation System with Framer Motion & Tailwind
+
+
+FedxD-PiPy
+
+URL: https://fedxd.net/projects/fedxd-pipy
+
+Description: Quality of life Python package providing converters, utilities, and integrations for openpyxl, discord.py, and pygame.
+
+Repository: https://github.com/KazimFedxD/FedxD-pypackage
+
+Tech: Python, openpyxl, discord.py, pygame
+
+Features:
+
+  - Color converters (RGB, Hex)
+
+  - Unit converters (time, temperature, weight, length)
+
+  - Excel utilities (cell formatting, protection)
+
+  - Discord.py helpers (swear detection)
+
+  - Pygame utilities (collision, rendering)
+
+  - Random generators (dates, names, facts)
+
+
+Skills
+
+------------------------------------------------------------
+
+Languages:
+
+  - Python (95%)
+
+  - JavaScript (85%)
+
+  - TypeScript (85%)
+
+  - C# (80%)
+
+  - Java (75%)
+
+  - Node.js (80%)
+
+  - Kotlin (75%)
+
+  - JavaFX (70%)
+
+  - C++ (75%)
+
+  - C (75%)
+
+  - SQL (85%)
+
+  - Bash (80%)
+
+
+Frameworks & Libraries:
+
+  - Django (95%)
+
+  - Django REST Framework (90%)
+
+  - Django Channels (WebSockets) (80%)
+
+  - React (85%)
+
+  - Framer Motion (80%)
+
+  - Tailwind CSS (90%)
+
+  - Next.js (85%)
+
+  - FastAPI (80%)
+
+  - ASP.NET Core (75%)
+
+  - Entity Framework Core (75%)
+
+  - Vite (80%)
+
+  - Discord.py (80%)
+
+  - React Native (70%)
+
+  - JWT Authentication (80%)
+
+
+Databases:
+
+  - PostgreSQL (90%)
+
+  - SQLite (85%)
+
+  - Redis (80%)
+
+  - MinIO (70%)
+
+
+AI / Voice Systems:
+
+  - Deepgram Nova-3 (STT) (80%)
+
+  - ElevenLabs (TTS) (75%)
+
+  - Groq API (85%)
+
+  - Anthropic API (75%)
+
+  - OpenAI API (80%)
+
+  - MiniMax (LLM + TTS) (80%)
+
+  - LLM Tool Use & Function Calling (85%)
+
+  - Computer Vision (OpenCV) (70%)
+
+
+Agentic AI & Tooling:
+
+  - Agent Skills & Playbooks (90%)
+
+  - Self-Hosted Agent Runtime (OpenClaw) (85%)
+
+  - AI Text Detection & Humanization (85%)
+
+  - Browser Automation (Playwright) (75%)
+
+  - Agent Memory & Scheduling (80%)
+
+
+Linux & Desktop:
+
+  - Linux (Arch / KDE Plasma) (90%)
+
+  - PySide6 / Qt 6 (75%)
+
+  - Wayland / PipeWire (75%)
+
+  - sounddevice / PortAudio (70%)
+
+  - ydotool / wl-copy (65%)
+
+  - systemd Services (80%)
+
+  - FFmpeg (80%)
+
+  - Remotion (React Video) (75%)
+
+
+DevOps & Tools:
+
+  - Docker (85%)
+
+  - Git (90%)
+
+  - GitHub (90%)
+
+  - Nginx (80%)
+
+  - Celery (80%)
+
+  - Cloudflare (Workers, D1, R2) (80%)
+
+  - GitHub Actions (75%)
+
+  - Docker Compose (85%)
+
+  - uv (Python Tooling) (80%)
+
+
+Experience
+
+------------------------------------------------------------
+
+July 2024 - Present — Manager & Content Creator, KayzBlog
+
+Type: Medical Blog Platform · Karachi, Pakistan
+
+Managing and maintaining a comprehensive medical blog platform with advanced features and growing audience engagement.
+
+Achievements:
+
+  - 40,000+ total views
+
+  - 4,000+ social media followers
+
+  - 1,200+ video likes
+
+  - 12-15 articles/month
+
+
+Nov 2024 - Jan 2025 — Lead Developer, Disutils
+
+Type: Discord Gaming Bot · Remote
+
+Architected and developed a feature-rich Discord bot with advanced gaming mechanics and virtual economy systems.
+
+Achievements:
+
+  - 10+ active servers
+
+  - Hundreds of daily commands
+
+  - 99%+ uptime
+
+  - Advanced game logic
+
+
+Education
+
+------------------------------------------------------------
+
+Aug 2026 - Jun 2030 — Bachelor of Software Engineering (BSe) (Bahria University Karachi Campus, Karachi, Pakistan)
+
+Status: Currently in Semester 1
+
+Four-year undergraduate program in Software Engineering at Bahria University Karachi Campus (BUKC). Engineering program registered with the Pakistan Engineering Council (PEC). Semester 1 coursework spans ICT, Computer Programming, Applied Physics, English, Pakistan Studies, Occupational Health and Safety, and Islamic Studies.
+
+
+2024 - 2026 — Intermediate (11-12), Computer Science (Fatimiyah Boys College, Karachi, Pakistan)
+
+Status: Completed
+
+Completed intermediate coursework in Computer Science with focus on programming fundamentals, algorithms, and software development principles.
+
+
+2016 - 2024 — Matriculation, Computer Science (Happy Home High School (HHS), Karachi, Pakistan)
+
+Status: Completed
+
+Foundation in Computer Science with comprehensive coverage of basic programming concepts and computer fundamentals.
+
+
+Achievements
+
+------------------------------------------------------------
+
+2026 — AI Preneur '26 - Best Use of AI
+
+Position: Best Use of AI · AI Preneur '26
+
+Won Best Use of AI at AI Preneur '26 with TeachBack - a voice-first learning platform where students teach an AI listener and get interrupted by clarifying questions. Real-time STT + LLM + TTS pipeline with multi-dimensional evaluation (clarity, structure, coverage).
+
+Link: https://github.com/KazimFedxD/TeachBack
+
+
+2025 — NASA Space Apps Challenge - Karachi
+
+Position: 2nd Place · Global Competition
+
+Secured second place in the NASA Space Apps Challenge 2025 Karachi Local Event with Skyntel - an interactive weather app featuring AI query support, personalized alerts, email subscriptions, and live community reports.
+
+Link: https://github.com/KazimFedxD/Skyntel
+
+
+Contact
+
+------------------------------------------------------------
+
+Email: fedxdofficial@gmail.com (mailto:fedxdofficial@gmail.com)
+
+GitHub: github.com/KazimFedxD (https://github.com/KazimFedxD)
+
+LinkedIn: linkedin.com/in/kazim-abbas-60b1b5257 (https://www.linkedin.com/in/kazim-abbas-60b1b5257/)
+
+Response time: Replies within 24-48 hours
+
+Tags: Backend, Django, Python, TypeScript, C# / .NET, PostgreSQL, AI / Voice, Agentic AI, Linux, Remote, Full-time, Contract, Freelance
+
+Engineering Blog
+
+------------------------------------------------------------
+
+Engineering a Dual-Surface Portfolio: Interactive Retro-OS Canvas and Zero-JS Static HTML in Next.js 16 (2026-12-15)
+
+URL: https://fedxd.net/blog/dual-surface-nextjs-static-export-portfolio
+
+Summary: Creative canvas or retro-OS portfolios usually fail search engines and AI crawlers because non-JS bots see an empty shell and users pay megabytes of upfront JavaScript. On fedxd.net, Next.js 16 static export pairs a visible pre-boot hub and lazy-loaded OS engine on `/` with zero-JS semantic sub-routes fed by one single source of truth.
+
+
+Designing a Hand-Built Lexer, Recursive-Descent Parser, and Type-Safe Object Serializer in Pure Python (2026-12-15)
+
+URL: https://fedxd.net/blog/custom-lexer-parser-python-serialization
+
+Summary: When JSON lacks native custom classes and Python pickle introduces arbitrary code execution risks, a hand-built lexer and recursive-descent parser can bridge the gap cleanly. In FedxD Data Container (FxDC) and FxPy, pure Python tokenization, explicit class registration, and descriptor validation deliver 0.043ms average parse latency with zero runtime dependencies.
+
+
+Building a Real-Time Voice-First AI Dialogue Loop with Django Channels, Deepgram, Groq, and ElevenLabs (2026-12-15)
+
+URL: https://fedxd.net/blog/voice-first-ai-dialogue-django-channels
+
+Summary: A responsive voice-first AI loop requires persistent bidirectional transport rather than request-response HTTP. In TeachBack, Django Channels over ASGI coordinates a WebSocket session backed by Redis, streaming learner audio to Deepgram for transcription, routing conversational turns to Groq for Socratic interruptions, and returning synthesized ElevenLabs speech alongside asynchronous multi-dimensional evaluations.
+
+
+Machine-readable endpoints
+
+------------------------------------------------------------
+
+/content.json  — Structured JSON
+
+/schemas/portfolio.json — JSON Schema
+
+/content.txt   — This file
+
+/rss.xml       — RSS 2.0 Feed
+
+/llms.txt      — Concise AI site index
+
+/llms-full.txt — Extended AI site description

@@ -1,0 +1,53 @@
+# Kazim Abbas (FedxD)
+
+> Kazim Abbas (FedxD) is a backend and applied-AI engineer in Karachi, Pakistan, studying BSe Software Engineering at Bahria University Karachi Campus. He builds production systems in Python, Django, and PostgreSQL alongside voice-first AI interfaces.
+
+Also indexed as: Kazim Abbas, FedxD, FedXD, Kasim Abbas, Kazim FedxD, Kasim Abbas FedxD. Education: Bachelor of Software Engineering (BSe) at Bahria University Karachi Campus (2026–2030). Current role: Manager & Content Creator at KayzBlog. Open to remote backend roles and freelance backend/AI work.
+
+## Core Pages
+- [About](https://fedxd.net/about): Entity Home, biography, verified profiles, experience, and hackathon awards.
+- [Hire](https://fedxd.net/hire): Availability for remote backend and freelance AI engineering, deliverables, timezone, and FAQ.
+- [Portfolio Hub](https://fedxd.net/portfolio): Accessible zero-JS overview of all projects, skills, and achievements.
+- [Skills](https://fedxd.net/skills): Complete technical toolkit across Python, Django, AI/voice, Linux, and DevOps.
+- [Experience](https://fedxd.net/experience): Professional work history across KayzBlog and Disutils.
+- [Education](https://fedxd.net/education): BSe Software Engineering at Bahria University Karachi Campus and self-taught path.
+- [Achievements](https://fedxd.net/achievements): Verified hackathon awards — AI Preneur '26 (Best Use of AI) and NASA Space Apps '25 (2nd Place).
+
+## Engineering Blog
+- [All Engineering Articles](https://fedxd.net/blog): Long-form backend, voice AI, compiler, and Next.js architecture write-ups.
+- [Engineering a Dual-Surface Portfolio: Interactive Retro-OS Canvas and Zero-JS Static HTML in Next.js 16](https://fedxd.net/blog/dual-surface-nextjs-static-export-portfolio): Architecture breakdown by Kazim Abbas (FedxD): serving an interactive retro OS alongside zero-JS static HTML, lazy-loaded JS, and @graph JSON-LD in Next.js 16.
+- [Designing a Hand-Built Lexer, Recursive-Descent Parser, and Type-Safe Object Serializer in Pure Python](https://fedxd.net/blog/custom-lexer-parser-python-serialization): Engineering guide by Kazim Abbas (FedxD): building the FxDC and FxPy custom lexers, recursive-descent parsers, and descriptor-safe Python serialization.
+- [Building a Real-Time Voice-First AI Dialogue Loop with Django Channels, Deepgram, Groq, and ElevenLabs](https://fedxd.net/blog/voice-first-ai-dialogue-django-channels): Architecture guide by Kazim Abbas (FedxD): real-time voice-first AI dialogue using Django Channels WebSockets, Redis, Deepgram STT, Groq, and ElevenLabs.
+
+## Projects
+- [All Projects](https://fedxd.net/projects): Curated archive of 20 open-source projects with architecture and telemetry.
+- [SkillSwap](https://fedxd.net/projects/skillswap): Peer-to-peer skill exchange where students trade skills instead of money, with an AI-evaluated Favor Points economy, proof-of-work verification, a community leaderboard and an auto-generated verified portfolio.
+- [BioRegen Field Shift](https://fedxd.net/projects/bioregen-field-shift): Farmer decision-support app for regenerative farms: deterministic crop planning from published agronomy rules and NASA POWER climate data, with no LLM, no API key and no cloud model at runtime.
+- [Anti-Theft AI System](https://fedxd.net/projects/anti-theft-ai-system): Edge anti-theft system built as two halves: a Python vision engine that watches and decides, and a C++ Arduino hub that handles the hardware side in real time.
+- [Jarvis OpenClaw](https://fedxd.net/projects/jarvis-openclaw): Frameless desktop push-to-talk widget for OpenClaw: hold the key to talk, the agent answers aloud and shows its full execution trace in an on-demand chat panel.
+- [Campus Companion](https://fedxd.net/projects/campus-companion): Offline-first attendance, GPA and course-review tracker for university students.
+- [FxArchive](https://fedxd.net/projects/fxarchive): Password-protected research archive where every investigation gets its own folder, its own static website and one permanent entry in the index.
+- [FedxD AI](https://fedxd.net/projects/fedxd-ai): The self-hosted agent harness behind FedxD AI: a workspace with skills, long-term memory, scheduled jobs and live WhatsApp, Discord and Telegram channels.
+- [TeachBack](https://fedxd.net/projects/teachback): A revolutionary learning platform where students learn by teaching AI.
+- [Skyntel](https://fedxd.net/projects/skyntel): Interactive weather app with AI query support, personalized alerts, daily email subscriptions, and live weather reports from users.
+- [FedxD Data Container (FxDC)](https://fedxd.net/projects/fedxd-data-container-fxdc): A lightweight, human-readable data serialization format for Python with native support for custom classes, type hints, and nested structures—cleaner than JSON, more Pythonic than YAML.
+- [FxPy - Custom Programming Language](https://fedxd.net/projects/fxpy): A dynamically-typed, interpreted programming language built from scratch in Python with support for functions, control flow, modules, and comprehensive error reporting.
+- [Full-Stack Web Application Template](https://fedxd.net/projects/fullstack-template): A production-ready, containerized full-stack template featuring React 19, Django REST Framework, PostgreSQL, Redis, and comprehensive JWT authentication with email verification.
+- [FinCore - Personal Finance & Islamic Wealth Management System](https://fedxd.net/projects/fincore): A full-stack finance management application that helps users track income, expenses, and assets with upcoming Islamic financial principles integration (Khums & Zakat).
+- [FeXoBot - Feature-Rich Discord Bot](https://fedxd.net/projects/fexobot): A comprehensive, multi-purpose Discord bot with 100+ commands, advanced moderation, interactive games, AI integration, and extensive API integrations for enhanced server management.
+- [FxQuest - Advanced Discord Gaming & Leveling Bot](https://fedxd.net/projects/fxquest): A feature-rich Discord bot offering 8+ interactive games (UNO, Poker, Blackjack), economy system, XP-based leveling with role rewards, Minecraft-inspired mining mechanics, and comprehensive server management tools.
+- [FxChange](https://fedxd.net/projects/fxchange): Demo stock and crypto exchange where users can trade with virtual currency, track portfolios, and grow their profiles.
+- [Webstore](https://fedxd.net/projects/webstore): Complete e-commerce platform featuring inventory control, discounts, carts, and checkout systems with real-time calculations.
+- [VoiceMatter](https://fedxd.net/projects/voicematter): Press-to-record Linux voice dictation daemon: Deepgram STT + Anthropic-compatible LLM formatter, with a frameless PySide6 overlay and auto-paste via ydotool.
+- [Kazim Abbas - Portfolio Website](https://fedxd.net/projects/portfolio-website): A modern, responsive portfolio website built with React 19, Tailwind CSS, and Framer Motion showcasing award-winning projects and professional experience.
+- [FedxD-PiPy](https://fedxd.net/projects/fedxd-pipy): Quality of life Python package providing converters, utilities, and integrations for openpyxl, discord.
+
+## Optional
+- [Contact](https://fedxd.net/contact): Direct email, GitHub, and LinkedIn channels (24-48h response time).
+- [Resume PDF](https://fedxd.net/resume.pdf): Printable curriculum vitae for Kazim Abbas (FedxD).
+- [RSS Feed](https://fedxd.net/rss.xml): RSS 2.0 feed of blog posts and open-source project updates.
+- [Privacy Policy](https://fedxd.net/privacy): Data practices for fedxd.net, Google Workspace tooling, freelance work, and OSS.
+- [Terms of Service](https://fedxd.net/tos): Website terms, open-source licenses, and contract engagement terms.
+- [Structured JSON](https://fedxd.net/content.json): Machine-readable JSON export conforming to https://fedxd.net/schemas/portfolio.json.
+- [Full Markdown Dump](https://fedxd.net/llms-full.txt): Complete single-file markdown copy of the portfolio.
+- [Plain Text Dump](https://fedxd.net/content.txt): Plain-text mirror of the portfolio.

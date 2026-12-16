@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Kazim Abbas (FedxD) — Engineering Blog &amp; Projects</title>
+    <link>https://fedxd.net</link>
+    <description>Kazim Abbas (FedxD) — Backend and applied-AI engineer in Karachi, Pakistan. Python, Django, PostgreSQL, voice AI. Open to remote backend and freelance roles.</description>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 15 Dec 2026 15:28:46 GMT</lastBuildDate>
+    <atom:link href="https://fedxd.net/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>SkillSwap — Open-Source Project</title>
+      <link>https://fedxd.net/projects/skillswap</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/skillswap</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Peer-to-peer skill exchange where students trade skills instead of money, with an AI-evaluated Favor Points economy, proof-of-work verification, a community leaderboard and an auto-generated verified portfolio.</description>
+    </item>
+    <item>
+      <title>BioRegen Field Shift — Open-Source Project</title>
+      <link>https://fedxd.net/projects/bioregen-field-shift</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/bioregen-field-shift</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Farmer decision-support app for regenerative farms: deterministic crop planning from published agronomy rules and NASA POWER climate data, with no LLM, no API key and no cloud model at runtime.</description>
+    </item>
+    <item>
+      <title>Anti-Theft AI System — Open-Source Project</title>
+      <link>https://fedxd.net/projects/anti-theft-ai-system</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/anti-theft-ai-system</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Edge anti-theft system built as two halves: a Python vision engine that watches and decides, and a C++ Arduino hub that handles the hardware side in real time.</description>
+    </item>
+    <item>
+      <title>Jarvis OpenClaw — Open-Source Project</title>
+      <link>https://fedxd.net/projects/jarvis-openclaw</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/jarvis-openclaw</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Frameless desktop push-to-talk widget for OpenClaw: hold the key to talk, the agent answers aloud and shows its full execution trace in an on-demand chat panel.</description>
+    </item>
+    <item>
+      <title>Campus Companion — Open-Source Project</title>
+      <link>https://fedxd.net/projects/campus-companion</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/campus-companion</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Offline-first attendance, GPA and course-review tracker for university students. One local SQLite file, no cloud, no SaaS and no account to set up.</description>
+    </item>
+    <item>
+      <title>FxArchive — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fxarchive</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fxarchive</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Password-protected research archive where every investigation gets its own folder, its own static website and one permanent entry in the index.</description>
+    </item>
+    <item>
+      <title>FedxD AI — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fedxd-ai</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fedxd-ai</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>The self-hosted agent harness behind FedxD AI: a workspace with skills, long-term memory, scheduled jobs and live WhatsApp, Discord and Telegram channels.</description>
+    </item>
+    <item>
+      <title>Skyntel — Open-Source Project</title>
+      <link>https://fedxd.net/projects/skyntel</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/skyntel</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Interactive weather app with AI query support, personalized alerts, daily email subscriptions, and live weather reports from users.</description>
+    </item>
+    <item>
+      <title>FxChange — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fxchange</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fxchange</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Demo stock and crypto exchange where users can trade with virtual currency, track portfolios, and grow their profiles.</description>
+    </item>
+    <item>
+      <title>Webstore — Open-Source Project</title>
+      <link>https://fedxd.net/projects/webstore</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/webstore</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Complete e-commerce platform featuring inventory control, discounts, carts, and checkout systems with real-time calculations.</description>
+    </item>
+    <item>
+      <title>FedxD-PiPy — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fedxd-pipy</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fedxd-pipy</guid>
+      <pubDate>Tue, 15 Dec 2026 15:28:46 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Quality of life Python package providing converters, utilities, and integrations for openpyxl, discord.py, and pygame.</description>
+    </item>
+    <item>
+      <title>Engineering a Dual-Surface Portfolio: Interactive Retro-OS Canvas and Zero-JS Static HTML in Next.js 16</title>
+      <link>https://fedxd.net/blog/dual-surface-nextjs-static-export-portfolio</link>
+      <guid isPermaLink="true">https://fedxd.net/blog/dual-surface-nextjs-static-export-portfolio</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Web Architecture &amp; SEO</category>
+      <description>Architecture breakdown by Kazim Abbas (FedxD): serving an interactive retro OS alongside zero-JS static HTML, lazy-loaded JS, and @graph JSON-LD in Next.js 16.</description>
+    </item>
+    <item>
+      <title>Designing a Hand-Built Lexer, Recursive-Descent Parser, and Type-Safe Object Serializer in Pure Python</title>
+      <link>https://fedxd.net/blog/custom-lexer-parser-python-serialization</link>
+      <guid isPermaLink="true">https://fedxd.net/blog/custom-lexer-parser-python-serialization</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Compilers &amp; Python</category>
+      <description>Engineering guide by Kazim Abbas (FedxD): building the FxDC and FxPy custom lexers, recursive-descent parsers, and descriptor-safe Python serialization.</description>
+    </item>
+    <item>
+      <title>Building a Real-Time Voice-First AI Dialogue Loop with Django Channels, Deepgram, Groq, and ElevenLabs</title>
+      <link>https://fedxd.net/blog/voice-first-ai-dialogue-django-channels</link>
+      <guid isPermaLink="true">https://fedxd.net/blog/voice-first-ai-dialogue-django-channels</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Backend &amp; Voice AI</category>
+      <description>Architecture guide by Kazim Abbas (FedxD): real-time voice-first AI dialogue using Django Channels WebSockets, Redis, Deepgram STT, Groq, and ElevenLabs.</description>
+    </item>
+    <item>
+      <title>TeachBack — Open-Source Project</title>
+      <link>https://fedxd.net/projects/teachback</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/teachback</guid>
+      <pubDate>Sun, 04 Oct 2026 11:53:53 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>A revolutionary learning platform where students learn by teaching AI. Explain topics verbally, get interrupted with questions, and receive detailed evaluations on your understanding.</description>
+    </item>
+    <item>
+      <title>FedxD Data Container (FxDC) — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fedxd-data-container-fxdc</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fedxd-data-container-fxdc</guid>
+      <pubDate>Sun, 04 Oct 2026 11:53:53 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>A lightweight, human-readable data serialization format for Python with native support for custom classes, type hints, and nested structures—cleaner than JSON, more Pythonic than YAML.</description>
+    </item>
+    <item>
+      <title>FxPy - Custom Programming Language — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fxpy</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fxpy</guid>
+      <pubDate>Sun, 04 Oct 2026 11:53:53 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>A dynamically-typed, interpreted programming language built from scratch in Python with support for functions, control flow, modules, and comprehensive error reporting.</description>
+    </item>
+    <item>
+      <title>Full-Stack Web Application Template — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fullstack-template</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fullstack-template</guid>
+      <pubDate>Sun, 04 Oct 2026 11:53:53 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>A production-ready, containerized full-stack template featuring React 19, Django REST Framework, PostgreSQL, Redis, and comprehensive JWT authentication with email verification.</description>
+    </item>
+    <item>
+      <title>FinCore - Personal Finance &amp; Islamic Wealth Management System — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fincore</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fincore</guid>
+      <pubDate>Sun, 04 Oct 2026 11:53:53 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>A full-stack finance management application that helps users track income, expenses, and assets with upcoming Islamic financial principles integration (Khums &amp; Zakat).</description>
+    </item>
+    <item>
+      <title>FeXoBot - Feature-Rich Discord Bot — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fexobot</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fexobot</guid>
+      <pubDate>Sun, 04 Oct 2026 11:53:53 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>A comprehensive, multi-purpose Discord bot with 100+ commands, advanced moderation, interactive games, AI integration, and extensive API integrations for enhanced server management.</description>
+    </item>
+    <item>
+      <title>FxQuest - Advanced Discord Gaming &amp; Leveling Bot — Open-Source Project</title>
+      <link>https://fedxd.net/projects/fxquest</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/fxquest</guid>
+      <pubDate>Sun, 04 Oct 2026 11:53:53 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>A feature-rich Discord bot offering 8+ interactive games (UNO, Poker, Blackjack), economy system, XP-based leveling with role rewards, Minecraft-inspired mining mechanics, and comprehensive server management tools.</description>
+    </item>
+    <item>
+      <title>VoiceMatter — Open-Source Project</title>
+      <link>https://fedxd.net/projects/voicematter</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/voicematter</guid>
+      <pubDate>Sun, 04 Oct 2026 11:53:53 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>Press-to-record Linux voice dictation daemon: Deepgram STT + Anthropic-compatible LLM formatter, with a frameless PySide6 overlay and auto-paste via ydotool.</description>
+    </item>
+    <item>
+      <title>Kazim Abbas - Portfolio Website — Open-Source Project</title>
+      <link>https://fedxd.net/projects/portfolio-website</link>
+      <guid isPermaLink="true">https://fedxd.net/projects/portfolio-website</guid>
+      <pubDate>Sun, 04 Oct 2026 11:53:53 GMT</pubDate>
+      <author>kazim@fedxd.net (Kazim Abbas)</author>
+      <category>Projects</category>
+      <description>A modern, responsive portfolio website built with React 19, Tailwind CSS, and Framer Motion showcasing award-winning projects and professional experience.</description>
+    </item>
+  </channel>
+</rss>
