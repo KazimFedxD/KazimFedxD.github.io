@@ -227,40 +227,12 @@ export const projectsData = [
   // ============================================================
   // ORDER 10: MAILFLARE (CLOUDFLARE EMAIL INBOX)
   // ============================================================
-  {
-    order: 6,
-    slug: 'mailflare',
-    title: 'Mailflare',
-    category: 'fullstack-web',
-    featured: false,
-    badge: '☁️ Cloudflare',
-    description: 'Self-hosted email inbox for custom domains, built on Cloudflare: connect domains, set up Email Routing from the dashboard and create personal or shared mailboxes with delegated access.',
-    tech: ['Cloudflare Workers', 'TypeScript', 'Email Routing', 'D1'],
-    github: 'https://github.com/KazimFedxD',
-    liveDemo: null,
-    screenshotDir: null,
-    layout: 'dashboard',
-    theme: {
-      accent: '#F59E0B',
-      accentSecondary: '#FBBF24',
-      bg: '#140D04',
-      surface: 'rgba(46, 26, 6, 0.78)',
-      border: 'rgba(245, 158, 11, 0.30)',
-      buttonStyle: 'rounded',
-    },
-    detailData: null,
-    features: [
-      '☁️ Runs on Cloudflare Workers with Email Routing at the edge',
-      '📥 Attachments, rich formatting, signatures and automatic replies',
-      '👥 Shared mailboxes with delegated access',
-    ],
-  },
 
   // ============================================================
   // ORDER 11: FXARCHIVE (RESEARCH ARCHIVE SERVICE)
   // ============================================================
   {
-    order: 7,
+    order: 6,
     slug: 'fxarchive',
     title: 'FxArchive',
     category: 'fullstack-web',
@@ -292,7 +264,7 @@ export const projectsData = [
   // ORDER 12: FEDXD AI (THE AGENT HARNESS)
   // ============================================================
   {
-    order: 8,
+    order: 7,
     slug: 'fedxd-ai',
     title: 'FedxD AI',
     category: 'ai-voice',
@@ -324,7 +296,7 @@ export const projectsData = [
   // ORDER 1: TEACHBACK — FEATURED #1 (AI PRENEUR '26 WINNER)
   // ============================================================
   {
-    order: 9,
+    order: 8,
     slug: 'teachback',
     title: 'TeachBack',
     category: 'ai-voice',
@@ -359,7 +331,7 @@ export const projectsData = [
   // ORDER 2: SKYNTEL — NASA SPACE APPS 2ND PLACE
   // ============================================================
   {
-    order: 10,
+    order: 9,
     slug: 'skyntel',
     title: 'Skyntel',
     category: 'ai-voice',
@@ -394,7 +366,7 @@ export const projectsData = [
   // ORDER 3: FxDC — FEATURED #2 (LIVE PYPI DATA CONTAINER)
   // ============================================================
   {
-    order: 11,
+    order: 10,
     slug: 'fedxd-data-container-fxdc',
     title: 'FedxD Data Container (FxDC)',
     category: 'languages-libs',
@@ -428,7 +400,7 @@ export const projectsData = [
   // ORDER 4: FxPy — INTERPRETED PROGRAMMING LANGUAGE
   // ============================================================
   {
-    order: 12,
+    order: 11,
     slug: 'fxpy',
     title: 'FxPy',
     category: 'languages-libs',
@@ -463,7 +435,7 @@ export const projectsData = [
   // ORDER 5: FULL-STACK TEMPLATE
   // ============================================================
   {
-    order: 13,
+    order: 12,
     slug: 'fullstack-template',
     title: 'Full-Stack Template',
     category: 'fullstack-web',
@@ -498,7 +470,7 @@ export const projectsData = [
   // ORDER 6: FINCORE — PERSONAL & ISLAMIC FINANCE
   // ============================================================
   {
-    order: 14,
+    order: 13,
     slug: 'fincore',
     title: 'FinCore',
     category: 'fullstack-web',
@@ -533,7 +505,7 @@ export const projectsData = [
   // ORDER 7: FeXoBot — ALL-IN-ONE DISCORD BOT
   // ============================================================
   {
-    order: 15,
+    order: 14,
     slug: 'fexobot',
     title: 'FeXoBot',
     category: 'discord-bots',
@@ -568,7 +540,7 @@ export const projectsData = [
   // ORDER 8: FxQuest — DISCORD GAMING & ECONOMY BOT
   // ============================================================
   {
-    order: 16,
+    order: 15,
     slug: 'fxquest',
     title: 'FxQuest',
     category: 'discord-bots',
@@ -603,7 +575,7 @@ export const projectsData = [
   // ORDER 9: FxChange — DEMO STOCK/CRYPTO EXCHANGE
   // ============================================================
   {
-    order: 17,
+    order: 16,
     slug: 'fxchange',
     title: 'FxChange',
     category: 'fullstack-web',
@@ -638,7 +610,7 @@ export const projectsData = [
   // ORDER 10: WEBSTORE — E-COMMERCE PLATFORM
   // ============================================================
   {
-    order: 18,
+    order: 17,
     slug: 'webstore',
     title: 'Webstore',
     category: 'fullstack-web',
@@ -673,7 +645,7 @@ export const projectsData = [
   // ORDER 11: VOICEMATTER — LINUX VOICE DICTATION DAEMON
   // ============================================================
   {
-    order: 19,
+    order: 18,
     slug: 'voicematter',
     title: 'VoiceMatter',
     category: 'ai-voice',
