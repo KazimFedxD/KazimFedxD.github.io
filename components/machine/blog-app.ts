@@ -26,6 +26,7 @@ interface CategoryPalette {
 }
 
 const CATEGORY_THEMES: Record<string, CategoryPalette> = {
+  'full-stack & .net': { accent: '#6366F1', accent2: '#22D3EE' },
   'hardware & edge ai': { accent: '#F97316', accent2: '#FACC15' },
   'backend & voice ai': { accent: '#1FB5B8', accent2: '#7EDAD8' },
   'compilers & python': { accent: '#F59E0B', accent2: '#60A5FA' },

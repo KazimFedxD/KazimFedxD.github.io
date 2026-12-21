@@ -273,6 +273,17 @@ const STATIC_CARDS = [
 
 const BLOG_CARDS = [
   {
+    slug: "zero-csharp-to-fullstack-saas-skillswap",
+    eyebrow: "FULL-STACK & .NET 10",
+    badge: "SkillSwap Architecture",
+    title: "From Zero C# to a Full-Stack SaaS in 7 Days",
+    subtitle: "Mapping Django to ASP.NET Core, building a custom thread-safe JSON DataManager, escrow economy, and AI proof grading.",
+    tags: ["C#", ".NET 10", "React", "TypeScript", "TanStack Query"],
+    accent: "#6366F1",
+    accentSecondary: "#22D3EE",
+    bg: "#0B1020",
+  },
+  {
     slug: "offline-ai-intrusion-detection-arduino-esp8266",
     eyebrow: "HARDWARE & EDGE AI",
     badge: "Arduino + ESP8266 + Vision",
