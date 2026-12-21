@@ -110,8 +110,9 @@ Open **`portfolio_data/projectsData.js`**:
      order: 12,                       // Positive = front (1, 2, ...), negative = end (-1 last)
      slug: 'my-new-project',          // Unique URL-safe ID
      title: 'My New Project',         // Keep stable once published (drives /projects/[slug])
-     category: 'fullstack-web',       // 'ai-voice' | 'fullstack-web' | 'languages-libs' | 'discord-bots'
-     featured: false,                 // Max 2 projects render in Featured (also shown in category)
+     projectType: 'software',         // 'software' | 'hardware' | 'automation'
+     category: 'fullstack-web',       // Software sub-category: 'ai-voice' | 'fullstack-web' | 'languages-libs' | 'discord-bots'
+     featured: false,                 // Max 2 projects render in Featured (also shown in its projectType tab)
      badge: '🚀 New Release',         // String or null
      description: 'One-to-two sentence summary shown on equal-height explorer cards.',
      tech: ['Python', 'Django', 'React'],
@@ -134,9 +135,13 @@ Open **`portfolio_data/projectsData.js`**:
      ],
    }
    ```
-- **Featured section cap**: `MAX_FEATURED_PROJECTS = 2` in `portfolio_data/projectsData.js`. Featured projects appear in **both** the top Featured section and their own category filter.
-- **Categories**: Edit `PROJECT_CATEGORIES` in `portfolio_data/projectsData.js` to rename or add categories.
-- **Detail tabs**: Automatically computed per project in `components/machine/projects-app.ts` (`Overview`, `Features`, `Gallery`, `Architecture & Setup`, `Commands` / `API`, `Perf & Roadmap`). Empty tabs/sections are hidden automatically.
+- **Featured section cap**: `MAX_FEATURED_PROJECTS = 2` in `portfolio_data/projectsData.js`. Featured projects appear in **both** the top Featured section and their `projectType` tab below it.
+- **Project Types**: Edit `PROJECT_TYPES` in `portfolio_data/projectsData.js` (`software`, `hardware`, `automation`) for the 3 top-level tabs and empty-state copy.
+- **Software Sub-Categories**: Edit `PROJECT_CATEGORIES` in `portfolio_data/projectsData.js` to rename or add sub-categories shown inside the Software Projects tab.
+- **Per-Type Detail Renderers**:
+  - FX-01 OS app (`components/machine/projects-app.ts`): `renderDetail()` dispatches to `renderSoftwareProjectDetail()`, `renderHardwareProjectDetail()`, and `renderAutomationProjectDetail()`.
+  - Static `/projects/[slug]` (`app/projects/[slug]/page.tsx`): dispatches to `components/projects/software-project-detail.tsx`, `hardware-project-detail.tsx`, and `automation-project-detail.tsx`.
+- **Detail tabs (Software)**: Automatically computed per project in `components/machine/projects-app.ts` (`Overview`, `Features`, `Gallery`, `Architecture & Setup`, `Commands` / `API`, `Perf & Roadmap`). Empty tabs/sections are hidden automatically.
 
 #### B. Making a New Project's Long-Form Data Also Appear on Static `/projects/[slug]`
 The desktop OS Projects app automatically reads `detailData` from `projectsData.js`. For the **static Next.js SEO route `/projects/[slug]`**:

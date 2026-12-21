@@ -5,9 +5,12 @@
 
 export type { PortfolioIdentity, VerifiedProfile } from "@/lib/portfolio/identity"
 
+export type ProjectType = "software" | "hardware" | "automation"
+
 export interface ProjectSummary {
   slug: string
   title: string
+  projectType: ProjectType
   shortDescription: string
   description: string
   github: string | null
@@ -36,6 +39,7 @@ export interface ProjectTelemetryMetric {
 export interface ProjectDetail {
   slug: string
   title: string
+  projectType: ProjectType
   shortDescription: string
   description: string
   github: string | null

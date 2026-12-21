@@ -10,9 +10,10 @@
 //        - order: number (positive = front, negative = end, e.g. -1 last)
 //        - slug: URL-safe unique id (e.g. 'my-project')
 //        - title, description, tech[], github, features[]
+//        - projectType: 'software' | 'hardware' | 'automation'
 //        - category: 'ai-voice' | 'fullstack-web' | 'languages-libs' | 'discord-bots'
 //        - featured: boolean (at most MAX_FEATURED_PROJECTS = 2 render in Featured;
-//          featured projects ALSO appear in their category)
+//          featured projects ALSO appear in their projectType tab & category)
 //        - badge: string | null
 //        - liveDemo: string | null (live URL / PyPI / docs)
 //        - screenshotDir: folder name under /public/screenshots/ | null
@@ -37,6 +38,33 @@ import { voiceMatterData } from './voicematter-data.js';
 
 export const MAX_FEATURED_PROJECTS = 2;
 
+export const PROJECT_TYPES = [
+  {
+    id: 'software',
+    label: 'Software Projects',
+    shortLabel: 'Software',
+    description: 'Production backends, applied AI pipelines, full-stack web apps, custom languages, and Discord bots.',
+    emptyTitle: 'No software projects yet',
+    emptyDescription: 'Software builds will appear here.',
+  },
+  {
+    id: 'hardware',
+    label: 'Hardware Projects',
+    shortLabel: 'Hardware',
+    description: 'Embedded systems, microcontrollers, edge vision hubs, and hardware-software integrations.',
+    emptyTitle: 'No hardware projects yet',
+    emptyDescription: 'Embedded and hardware builds will appear here.',
+  },
+  {
+    id: 'automation',
+    label: 'Automations',
+    shortLabel: 'Automations',
+    description: 'Scheduled crons, autonomous workflows, and AI-powered automation pipelines.',
+    emptyTitle: 'Automations coming soon',
+    emptyDescription: 'Scheduled crons, background agents, and AI automations are currently being documented and will be published here soon.',
+  },
+];
+
 export const PROJECT_CATEGORIES = [
   { id: 'ai-voice', label: 'AI & Voice', description: 'Voice pipelines, applied AI systems, and Linux dictation tooling' },
   { id: 'fullstack-web', label: 'Full-Stack & Web', description: 'Django + React production apps, templates, and web platforms' },
@@ -52,6 +80,7 @@ export const projectsData = [
     order: 1,
     slug: 'skillswap',
     title: 'SkillSwap',
+    projectType: 'software',
     category: 'fullstack-web',
     featured: true,
     badge: '🚧 Active — CSC 113',
@@ -85,6 +114,7 @@ export const projectsData = [
     order: 2,
     slug: 'bioregen-field-shift',
     title: 'BioRegen Field Shift',
+    projectType: 'software',
     category: 'fullstack-web',
     featured: false,
     badge: '🚀 NASA Space Apps 2026',
@@ -122,6 +152,7 @@ export const projectsData = [
     order: 3,
     slug: 'anti-theft-ai-system',
     title: 'Anti-Theft AI System',
+    projectType: 'hardware',
     category: 'ai-voice',
     featured: false,
     badge: '🧪 Experiment',
@@ -162,6 +193,7 @@ export const projectsData = [
     order: 4,
     slug: 'jarvis-openclaw',
     title: 'Jarvis OpenClaw',
+    projectType: 'software',
     category: 'ai-voice',
     featured: false,
     badge: '✅ v1 shipped',
@@ -194,6 +226,7 @@ export const projectsData = [
     order: 5,
     slug: 'campus-companion',
     title: 'Campus Companion',
+    projectType: 'software',
     category: 'fullstack-web',
     featured: false,
     badge: '📦 v1.0 — 28 features',
@@ -235,6 +268,7 @@ export const projectsData = [
     order: 6,
     slug: 'fxarchive',
     title: 'FxArchive',
+    projectType: 'software',
     category: 'fullstack-web',
     featured: false,
     badge: '🔒 Private archive',
@@ -267,6 +301,7 @@ export const projectsData = [
     order: 7,
     slug: 'fedxd-ai',
     title: 'FedxD AI',
+    projectType: 'software',
     category: 'ai-voice',
     featured: false,
     badge: '🤖 Always on',
@@ -299,6 +334,7 @@ export const projectsData = [
     order: 8,
     slug: 'teachback',
     title: 'TeachBack',
+    projectType: 'software',
     category: 'ai-voice',
     featured: true,
     badge: "🏆 Best Use Of AI - AI Preneur '26",
@@ -334,6 +370,7 @@ export const projectsData = [
     order: 9,
     slug: 'skyntel',
     title: 'Skyntel',
+    projectType: 'software',
     category: 'ai-voice',
     featured: false,
     badge: '🏆 2nd Place - NASA Space Apps Challenge 2025',
@@ -369,6 +406,7 @@ export const projectsData = [
     order: 10,
     slug: 'fedxd-data-container-fxdc',
     title: 'FedxD Data Container (FxDC)',
+    projectType: 'software',
     category: 'languages-libs',
     featured: false,
     badge: '📦 Live on PyPI',
@@ -403,6 +441,7 @@ export const projectsData = [
     order: 11,
     slug: 'fxpy',
     title: 'FxPy',
+    projectType: 'software',
     category: 'languages-libs',
     featured: false,
     badge: null,
@@ -438,6 +477,7 @@ export const projectsData = [
     order: 12,
     slug: 'fullstack-template',
     title: 'Full-Stack Template',
+    projectType: 'software',
     category: 'fullstack-web',
     featured: false,
     badge: null,
@@ -473,6 +513,7 @@ export const projectsData = [
     order: 13,
     slug: 'fincore',
     title: 'FinCore',
+    projectType: 'software',
     category: 'fullstack-web',
     featured: false,
     badge: '🚧 In Development',
@@ -508,6 +549,7 @@ export const projectsData = [
     order: 14,
     slug: 'fexobot',
     title: 'FeXoBot',
+    projectType: 'software',
     category: 'discord-bots',
     featured: false,
     badge: null,
@@ -543,6 +585,7 @@ export const projectsData = [
     order: 15,
     slug: 'fxquest',
     title: 'FxQuest',
+    projectType: 'software',
     category: 'discord-bots',
     featured: false,
     badge: null,
@@ -578,6 +621,7 @@ export const projectsData = [
     order: 16,
     slug: 'fxchange',
     title: 'FxChange',
+    projectType: 'software',
     category: 'fullstack-web',
     featured: false,
     badge: null,
@@ -613,6 +657,7 @@ export const projectsData = [
     order: 17,
     slug: 'webstore',
     title: 'Webstore',
+    projectType: 'software',
     category: 'fullstack-web',
     featured: false,
     badge: null,
@@ -648,6 +693,7 @@ export const projectsData = [
     order: 18,
     slug: 'voicematter',
     title: 'VoiceMatter',
+    projectType: 'software',
     category: 'ai-voice',
     featured: false,
     badge: '🚧 Alpha — v0.1.0',
@@ -683,6 +729,7 @@ export const projectsData = [
     order: -2,
     slug: 'portfolio-website',
     title: 'Portfolio Website',
+    projectType: 'software',
     category: 'fullstack-web',
     featured: false,
     badge: '🎨 This Website',
@@ -718,6 +765,7 @@ export const projectsData = [
     order: -1,
     slug: 'fedxd-pipy',
     title: 'FedxD-PiPy',
+    projectType: 'software',
     category: 'languages-libs',
     featured: false,
     badge: null,
@@ -764,6 +812,11 @@ export const getFeaturedProjects = () => {
   return getSortedProjects()
     .filter((p) => p.featured)
     .slice(0, MAX_FEATURED_PROJECTS);
+};
+
+// Filter sorted projects by top-level projectType ('software' | 'hardware' | 'automation')
+export const getProjectsByType = (typeId) => {
+  return getSortedProjects().filter((p) => (p.projectType || 'software') === typeId);
 };
 
 // Helper function to get total project count

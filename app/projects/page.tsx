@@ -1,31 +1,34 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, ExternalLink, FolderGit2, Layers, Sparkles } from "lucide-react"
+import { ArrowRight, ArrowUpRight, ExternalLink, FolderGit2, Sparkles } from "lucide-react"
 import { PageShell, Breadcrumbs } from "@/components/seo/page-shell"
 import { OsPromoBanner, PageHero, SectionHeading } from "@/components/seo/seo-ui"
+import { ProjectsExplorerTabs } from "@/components/seo/projects-explorer-tabs"
 import { JsonLd, breadcrumbsSchema, collectionSchema } from "@/lib/portfolio/json-ld"
 import {
   getAllProjects,
   getFeaturedProjectsWithPresentation,
   getProjectCategoriesWithProjects,
+  getProjectTypesWithProjects,
 } from "@/lib/portfolio/projects"
 import { buildPageMetadata } from "@/lib/portfolio/metadata"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Projects — 13 Open-Source Builds",
+  title: "Projects — 20 Open-Source Builds",
   description:
-    "13 open-source projects by Kazim Abbas (FedxD): TeachBack, Skyntel, FxDC on PyPI, FxPy language, VoiceMatter Linux daemon, Django templates, and Discord bots.",
+    "20 open-source projects by Kazim Abbas (FedxD): software systems, hardware builds, AI pipelines, custom languages, Django platforms, and Linux tooling.",
   canonicalPath: "/projects",
   ogType: "website",
   ogImage: "/og/projects.png",
-  ogImageAlt: "Projects by Kazim Abbas (FedxD) — 13 Open-Source Builds",
+  ogImageAlt: "Projects by Kazim Abbas (FedxD) — 20 Open-Source Builds",
 })
 
 export default function ProjectsIndexPage() {
   const projects = getAllProjects()
   const featured = getFeaturedProjectsWithPresentation()
-  const categories = getProjectCategoriesWithProjects()
+  const typeGroups = getProjectTypesWithProjects()
+  const softwareCategories = getProjectCategoriesWithProjects("software")
 
   const collection = collectionSchema({
     name: "Projects by Kazim Abbas (FedxD)",
@@ -58,8 +61,8 @@ export default function ProjectsIndexPage() {
         subtitle="Production-grade backends, award-winning AI pipelines, custom language runtimes, and Linux tooling."
         description="Each project has a dedicated themed case study with technical architecture, setup notes, screenshots, and source links."
       >
-        {/* Zero-JS Category Jump Navigation */}
-        <nav aria-label="Project categories" className="flex flex-wrap items-center gap-2">
+        {/* Quick Section Jump Navigation */}
+        <nav aria-label="Project sections" className="flex flex-wrap items-center gap-2">
           <a
             href="#featured"
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/12 px-3.5 py-1.5 font-mono text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/60 hover:bg-emerald-400/20"
@@ -68,14 +71,14 @@ export default function ProjectsIndexPage() {
             <span>Featured</span>
             <span className="text-emerald-300/75">({featured.length})</span>
           </a>
-          {categories.map((cat) => (
+          {typeGroups.map((group) => (
             <a
-              key={cat.id}
-              href={`#cat-${cat.id}`}
+              key={group.id}
+              href={`#${group.id}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/18 bg-[#161028]/80 px-3.5 py-1.5 font-mono text-xs text-[#d5cde8] transition hover:border-violet-300/45 hover:bg-violet-500/15 hover:text-[#f7f5ff]"
             >
-              <span>{cat.label}</span>
-              <span className="text-[#8e84b0]">({cat.projects.length})</span>
+              <span>{group.label}</span>
+              <span className="text-[#8e84b0]">({group.projects.length})</span>
             </a>
           ))}
         </nav>
@@ -209,123 +212,11 @@ export default function ProjectsIndexPage() {
         </section>
       )}
 
-      {/* Categorized Equal-Height Project Grids */}
-      <div className="mt-16 space-y-16">
-        {categories.map((cat) => (
-          <section
-            key={cat.id}
-            id={`cat-${cat.id}`}
-            aria-labelledby={`cat-heading-${cat.id}`}
-            className="scroll-mt-24"
-          >
-            <SectionHeading
-              id={`cat-heading-${cat.id}`}
-              eyebrow={`${cat.projects.length} ${cat.projects.length === 1 ? "Project" : "Projects"}`}
-              icon={<Layers className="h-3.5 w-3.5 text-violet-300" aria-hidden />}
-              title={cat.label}
-              subtitle={cat.description}
-            />
-
-            <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2">
-              {cat.projects.map(({ summary, presentation }) => (
-                <li key={summary.slug} className="h-full">
-                  <article
-                    className="seo-glass seo-glass-hover flex h-full flex-col overflow-hidden rounded-2xl"
-                    style={{ borderColor: presentation.theme.border }}
-                  >
-                    <div
-                      className="h-1 w-full"
-                      style={{
-                        background: `linear-gradient(90deg, ${presentation.theme.accent}, transparent 85%)`,
-                      }}
-                    />
-
-                    <div className="flex flex-1 flex-col p-6">
-                      <header className="mb-3 flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{
-                              backgroundColor: presentation.theme.accent,
-                              boxShadow: `0 0 10px ${presentation.theme.accent}`,
-                            }}
-                            aria-hidden
-                          />
-                          <h3 className="text-xl font-bold tracking-tight text-[#f7f5ff]">
-                            <Link
-                              href={`/projects/${summary.slug}`}
-                              className="transition hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                              {summary.title}
-                            </Link>
-                          </h3>
-                        </div>
-
-                        {summary.badge && (
-                          <span className="shrink-0 rounded-full border border-violet-300/20 bg-violet-500/12 px-2.5 py-0.5 font-mono text-[11px] text-violet-200">
-                            {summary.badge}
-                          </span>
-                        )}
-                      </header>
-
-                      <p className="line-clamp-3 flex-1 text-sm leading-6 text-[#d5cde8]">
-                        {summary.shortDescription}
-                      </p>
-
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {summary.tech.slice(0, 6).map((t) => (
-                          <span
-                            key={t}
-                            className="rounded-md border border-violet-300/12 bg-[#120d22]/90 px-2 py-0.5 font-mono text-[11px] text-[#b9afd4]"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="mt-5 flex items-center justify-between border-t border-violet-300/10 pt-4 font-mono text-xs">
-                        <Link
-                          href={`/projects/${summary.slug}`}
-                          className="inline-flex items-center gap-1.5 font-semibold transition hover:brightness-125"
-                          style={{ color: presentation.theme.accentSecondary }}
-                          aria-label={`Read more about ${summary.title}`}
-                        >
-                          <span>Case study</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                        </Link>
-                        <div className="flex items-center gap-3.5">
-                          {presentation.liveDemo && (
-                            <a
-                              href={presentation.liveDemo}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-emerald-300 transition hover:text-emerald-200"
-                            >
-                              <span>Live</span>
-                              <ExternalLink className="h-3 w-3" aria-hidden />
-                            </a>
-                          )}
-                          {summary.github && (
-                            <a
-                              href={summary.github}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[#a49bc4] transition hover:text-[#f7f5ff]"
-                            >
-                              <span>Source</span>
-                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      {/* Three Project-Type Tabs & Sections (Software / Hardware / Automations) */}
+      <ProjectsExplorerTabs
+        typeGroups={typeGroups}
+        softwareCategories={softwareCategories}
+      />
 
       <OsPromoBanner
         hintCommand="projects"

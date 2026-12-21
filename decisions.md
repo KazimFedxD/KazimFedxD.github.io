@@ -322,3 +322,18 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *Keeping `overflow-y: auto` on mobile `#bootHub`.* Preserves the "scrollable webpage inside a monitor" look that breaks the OS illusion.
 - *Truncating the recruiter summary on standard portrait phones.* Unnecessary once pill bloat and excessive vertical margins are removed; 3-line clamping is reserved strictly for ultra-short `@media (max-height: 540px)` viewports.
 - *Adding a separate cancellation boolean alongside `session` for Skip Boot.* Reusing `session++` + `clearAnimTimer()` guarantees uniform race safety across `powerOn()`, `powerOff()`, and `skipBoot()`.
+
+## 2026-12-21 17:20 — Three Project-Type Tabs (`Software` / `Hardware` / `Automations`) & Per-Type Detail Dispatchers
+
+**Decision:** Introduce a top-level `projectType: 'software' | 'hardware' | 'automation'` taxonomy (`PROJECT_TYPES` in `portfolio_data/projectsData.js`), assign `Anti-Theft AI System` to `'hardware'` and all other 19 builds to `'software'` (leaving `'automation'` empty with a dedicated empty state), place a 3-tab single-panel switcher directly below **Featured Projects** across both the FX-01 OS Projects app (`components/machine/projects-app.ts`) and `/projects` (`components/seo/projects-explorer-tabs.tsx`), scope the existing 4 `PROJECT_CATEGORIES` sub-filters strictly inside **Software Projects**, and split project detail rendering by `projectType` on both surfaces (`renderSoftwareProjectDetail` / `renderHardwareProjectDetail` / `renderAutomationProjectDetail` in `projects-app.ts` and `components/projects/{software,hardware,automation}-project-detail.tsx` for `/projects/[slug]`).
+
+**Why:**
+- Keeping `projectType` as a first-class field in `projectsData.js` preserves the single-source-of-truth contract across the OS app, static `/projects` index, `/projects/[slug]`, and machine-readable `/content.json`.
+- Showing only 1 visible tabpanel at a time below Featured Projects matches the requested tabbed UX while rendering all 3 `role="tabpanel"` elements in SSR HTML with the native `hidden` attribute on `/projects` keeps every project link (including Hardware projects) discoverable in static HTML for search engines and AI crawlers, and hash synchronization (`#software`, `#hardware`, `#automations`) enables direct deep-linking.
+- Scoping the 4 software sub-category pills (`AI & Voice`, `Full-Stack & Web`, `Languages & Libraries`, `Discord Bots`) strictly inside Software Projects prevents irrelevant category pills from cluttering Hardware and Automations and prevents `Anti-Theft AI System` from inflating Software's `AI & Voice` count.
+- Splitting Hardware and Automation detail renderers into dedicated functions/components that currently delegate to the Software layout keeps behavior identical today while making future Hardware-specific (BOM, pinout, firmware) and Automation-specific (cron schedules, triggers, workflow graphs) views a drop-in change with zero routing or metadata churn.
+
+**Rejected:**
+- *Keeping all 3 sections stacked simultaneously below Featured Projects.* User explicitly opted for 1 visible section at a time switched by the 3 tabs.
+- *Unmounting inactive tab panels on `/projects`.* Would omit `Anti-Theft AI System` from the initial static HTML of `/projects` under `output: "export"`, weakening internal-link discoverability for non-JS crawlers.
+- *Replacing `PROJECT_CATEGORIES` completely.* Software Projects has 19 builds across 4 distinct domains; retaining sub-category filtering inside Software keeps browsing fast.

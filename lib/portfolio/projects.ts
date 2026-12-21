@@ -13,6 +13,7 @@ import path from "node:path"
 import {
   MAX_FEATURED_PROJECTS,
   PROJECT_CATEGORIES,
+  PROJECT_TYPES,
   projectsData,
   projectsWithDetails,
 } from "@/portfolio_data/projectsData"
@@ -34,6 +35,7 @@ import type {
   ProjectFeature,
   ProjectSummary,
   ProjectTelemetryMetric,
+  ProjectType,
 } from "@/lib/portfolio/types"
 
 type RawBundle = Record<string, unknown> & {
@@ -357,6 +359,11 @@ function normaliseFeatureTitles(bundle: RawBundle, fallback: string[]): string[]
 // Public accessor API
 // ============================================================
 
+function resolveProjectType(raw: unknown): ProjectType {
+  if (raw === "hardware" || raw === "automation" || raw === "software") return raw
+  return "software"
+}
+
 export function getAllProjects(): ProjectSummary[] {
   return getAllProjectSlugs().map((slug) => {
     const row = findProjectBySlug(slug)
@@ -365,6 +372,7 @@ export function getAllProjects(): ProjectSummary[] {
     return {
       slug: detail.slug,
       title: detail.title,
+      projectType: detail.projectType,
       shortDescription: detail.shortDescription,
       description: detail.description,
       github: detail.github,
@@ -431,6 +439,8 @@ export interface ProjectShowcaseVideo {
 
 export interface ProjectPresentation {
   slug: string
+  projectType: ProjectType
+  projectTypeLabel: string
   category: string
   categoryLabel: string
   featured: boolean
@@ -445,6 +455,16 @@ export interface ProjectCategoryGroup {
   id: string
   label: string
   description: string
+  projects: Array<{ summary: ProjectSummary; presentation: ProjectPresentation }>
+}
+
+export interface ProjectTypeGroup {
+  id: ProjectType
+  label: string
+  shortLabel: string
+  description: string
+  emptyTitle: string
+  emptyDescription: string
   projects: Array<{ summary: ProjectSummary; presentation: ProjectPresentation }>
 }
 
@@ -463,6 +483,7 @@ export function getProjectPresentation(slug: string): ProjectPresentation {
   const row = findProjectBySlug(slug) as
     | (Record<string, unknown> & {
         slug?: string
+        projectType?: string
         category?: string
         featured?: boolean
         liveDemo?: string | null
@@ -473,6 +494,8 @@ export function getProjectPresentation(slug: string): ProjectPresentation {
     | undefined
   const bundle = LONG_FORM[slug]
 
+  const projectType = resolveProjectType(row?.projectType)
+  const typeMeta = PROJECT_TYPES.find((t) => t.id === projectType)
   const category = cleanStr(row?.category) || "fullstack-web"
   const catMeta = PROJECT_CATEGORIES.find((c) => c.id === category)
 
@@ -522,6 +545,8 @@ export function getProjectPresentation(slug: string): ProjectPresentation {
 
   return {
     slug,
+    projectType,
+    projectTypeLabel: typeMeta?.label ?? projectType,
     category,
     categoryLabel: catMeta?.label ?? category,
     featured: Boolean(row?.featured),
@@ -549,11 +574,13 @@ export function getFeaturedProjectsWithPresentation(): Array<{
   return out
 }
 
-export function getProjectCategoriesWithProjects(): ProjectCategoryGroup[] {
-  const all = getAllProjects().map((summary) => ({
-    summary,
-    presentation: getProjectPresentation(summary.slug),
-  }))
+export function getProjectCategoriesWithProjects(typeFilter?: ProjectType): ProjectCategoryGroup[] {
+  const all = getAllProjects()
+    .map((summary) => ({
+      summary,
+      presentation: getProjectPresentation(summary.slug),
+    }))
+    .filter((item) => !typeFilter || item.presentation.projectType === typeFilter)
 
   return PROJECT_CATEGORIES.map((cat) => ({
     id: cat.id,
@@ -561,6 +588,23 @@ export function getProjectCategoriesWithProjects(): ProjectCategoryGroup[] {
     description: cat.description,
     projects: all.filter((item) => item.presentation.category === cat.id),
   })).filter((group) => group.projects.length > 0)
+}
+
+export function getProjectTypesWithProjects(): ProjectTypeGroup[] {
+  const all = getAllProjects().map((summary) => ({
+    summary,
+    presentation: getProjectPresentation(summary.slug),
+  }))
+
+  return PROJECT_TYPES.map((t) => ({
+    id: resolveProjectType(t.id),
+    label: t.label,
+    shortLabel: t.shortLabel,
+    description: t.description,
+    emptyTitle: t.emptyTitle,
+    emptyDescription: t.emptyDescription,
+    projects: all.filter((item) => item.presentation.projectType === t.id),
+  }))
 }
 
 // ============================================================
@@ -583,6 +627,7 @@ function normaliseToProjectDetail(
   const fallbackFeatures = getRowFeatureTitles(title)
   const featureTitles = normaliseFeatureTitles(bundle, fallbackFeatures)
   const tech = (fallbackRow?.tech ?? []) as string[]
+  const projectType = resolveProjectType((fallbackRow as { projectType?: string } | null)?.projectType)
   const category = cleanStr((fallbackRow as { category?: string } | null)?.category) || "fullstack-web"
   const badge =
     (bundle.badges as { text: string }[] | undefined)?.[0]?.text ??
@@ -592,6 +637,7 @@ function normaliseToProjectDetail(
   return {
     slug,
     title,
+    projectType,
     shortDescription: (bundle.shortDescription as string | undefined) ?? fallbackRow?.description ?? "",
     description:
       (typeof overview.description === "string" && overview.description.trim()) ||

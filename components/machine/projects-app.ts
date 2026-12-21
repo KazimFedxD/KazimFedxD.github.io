@@ -1,10 +1,13 @@
 import './projects-app.css';
 import {
   PROJECT_CATEGORIES,
+  PROJECT_TYPES,
   getFeaturedProjects,
   getSortedProjects,
 } from '@/portfolio_data/projectsData';
 import { escapeHtml } from '@/lib/portfolio/legal-inline';
+
+export type ProjectType = 'software' | 'hardware' | 'automation';
 
 export interface ProjectTheme {
   accent: string;
@@ -21,6 +24,7 @@ export interface ProjectEntry {
   order: number;
   slug: string;
   title: string;
+  projectType?: ProjectType;
   category: string;
   featured: boolean;
   badge: string | null;
@@ -65,6 +69,17 @@ function rec(val: unknown): Record<string, unknown> | null {
   return val && typeof val === 'object' && !Array.isArray(val)
     ? (val as Record<string, unknown>)
     : null;
+}
+
+function projectTypeOf(project: ProjectEntry): ProjectType {
+  if (project.projectType === 'hardware' || project.projectType === 'automation') {
+    return project.projectType;
+  }
+  return 'software';
+}
+
+function projectTypeMeta(typeId: ProjectType) {
+  return PROJECT_TYPES.find((t) => t.id === typeId) ?? PROJECT_TYPES[0];
 }
 
 function categoryLabel(catId: string): string {
@@ -1050,15 +1065,17 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
 
   let view: ViewState = { type: 'explorer' };
   const history: ViewState[] = [];
+  let activeType: ProjectType = 'software';
+  let activeSoftwareCategory = 'all';
   if (hooks.initialProject) {
     const targetSlug = hooks.initialProject.toLowerCase().trim();
     const matched = allProjects.find((p) => p.slug.toLowerCase() === targetSlug);
     if (matched) {
+      activeType = projectTypeOf(matched);
       history.push({ type: 'explorer' });
       view = { type: 'detail', slug: matched.slug, tab: 'overview' };
     }
   }
-  let activeCategory = 'all';
   let searchQuery = '';
   let cmdFilter = '';
   let cmdCat = 'all';
@@ -1073,6 +1090,7 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
       p.title,
       p.description,
       p.badge || '',
+      projectTypeMeta(projectTypeOf(p)).label,
       categoryLabel(p.category),
       ...p.tech,
     ]
@@ -1083,48 +1101,128 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
 
   function renderExplorerBody(bodyEl: HTMLElement) {
     const q = searchQuery.trim().toLowerCase();
-    const showFeatured = activeCategory === 'all' && !q && featuredProjects.length > 0;
+    const showFeatured = !q && featuredProjects.length > 0;
 
-    const filtered = allProjects.filter((p) => {
-      if (activeCategory !== 'all' && p.category !== activeCategory) return false;
-      return matchesSearch(p, q);
-    });
+    const totalByType = new Map<ProjectType, number>();
+    const matchesByType = new Map<ProjectType, ProjectEntry[]>();
+    for (const t of PROJECT_TYPES) {
+      const tid = t.id as ProjectType;
+      const allOfType = allProjects.filter((p) => projectTypeOf(p) === tid);
+      totalByType.set(tid, allOfType.length);
+      matchesByType.set(
+        tid,
+        allOfType.filter((p) => matchesSearch(p, q))
+      );
+    }
 
-    const catHeading =
-      activeCategory === 'all'
-        ? q
-          ? `Search Results (${filtered.length})`
-          : `All Projects (${filtered.length})`
-        : `${categoryLabel(activeCategory)} (${filtered.length})`;
+    const activeMeta = projectTypeMeta(activeType);
+    const activeTypeMatches = matchesByType.get(activeType) || [];
+    const totalInActiveType = totalByType.get(activeType) || 0;
+
+    // Software-only sub-category counts (scoped strictly to Software Projects)
+    const softwareSubCounts = new Map<string, number>();
+    if (activeType === 'software') {
+      for (const p of activeTypeMatches) {
+        softwareSubCounts.set(p.category, (softwareSubCounts.get(p.category) || 0) + 1);
+      }
+    }
+
+    const visibleProjects =
+      activeType === 'software' && activeSoftwareCategory !== 'all'
+        ? activeTypeMatches.filter((p) => p.category === activeSoftwareCategory)
+        : activeTypeMatches;
+
+    const typeTabsHtml =
+      `<div class="proj-type-tabs" role="tablist" aria-label="Project sections">` +
+      PROJECT_TYPES.map((t) => {
+        const tid = t.id as ProjectType;
+        const isActive = activeType === tid;
+        const count = (matchesByType.get(tid) || []).length;
+        return (
+          `<button type="button" role="tab" id="projTypeTab-${escapeHtml(tid)}" ` +
+          `class="proj-type-tab${isActive ? ' active' : ''}" ` +
+          `data-proj-type="${escapeHtml(tid)}" ` +
+          `aria-selected="${isActive ? 'true' : 'false'}" ` +
+          `aria-controls="projTypePanel-${escapeHtml(tid)}">` +
+          `<span>${escapeHtml(t.label)}</span>` +
+          `<span class="proj-type-count">${count}</span>` +
+          `</button>`
+        );
+      }).join('') +
+      `</div>`;
+
+    const softwareSubcatsHtml =
+      activeType === 'software'
+        ? `<div class="proj-cats proj-subcats" role="group" aria-label="Software project categories">` +
+          `<button type="button" class="proj-cat-btn${activeSoftwareCategory === 'all' ? ' active' : ''}" data-cat="all">All <span class="proj-cat-count">${activeTypeMatches.length}</span></button>` +
+          PROJECT_CATEGORIES.map((c) => {
+            const count = softwareSubCounts.get(c.id) || 0;
+            return `<button type="button" class="proj-cat-btn${activeSoftwareCategory === c.id ? ' active' : ''}" data-cat="${escapeHtml(c.id)}">${escapeHtml(c.label)} <span class="proj-cat-count">${count}</span></button>`;
+          }).join('') +
+          `</div>`
+        : '';
+
+    let panelBodyHtml = '';
+    if (visibleProjects.length > 0) {
+      panelBodyHtml = `<div class="proj-grid">${visibleProjects
+        .map((p) => renderProjectCard(p, false))
+        .join('')}</div>`;
+    } else if (!q && totalInActiveType === 0) {
+      panelBodyHtml =
+        `<div class="proj-empty-type">` +
+        `<div class="proj-empty-badge">// ${escapeHtml(activeMeta.shortLabel.toLowerCase())}</div>` +
+        `<h3 class="proj-empty-title">${escapeHtml(activeMeta.emptyTitle)}</h3>` +
+        `<p class="proj-empty-desc">${escapeHtml(activeMeta.emptyDescription)}</p>` +
+        `</div>`;
+    } else {
+      const otherHits = PROJECT_TYPES.filter((t) => {
+        const tid = t.id as ProjectType;
+        return tid !== activeType && (matchesByType.get(tid) || []).length > 0;
+      });
+      const switchBtns = otherHits
+        .map((t) => {
+          const tid = t.id as ProjectType;
+          const cnt = (matchesByType.get(tid) || []).length;
+          return `<button type="button" class="proj-reset-btn" data-proj-type="${escapeHtml(tid)}">View ${escapeHtml(t.label)} (${cnt})</button>`;
+        })
+        .join('');
+      panelBodyHtml =
+        `<div class="proj-empty">` +
+        `No ${escapeHtml(activeMeta.label.toLowerCase())} match your filter.` +
+        switchBtns +
+        `<button type="button" class="proj-reset-btn" id="projResetFilters">Reset filters</button>` +
+        `</div>`;
+    }
+
+    const sectionTitle =
+      activeType === 'software' && activeSoftwareCategory !== 'all'
+        ? `${activeMeta.label} · ${categoryLabel(activeSoftwareCategory)} (${visibleProjects.length})`
+        : `${activeMeta.label} (${visibleProjects.length})`;
 
     bodyEl.innerHTML =
       (showFeatured
         ? `<section class="proj-section">` +
           `<div class="proj-section-head">` +
           `<h2 class="proj-sec-title">Featured Projects</h2>` +
-          `<span class="proj-sec-note">Top ${featuredProjects.length} picks &middot; also listed in their categories</span>` +
+          `<span class="proj-sec-note">Top ${featuredProjects.length} picks &middot; also listed below</span>` +
           `</div>` +
           `<div class="proj-grid proj-grid-featured">${featuredProjects
             .map((p) => renderProjectCard(p, true))
             .join('')}</div>` +
           `</section>`
         : '') +
-      `<section class="proj-section">` +
+      typeTabsHtml +
+      `<section class="proj-section proj-type-panel" role="tabpanel" id="projTypePanel-${escapeHtml(activeType)}" aria-labelledby="projTypeTab-${escapeHtml(activeType)}">` +
       `<div class="proj-section-head">` +
-      `<h2 class="proj-sec-title">${escapeHtml(catHeading)}</h2>` +
+      `<h2 class="proj-sec-title">${escapeHtml(sectionTitle)}</h2>` +
+      `<span class="proj-sec-note">${escapeHtml(activeMeta.description)}</span>` +
       `</div>` +
-      (filtered.length
-        ? `<div class="proj-grid">${filtered.map((p) => renderProjectCard(p, false)).join('')}</div>`
-        : `<div class="proj-empty">No projects match your filter. <button type="button" class="proj-reset-btn" id="projResetFilters">Reset filters</button></div>`) +
+      softwareSubcatsHtml +
+      panelBodyHtml +
       `</section>`;
   }
 
   function renderExplorer() {
-    const countByCat = new Map<string, number>();
-    for (const p of allProjects) {
-      countByCat.set(p.category, (countByCat.get(p.category) || 0) + 1);
-    }
-
     appRoot.innerHTML =
       `<div class="proj-explorer">` +
       `  <div class="proj-topbar">` +
@@ -1136,13 +1234,6 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
       `      <div class="proj-search-wrap">` +
       `        <input type="search" id="projSearch" class="proj-search" placeholder="Search projects, tech, badges..." value="${escapeHtml(searchQuery)}" aria-label="Search projects" />` +
       `      </div>` +
-      `    </div>` +
-      `    <div class="proj-cats" role="tablist" aria-label="Project categories">` +
-      `      <button type="button" class="proj-cat-btn${activeCategory === 'all' ? ' active' : ''}" data-cat="all">All <span class="proj-cat-count">${allProjects.length}</span></button>` +
-      PROJECT_CATEGORIES.map((c) => {
-        const count = countByCat.get(c.id) || 0;
-        return `<button type="button" class="proj-cat-btn${activeCategory === c.id ? ' active' : ''}" data-cat="${escapeHtml(c.id)}">${escapeHtml(c.label)} <span class="proj-cat-count">${count}</span></button>`;
-      }).join('') +
       `    </div>` +
       `  </div>` +
       `  <div class="proj-scroll" id="projExplorerBody"></div>` +
@@ -1213,24 +1304,18 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
     );
   }
 
-  function renderDetail(slug: string, requestedTab: string) {
-    const project = allProjects.find((p) => p.slug === slug);
-    if (!project) {
-      view = { type: 'explorer' };
-      render();
-      return;
-    }
-
+  function renderSoftwareProjectDetail(project: ProjectEntry, requestedTab: string) {
     const screenshots = resolveScreenshots(project);
     const tabs = getDetailTabs(project, screenshots);
     const activeTab = tabs.some((t) => t.id === requestedTab) ? requestedTab : 'overview';
     view = { type: 'detail', slug: project.slug, tab: activeTab };
 
     const t = project.theme;
+    const pType = projectTypeOf(project);
     const styleVars = `--p-accent:${t.accent};--p-accent-2:${t.accentSecondary};--p-bg:${t.bg};--p-surface:${t.surface};--p-border:${t.border};`;
 
     appRoot.innerHTML =
-      `<div class="proj-detail" data-layout="${escapeHtml(project.layout)}" data-btn="${escapeHtml(t.buttonStyle)}" style="${styleVars}">` +
+      `<div class="proj-detail" data-project-type="${escapeHtml(pType)}" data-layout="${escapeHtml(project.layout)}" data-btn="${escapeHtml(t.buttonStyle)}" style="${styleVars}">` +
       `  <div class="pd-nav">` +
       `    <button type="button" class="pd-back-btn" id="pdBack">&larr; Back</button>` +
       `    <div class="pd-crumb"><span>Projects</span><span>/</span><strong>${escapeHtml(project.title)}</strong></div>` +
@@ -1254,6 +1339,45 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
       `</div>`;
 
     wireCommandSearch(project, screenshots);
+  }
+
+  /**
+   * Hardware project detail renderer.
+   * Currently delegates to the software detail layout; will be replaced with
+   * hardware-specific sections (BOM, wiring/pinout, firmware, enclosure) once provided.
+   */
+  function renderHardwareProjectDetail(project: ProjectEntry, requestedTab: string) {
+    renderSoftwareProjectDetail(project, requestedTab);
+  }
+
+  /**
+   * Automation project detail renderer.
+   * Currently delegates to the software detail layout; will be replaced with
+   * automation-specific sections (triggers/crons, workflow graph, integrations, logs) once provided.
+   */
+  function renderAutomationProjectDetail(project: ProjectEntry, requestedTab: string) {
+    renderSoftwareProjectDetail(project, requestedTab);
+  }
+
+  function renderDetail(slug: string, requestedTab: string) {
+    const project = allProjects.find((p) => p.slug === slug);
+    if (!project) {
+      view = { type: 'explorer' };
+      render();
+      return;
+    }
+
+    switch (projectTypeOf(project)) {
+      case 'hardware':
+        renderHardwareProjectDetail(project, requestedTab);
+        return;
+      case 'automation':
+        renderAutomationProjectDetail(project, requestedTab);
+        return;
+      case 'software':
+      default:
+        renderSoftwareProjectDetail(project, requestedTab);
+    }
   }
 
   function wireCommandSearch(project: ProjectEntry, screenshots: ResolvedScreenshot[]) {
@@ -1376,13 +1500,22 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
         return;
       }
 
-      // Category filter in Explorer
+      // Project-type section tab switcher (Software / Hardware / Automations)
+      const typeTabBtn = target.closest('[data-proj-type]') as HTMLElement | null;
+      if (typeTabBtn && view.type === 'explorer') {
+        const nextType = typeTabBtn.getAttribute('data-proj-type');
+        if (nextType === 'software' || nextType === 'hardware' || nextType === 'automation') {
+          activeType = nextType;
+          const bodyEl = appRoot.querySelector('#projExplorerBody') as HTMLElement | null;
+          if (bodyEl) renderExplorerBody(bodyEl);
+        }
+        return;
+      }
+
+      // Software sub-category filter in Explorer
       const catBtn = target.closest('[data-cat]') as HTMLElement | null;
       if (catBtn && view.type === 'explorer') {
-        activeCategory = catBtn.getAttribute('data-cat') || 'all';
-        appRoot.querySelectorAll('[data-cat]').forEach((b) => {
-          b.classList.toggle('active', b.getAttribute('data-cat') === activeCategory);
-        });
+        activeSoftwareCategory = catBtn.getAttribute('data-cat') || 'all';
         const bodyEl = appRoot.querySelector('#projExplorerBody') as HTMLElement | null;
         if (bodyEl) renderExplorerBody(bodyEl);
         return;
@@ -1390,7 +1523,7 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
 
       // Reset empty search filters
       if (target.closest('#projResetFilters')) {
-        activeCategory = 'all';
+        activeSoftwareCategory = 'all';
         searchQuery = '';
         renderExplorer();
         return;
