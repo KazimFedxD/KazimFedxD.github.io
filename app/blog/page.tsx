@@ -158,8 +158,8 @@ export default function BlogIndexPage() {
       </section>
 
       <OsPromoBanner
-        hintCommand="projects"
-        description="Explore the live projects behind these engineering write-ups inside the interactive FX-01 Desktop."
+        hintCommand="blog"
+        description="Read these engineering guides natively inside the FX-01 Desktop Blog app — complete with live TOC scroll-spy, copyable code blocks, and one-click project deep-links."
       />
     </PageShell>
   )

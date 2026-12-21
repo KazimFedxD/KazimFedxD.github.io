@@ -94,6 +94,9 @@ export const BOX_COMPUTER_MARKUP = `
             <a class="dicon" href="/projects" data-app="projects">
               <div class="glyph icon-code"></div><span>Projects</span>
             </a>
+            <a class="dicon" href="/blog" data-app="blog">
+              <div class="glyph icon-blog"></div><span>Blog</span>
+            </a>
             <a class="dicon" href="/contact" data-app="contact">
               <div class="glyph icon-mail"></div><span>Contact</span>
             </a>
@@ -138,6 +141,7 @@ export const BOX_COMPUTER_MARKUP = `
             <button data-app="term">Terminal</button>
             <button data-app="about">About Me</button>
             <button data-app="projects">Projects</button>
+            <button data-app="blog">Blog</button>
             <button data-app="contact">Contact</button>
             <button data-app="hire">Hire Me</button>
             <button data-app="resume">Resume</button>

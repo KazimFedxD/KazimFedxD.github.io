@@ -49,6 +49,7 @@ interface ResolvedScreenshot {
 interface ProjectsAppHooks {
   openExternal: (url: string) => void;
   initialProject?: string | null;
+  onApiReady?: (api: { openProject: (slug: string) => void }) => void;
 }
 
 type ViewState =
@@ -1921,6 +1922,17 @@ function renderSoftwareProjectDetail(project: ProjectEntry, requestedTab: string
     },
     { signal }
   );
+
+  hooks.onApiReady?.({
+    openProject: (slug: string) => {
+      const target = slug.toLowerCase().trim();
+      const matched = allProjects.find((p) => p.slug.toLowerCase() === target);
+      if (matched) {
+        activeType = projectTypeOf(matched);
+        openProject(matched.slug);
+      }
+    },
+  });
 
   render();
 

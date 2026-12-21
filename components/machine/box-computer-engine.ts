@@ -32,7 +32,9 @@ import { getSortedProjects } from '@/portfolio_data/projectsData';
 import { PRIVACY_POLICY } from '@/portfolio_data/content/privacy';
 import { TERMS_OF_SERVICE } from '@/portfolio_data/content/terms';
 import { escapeHtml, renderInlineHtml } from '@/lib/portfolio/legal-inline';
+import { getAllBlogPosts } from '@/lib/portfolio/blog';
 import { buildProjectsApp } from './projects-app';
+import { buildBlogApp } from './blog-app';
 import emailjs from '@emailjs/browser';
 
 // ponytail: identity literal - the only "who am I" hardcode the engine carries.
@@ -233,6 +235,7 @@ export interface BoxComputerOptions {
   autoPowerOn?: boolean;
   initialApp?: string | null;
   initialProject?: string | null;
+  initialPost?: string | null;
 }
 
 export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions) {
@@ -277,6 +280,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
   var bootHubPower = root.querySelector('#bootHubPower');
   var pendingApp = bootOpts && bootOpts.initialApp ? bootOpts.initialApp : null;
   var pendingProject = bootOpts && bootOpts.initialProject ? bootOpts.initialProject : null;
+  var pendingPost = bootOpts && bootOpts.initialPost ? bootOpts.initialPost : null;
   var shutdownBtn = root.querySelector('#shutdownBtn');
   var fxSplash = root.querySelector('#fxSplash');
   var fxSplashBar = root.querySelector('#fxSplashBar');
@@ -813,9 +817,14 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     if (pendingApp) {
       var appToOpen = pendingApp;
       var projectToOpen = pendingProject;
+      var postToOpen = pendingPost;
       pendingApp = null;
       pendingProject = null;
-      openApp(appToOpen, projectToOpen ? { project: projectToOpen } : undefined);
+      pendingPost = null;
+      var openOpts = undefined;
+      if (projectToOpen) openOpts = { project: projectToOpen };
+      else if (postToOpen) openOpts = { post: postToOpen };
+      openApp(appToOpen, openOpts);
     }
   }
 
@@ -992,6 +1001,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     '  about           short bio',
     '  contact         how to reach me',
     '  hire            why you should hire me',
+    '  blog [slug]     engineering blog (opens Blog app on desktop)',
     '  privacy         privacy policy (opens Legal on desktop)',
     '  tos             terms of service (opens Legal on desktop)',
     '  github          open the real GitHub profile in a new tab',
@@ -1037,6 +1047,46 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       term.addLine(IDENTITY.name + ' — ' + (skills.header && skills.header.subtitle ? skills.header.subtitle : 'available for hire'), WHITE);
       term.addLine(IDENTITY.achievementsLine, WHITE);
       term.addLine('run `contact` to reach out.', DIM);
+      term.addLine('', DIM); return;
+    }
+    if (cmd === 'blog' || cmd.indexOf('blog ') === 0) {
+      var blogArg = trimmed.slice(4).trim();
+      var posts = getAllBlogPosts();
+      if (blogArg) {
+        var needle = blogArg.toLowerCase();
+        var match = posts.find(function (p) {
+          return p.slug.toLowerCase() === needle ||
+            p.slug.toLowerCase().indexOf(needle) !== -1 ||
+            p.shortTitle.toLowerCase().indexOf(needle) !== -1 ||
+            p.title.toLowerCase().indexOf(needle) !== -1;
+        });
+        if (!match) {
+          term.addLine('blog: no article matching "' + blogArg + '"', RED);
+          term.addLine('run `blog` to list all published slugs.', DIM);
+          term.addLine('', DIM); return;
+        }
+        term.addLine(match.title, WHITE);
+        term.addLine(match.category + ' · ' + match.readingTimeMinutes + ' min read · updated ' + match.dateModified, DIM);
+        term.addLine('https://' + IDENTITY.host + '/blog/' + match.slug, DIM);
+        if (ctx === 'window') {
+          openApp('blog', { post: match.slug });
+          term.addLine('opened in Blog app.', PRIMARY);
+        } else {
+          term.addLine('run `startx` and open Blog to read on desktop.', DIM);
+        }
+        term.addLine('', DIM); return;
+      }
+      term.addLine('engineering blog (' + posts.length + ' articles):', WHITE);
+      posts.forEach(function (p) {
+        term.addLine('  ' + p.slug + '  (' + p.readingTimeMinutes + 'm · ' + p.dateModified + ')', PRIMARY);
+        term.addLine('    ' + p.shortTitle + ' — ' + p.category, DIM);
+      });
+      if (ctx === 'window') {
+        openApp('blog');
+        term.addLine('opened Blog window. tip: run `blog <slug>` to jump straight to an article.', DIM);
+      } else {
+        term.addLine('run `startx` and open Blog to read on desktop.', DIM);
+      }
       term.addLine('', DIM); return;
     }
     if (cmd === 'privacy' || cmd === 'tos' || cmd === 'terms' || cmd === 'legal') {
@@ -1101,7 +1151,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       return;
     }
     if (cmd === 'ls') {
-      term.addLine('about.md  contact.md  hire.md  privacy.md  terms.md  projects/  games/  .bashrc', DIM);
+      term.addLine('about.md  contact.md  hire.md  privacy.md  terms.md  projects/  blog/  games/  .bashrc', DIM);
       term.addLine('', DIM); return;
     }
     if (cmd === 'pwd') { term.addLine('/home/' + IDENTITY.handle, WHITE); term.addLine('', DIM); return; }
@@ -1181,7 +1231,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
 
   // real shell tab-completion, not the browser's native "jump focus to
   // the next element" behavior a bare <input> gives you by default
-  var ALL_CMDS = ['help','whoami','about','ls','contact','hire','privacy','tos','legal','github','guess','rps','pwd','date','uname','uptime','neofetch','cowsay','fortune','echo','startx','clear'];
+  var ALL_CMDS = ['help','whoami','about','ls','contact','hire','blog','privacy','tos','legal','github','guess','rps','pwd','date','uname','uptime','neofetch','cowsay','fortune','echo','startx','clear'];
   function tabComplete(inputEl, term){
     var val = inputEl.value.toLowerCase();
     if (!val) return;
@@ -1519,6 +1569,9 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       { name: 'projects', type: 'dir', children: [
         { name: 'readme.md', type: 'file', app: 'projects' },
       ] },
+      { name: 'blog', type: 'dir', children: getAllBlogPosts().map(function (p) {
+        return { name: p.slug + '.md', type: 'file', app: 'blog', post: p.slug };
+      }) },
       { name: 'games', type: 'dir', children: [
         { name: 'minesweeper', type: 'file', app: 'minesweeper' },
         { name: 'snake', type: 'file', app: 'snake' },
@@ -1607,6 +1660,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       var FILE_ICON_MAP = {
         about: 'icon-user',
         projects: 'icon-code',
+        blog: 'icon-blog',
         contact: 'icon-mail',
         hire: 'icon-briefcase',
         legal: 'icon-legal',
@@ -1625,7 +1679,12 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
         item.innerHTML = '<div class="glyph"><span class="icon-mask ' + iconCls + '"></span></div><span>' + escapeHtml(child.name) + '</span>';
         item.addEventListener('click', function(){
           if (child.type === 'dir') { stack.push(child); draw(); }
-          else openApp(child.app, child.tab ? { tab: child.tab } : undefined);
+          else {
+            var nextOpts = undefined;
+            if (child.post) nextOpts = { post: child.post };
+            else if (child.tab) nextOpts = { tab: child.tab };
+            openApp(child.app, nextOpts);
+          }
         });
         list.appendChild(item);
       });
@@ -2301,6 +2360,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     if (id === 'term') return 'icon-terminal';
     if (id === 'about') return 'icon-user';
     if (id === 'projects') return 'icon-code';
+    if (id === 'blog') return 'icon-blog';
     if (id === 'contact') return 'icon-mail';
     if (id === 'hire') return 'icon-briefcase';
     if (id === 'resume') return 'icon-resume';
@@ -2690,6 +2750,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
   function appTitle(id){
     if (id === 'term') return 'Terminal — ' + IDENTITY.handle + '@fedxd.net';
     if (id === 'projects') return 'Projects';
+    if (id === 'blog') return 'Blog';
     if (id === 'files') return 'My Files';
     if (id === 'resume') return 'Resume';
     if (id === 'minesweeper') return 'Minesweeper';
@@ -2707,24 +2768,30 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       if (id === 'legal' && opts && opts.tab && openApps[id].setLegalTab) {
         openApps[id].setLegalTab(opts.tab);
       }
+      if (id === 'blog' && opts && opts.post && openApps[id].openBlogPost) {
+        openApps[id].openBlogPost(opts.post);
+      }
+      if (id === 'projects' && opts && opts.project && openApps[id].openProjectSlug) {
+        openApps[id].openProjectSlug(opts.project);
+      }
       return;
     }
     var isTerm = id === 'term';
     var win = makeWinChrome(appTitle(id));
     var small = isSmall();
     var n = Object.keys(openApps).length;
-    var isProjects = id === 'projects';
+    var isWideApp = id === 'projects' || id === 'blog';
     var areaW = windowsEl.clientWidth || window.innerWidth;
     var areaH = windowsEl.clientHeight || Math.max(300, window.innerHeight - 34);
-    var defaultW = isProjects
+    var defaultW = isWideApp
       ? Math.min(880, Math.max(460, areaW - 110))
       : Math.min(760, Math.max(420, areaW - 150));
-    var defaultH = isProjects
+    var defaultH = isWideApp
       ? Math.min(580, Math.max(360, areaH - 48))
       : Math.min(540, Math.max(320, areaH - 64));
     defaultW = Math.min(defaultW, Math.max(320, areaW - 16));
     defaultH = Math.min(defaultH, Math.max(240, areaH - 16));
-    var baseLeft = (isProjects ? 86 : 112) + (n % 6) * 28;
+    var baseLeft = (isWideApp ? 86 : 112) + (n % 6) * 28;
     var baseTop = 22 + (n % 6) * 24;
     var spawnLeft = Math.max(8, Math.min(baseLeft, Math.max(8, areaW - defaultW - 8)));
     var spawnTop = Math.max(8, Math.min(baseTop, Math.max(8, areaH - defaultH - 8)));
@@ -2738,6 +2805,8 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     var termApi = null;
     var cleanup = null;
     var setLegalTab = null;
+    var openBlogPost = null;
+    var openProjectSlug = null;
     if (isTerm) {
       body.innerHTML = '<div class="win-term"><canvas></canvas>' +
         '<input class="typecatcher" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input" /></div>';
@@ -2774,12 +2843,32 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     } else if (id === 'projects') {
       cleanup = buildProjectsApp(body, {
         initialProject: opts && opts.project ? opts.project : null,
+        onApiReady: function (api) {
+          openProjectSlug = api.openProject;
+        },
         openExternal: function (url) {
           if (/^https?:\/\//i.test(url)) {
             window.open(url, '_blank', 'noopener,noreferrer');
           }
         },
       });
+    } else if (id === 'blog') {
+      var blogHandle = buildBlogApp(body, {
+        initialPost: opts && opts.post ? opts.post : null,
+        openExternal: function (url) {
+          if (/^https?:\/\//i.test(url)) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          }
+        },
+        openApp: function (targetApp, targetOpts) {
+          openApp(targetApp, targetOpts);
+        },
+        openProject: function (slug) {
+          openApp('projects', { project: slug });
+        },
+      });
+      cleanup = blogHandle.cleanup;
+      openBlogPost = blogHandle.openPost;
     } else if (id === 'files') {
       buildFileManager(body);
     } else if (id === 'minesweeper') {
@@ -2866,6 +2955,8 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       term: termApi,
       cleanup: cleanup,
       setLegalTab: setLegalTab,
+      openBlogPost: openBlogPost,
+      openProjectSlug: openProjectSlug,
       minimized: false,
       maximized: false,
       restoreRect: null,

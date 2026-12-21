@@ -273,6 +273,17 @@ const STATIC_CARDS = [
 
 const BLOG_CARDS = [
   {
+    slug: "offline-ai-intrusion-detection-arduino-esp8266",
+    eyebrow: "HARDWARE & EDGE AI",
+    badge: "Arduino + ESP8266 + Vision",
+    title: "Offline AI Intrusion Detection System",
+    subtitle: "Event-driven HC-SR501 PIR wakeup, 3x220 ohm UART divider, raw AT commands, and a 400 MB CPU-only YOLOv8n + DeepFace stack.",
+    tags: ["Arduino", "ESP8266", "YOLOv8n", "DeepFace", "Linux"],
+    accent: "#F97316",
+    accentSecondary: "#FACC15",
+    bg: "#140B06",
+  },
+  {
     slug: "voice-first-ai-dialogue-django-channels",
     eyebrow: "BACKEND & VOICE AI",
     badge: "TeachBack Architecture",

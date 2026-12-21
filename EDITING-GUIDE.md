@@ -2,9 +2,9 @@
 
 This guide maps **every editable piece of content in the repository** — whether it lives in a data file (`portfolio_data/`, `config/`), hardcoded inside code (`components/machine/`, `app/`, `lib/`), or as a static asset (`public/`) — and shows **every place your edit updates** across:
 
-1. **The FX-01 Desktop OS** (`/`) — Boot sequence, `Fx` splash, Terminal, and all 15 desktop apps.
-2. **The Static SEO & Portfolio Routes** — `/portfolio`, `/about`, `/projects`, `/projects/[slug]`, `/skills`, `/experience`, `/education`, `/achievements`, `/contact`, `/privacy`, `/tos`.
-3. **Machine-Readable & Crawler Feeds** — `/llms.txt`, `/llms-full.txt`, `/content.json`, `/content.txt`, `/sitemap.xml`, `/robots.txt`.
+1. **The FX-01 Desktop OS** (`/`) — Boot sequence, `Fx` splash, Terminal, and all 16 desktop apps (including `Projects` and `Blog`).
+2. **The Static SEO & Portfolio Routes** — `/portfolio`, `/about`, `/projects`, `/projects/[slug]`, `/blog`, `/blog/[slug]`, `/hire`, `/skills`, `/experience`, `/education`, `/achievements`, `/contact`, `/privacy`, `/tos`.
+3. **Machine-Readable & Crawler Feeds** — `/llms.txt`, `/llms-full.txt`, `/content.json`, `/content.txt`, `/rss.xml`, `/sitemap.xml`, `/robots.txt`.
 
 ---
 
@@ -15,6 +15,7 @@ This guide maps **every editable piece of content in the repository** — whethe
 | **Name, Bio Summary, Taglines, Stats** | `portfolio_data/content/home.json`, `config/constants.ts` | `lib/portfolio/identity.ts`, `components/seo/semantic-fallback.tsx`, `components/seo/page-shell.tsx` | Desktop Terminal, About Me hero, `/`, `/portfolio`, `/about`, JSON-LD, all feeds |
 | **About Me / Long Bio** | `portfolio_data/content/about.ts` *(keep `about.md` in sync)* | `components/machine/box-computer-engine.ts` (`PAGES.about` status pill/headings), `app/about/page.tsx` (`metadata` + headings), `app/portfolio/page.tsx` (`Who I am` summary) | Desktop `About Me` app, `/about`, `/portfolio`, `/llms-full.txt`, `/content.json`, `/content.txt` |
 | **Projects (Cards, Categories, Featured, Themes, Detail Pages, Screenshots)** | `portfolio_data/projectsData.js`, `portfolio_data/*-data.js`, `public/screenshots/<Dir>/` | `lib/portfolio/projects.ts` (`LONG_FORM` map & `inferStatus` for `/projects/[slug]`), `lib/portfolio/slugs.ts` (`MANUAL_SLUG_OVERRIDES`), `portfolio_data/links.json`, `app/projects/page.tsx` (`metadata`) | Desktop `Projects` multi-app, `/projects`, `/projects/[slug]`, `/portfolio`, `/sitemap.xml`, all feeds |
+| **Blog Posts (Engineering Articles, Categories & OG Cards)** | `portfolio_data/blog/post-*.ts`, `portfolio_data/blog/index.ts` | `scripts/generate-og-images.mjs` (`BLOG_CARDS` for 1200×630 PNG), `components/machine/blog-app.ts` (`CATEGORY_THEMES` if adding a new category), `app/blog/page.tsx` (`metadata`) | Desktop `Blog` app, `My Files` (`blog/`), Terminal `blog`, `/blog`, `/blog/[slug]`, `/rss.xml`, `/sitemap.xml`, all feeds |
 | **Skills & Hire Me** | `portfolio_data/content/skills.json`, `portfolio_data/content/contact.json` (`tags`) | `components/machine/box-computer-engine.ts` (`PAGES.hire` status pill/buttons), `app/skills/page.tsx` (`metadata` + H1), `lib/portfolio/identity.ts` (`knowsAbout`) | Desktop `Hire Me` app, Terminal `hire`, `/skills`, `/about`, `/portfolio`, all feeds |
 | **Experience** | `portfolio_data/content/experience.json` | `app/experience/page.tsx` (`metadata` + headings) | Desktop `About Me` app, `/experience`, `/about`, `/portfolio`, all feeds |
 | **Education** | `portfolio_data/content/education.json` | **`app/portfolio/page.tsx`** (Education section is hardcoded!), `app/education/page.tsx` (`metadata`) | Desktop `Contact` footer location, `/education`, `/llms-full.txt`, `/content.json`, `/content.txt` |
@@ -25,7 +26,7 @@ This guide maps **every editable piece of content in the repository** — whethe
 | **FX-01 Hardware Shell, Boot, `Fx` Splash & Audio** | — | `components/machine/box-computer-markup.ts`, `components/machine/box-computer-engine.ts`, `components/machine/box-computer.css` | `/` interactive workstation |
 | **Terminal Shell Commands & `My Files`** | — | `components/machine/box-computer-engine.ts` (`HELP`, `ALL_CMDS`, `runShellCommand`, `FS_TREE`, `FILE_ICON_MAP`) | Desktop `Terminal` app, `My Files` app |
 | **7 Built-In Games** | — | `components/machine/box-computer-engine.ts` (`buildMinesweeper`..`buildSimon`), `components/machine/box-computer.css` | Desktop game apps |
-| **Brand Colors, Glass Theme & Fonts** | — | `app/globals.css`, `components/machine/box-computer.css`, `components/machine/projects-app.css`, `app/layout.tsx`, `config/constants.ts` (`THEME_COLOR`) | Entire site + mobile browser chrome |
+| **Brand Colors, Glass Theme & Fonts** | — | `app/globals.css`, `components/machine/box-computer.css`, `components/machine/projects-app.css`, `components/machine/blog-app.css`, `app/layout.tsx`, `config/constants.ts` (`THEME_COLOR`) | Entire site + mobile browser chrome |
 | **Error / 404 / Admin Easter Egg** | — | `app/not-found.tsx`, `app/error.tsx`, `app/global-error.tsx`, `app/admin/page.tsx` | `/404`, error boundary, `/admin` |
 
 ---
@@ -34,14 +35,16 @@ This guide maps **every editable piece of content in the repository** — whethe
 
 ```mermaid
 flowchart TD
-    PD["portfolio_data/content/*<br/>(home, about.ts, skills, experience,<br/>education, achievements, contact, privacy, terms)"] --> Lib["lib/portfolio/*<br/>(content.ts, identity.ts, projects.ts, slugs.ts)"]
+    PD["portfolio_data/content/*<br/>(home, about.ts, skills, experience,<br/>education, achievements, contact, privacy, terms)"] --> Lib["lib/portfolio/*<br/>(content.ts, identity.ts, projects.ts, blog.ts, slugs.ts)"]
     PD --> Engine["components/machine/box-computer-engine.ts<br/>(About, Contact, Hire, Legal, Terminal, My Files)"]
-    ProjReg["portfolio_data/projectsData.js<br/>(+ 9 *-data.js + public/screenshots/)"] --> ProjApp["components/machine/projects-app.ts<br/>(Multi-View Projects App)"]
+    ProjReg["portfolio_data/projectsData.js<br/>(+ 10 *-data.js + public/screenshots/)"] --> ProjApp["components/machine/projects-app.ts<br/>(Multi-View Projects App)"]
     ProjReg --> Lib
+    BlogReg["portfolio_data/blog/*<br/>(types.ts, index.ts, post-*.ts)"] --> Lib
+    Lib --> BlogApp["components/machine/blog-app.ts<br/>(FX-01 Engineering Blog App)"]
     Const["config/constants.ts"] --> Lib
     Const --> Layout["app/layout.tsx"]
-    Lib --> Routes["Static Routes<br/>/portfolio, /about, /projects, /projects/[slug],<br/>/skills, /experience, /education, /achievements,<br/>/contact, /privacy, /tos"]
-    Lib --> Feeds["Machine Feeds<br/>/llms.txt, /llms-full.txt,<br/>/content.json, /content.txt, /sitemap.xml"]
+    Lib --> Routes["Static Routes<br/>/portfolio, /about, /projects, /projects/[slug],<br/>/blog, /blog/[slug], /hire, /skills, /experience,<br/>/education, /achievements, /contact, /privacy, /tos"]
+    Lib --> Feeds["Machine Feeds<br/>/llms.txt, /llms-full.txt, /rss.xml,<br/>/content.json, /content.txt, /sitemap.xml"]
 ```
 
 ---
@@ -239,6 +242,128 @@ The desktop OS Projects app automatically reads `detailData` from `projectsData.
 
 ---
 
+### 8b. Engineering Blog Posts (FX-01 OS `Blog` App + `/blog` & `/blog/[slug]`)
+
+Blog posts use a single typed TypeScript data source under **`portfolio_data/blog/`** (schema defined in `portfolio_data/blog/types.ts`). One post module feeds **both** the interactive FX-01 Desktop `Blog` app and the zero-JS static routes (`/blog`, `/blog/[slug]`), plus `/sitemap.xml`, `/rss.xml`, `/llms.txt`, `/llms-full.txt`, `/content.json`, `/content.txt`, `My Files` (`/home/kazim/blog/`), and the Terminal `blog` command.
+
+#### A. Adding a New Blog Post (Step-by-Step)
+
+1. **Create a new post module** at `portfolio_data/blog/post-<short-name>.ts` following the `BlogPost` schema:
+   ```ts
+   import type { BlogPost } from "./types"
+
+   export const myNewPost: BlogPost = {
+     slug: "my-new-engineering-post",           // URL-safe, keep stable once published!
+     title: "Full Article H1 Headline Explaining the Architecture",
+     shortTitle: "Short Title (28-38 chars)",   // Rendered as `<shortTitle> | Kazim Abbas (FedxD)` (50-60 total)
+     description:
+       "Self-contained 140-160 character meta description with no raw apostrophes so verify:seo passes cleanly.",
+     leadAnswer:
+       "40-60 word inverted-pyramid direct answer placed immediately under the H1 and on index cards.",
+     category: "Backend & Voice AI",            // Existing categories get themed accents automatically
+     datePublished: "2026-12-22",               // YYYY-MM-DD (controls newest-first sort order)
+     dateModified: "2026-12-22",                // YYYY-MM-DD (drives sitemap <lastmod>, RSS, JSON-LD)
+     readingTimeMinutes: 9,
+     keywords: ["Python", "Django", "Architecture", "Kazim Abbas"],
+     ogImage: "/og/blog/my-new-engineering-post.png",
+     relatedProjects: [
+       {
+         slug: "teachback",                     // Must match `slug` in portfolio_data/projectsData.js
+         label: "TeachBack case study",
+         context: "One-line context explaining how this project connects to the article.",
+       },
+     ],
+     relatedPosts: [
+       {
+         slug: "dual-surface-nextjs-static-export-portfolio",
+         label: "Engineering a Dual-Surface Portfolio: Interactive Retro-OS and Zero-JS Static HTML",
+       },
+     ],
+     sections: [
+       {
+         id: "section-url-anchor",              // Unique slug for TOC jump links & scroll-spy
+         heading: "Section H2 Heading",
+         directAnswer:
+           "40-60 word direct summary shown in the highlighted callout immediately beneath the H2.",
+         paragraphs: [
+           "Body paragraph. Inline **bold**, *italic*, `inline code`, and [links](https://example.com) render automatically in the OS Blog app.",
+         ],
+         bullets: ["Optional bullet point"],    // Optional
+         numberedSteps: ["Optional step 1"],    // Optional
+         table: {                               // Optional comparison table
+           caption: "Optional table caption",
+           headers: ["Column A", "Column B"],
+           rows: [["Row 1A", "Row 1B"]],
+         },
+         codeBlock: {                           // Optional terminal-framed code block with Copy button
+           language: "python",
+           caption: "Caption shown in code header",
+           code: `print("hello from fedxd.net")`,
+         },
+         subsections: [                         // Optional H3 subsections
+           {
+             heading: "Subsection H3 Heading",
+             paragraphs: ["Subsection prose..."],
+             bullets: ["Optional nested bullet"],
+             codeBlock: { language: "bash", caption: "Command", code: "echo ok" },
+           },
+         ],
+         citations: [                           // Optional inline primary-source pills
+           { label: "Official Spec or Docs", url: "https://example.com/docs" },
+         ],
+       },
+     ],
+     references: [
+       { label: "Primary Source Reference", url: "https://example.com/spec" },
+     ],
+   }
+   ```
+2. **Register the post in `portfolio_data/blog/index.ts`**:
+   Import your exported constant and add it to the `BLOG_POSTS` array. (`lib/portfolio/blog.ts` sorts posts automatically by `datePublished` descending, so the newest post automatically becomes the **Latest Issue** spotlight in the FX-01 OS `Blog` app.)
+3. **Add its 1200×630 Open Graph social card in `scripts/generate-og-images.mjs`**:
+   Append an entry to `BLOG_CARDS` matching your `slug`, then run:
+   ```bash
+   npm run generate:og
+   ```
+   This writes `public/og/blog/<slug>.png` (verified by `npm run verify:seo`).
+4. *(Optional)* **Cross-link & theme**:
+   - Add your new post to `relatedPosts` inside relevant older `portfolio_data/blog/post-*.ts` files.
+   - If you introduce a brand-new `category` name, add an accent palette entry to `CATEGORY_THEMES` in `components/machine/blog-app.ts` (otherwise it gracefully falls back to purple/green).
+   - Deep-link straight to a post inside the OS using `/?app=blog&post=<slug>`.
+
+#### B. Editing an Existing Blog Post
+
+1. Open the matching file in **`portfolio_data/blog/post-*.ts`** and edit its sections, paragraphs, code blocks, tables, or metadata.
+2. **Bump `dateModified`** (`YYYY-MM-DD`) so `/sitemap.xml`, `/rss.xml`, and `TechArticle` JSON-LD reflect the freshness update.
+3. **Do not change `slug`** on an already-published article (changing `slug` breaks indexed `/blog/<slug>` URLs, `/og/blog/<slug>.png`, and `relatedPosts` links).
+4. If you change the title, subtitle, or tags shown on the social preview card, update the matching `BLOG_CARDS` entry in `scripts/generate-og-images.mjs` and re-run `npm run generate:og`.
+
+#### C. SEO & Validator Guardrails (`npm run verify:seo`)
+
+Every blog post is automatically audited by `scripts/verify-seo.mjs` during verification:
+- **`shortTitle` budget (28–38 chars):** Combined with the site suffix (` | Kazim Abbas (FedxD)`), the rendered `<title>` **must be 50–60 characters** and unique across the site.
+- **`description` budget (140–160 chars, no raw apostrophes):** Must be strictly **140–160 characters**, unique, and avoid raw `'` characters (which Next.js escapes as `&#x27;`).
+- **`ogImage`:** Must point to `/og/blog/<slug>.png`, exist on disk, and measure exactly **1200×630 px**.
+- **`relatedProjects[].slug`:** Must match a real `slug` in `portfolio_data/projectsData.js` so both `/projects/<slug>` links and the FX-01 OS Blog → Projects cross-app deep-links resolve cleanly.
+
+#### D. What Auto-Updates When You Add or Edit a Post
+
+| Surface | Updates Automatically? | Notes |
+| --- | --- | --- |
+| FX-01 Desktop `Blog` app (`components/machine/blog-app.ts`) | ✅ Auto | Index, Latest Issue spotlight, search, dynamic category pills, reader, TOC scroll-spy, copyable code blocks, cross-app project links |
+| FX-01 `My Files` (`blog/<slug>.md`) & Terminal (`blog`, `blog <slug>`) | ✅ Auto | Dynamically populated from `getAllBlogPosts()` |
+| Static `/blog` & `/blog/[slug]` + `TechArticle` JSON-LD | ✅ Auto | `generateStaticParams()` emits every registered slug |
+| `/sitemap.xml`, `/rss.xml`, `/llms.txt`, `/llms-full.txt`, `/content.json`, `/content.txt` | ✅ Auto | Driven by `getAllBlogPosts()` and `dateModified` |
+| OG social preview PNG (`public/og/blog/<slug>.png`) | ⚠️ Manual | Add to `BLOG_CARDS` in `scripts/generate-og-images.mjs` and run `npm run generate:og` |
+
+#### E. Verify After Adding or Editing a Blog Post
+
+```bash
+npm run generate:og && npx tsc --noEmit && npx next build && npm run verify:seo
+```
+
+---
+
 ### 9. FX-01 Workstation Shell, Boot Sequence, `Fx` Splash, Terminal, `My Files` & Games
 
 #### Hardware Shell, Desktop Chrome & Splash Markup
@@ -264,8 +389,8 @@ The desktop OS Projects app automatically reads `detailData` from `projectsData.
 - **`components/machine/box-computer-engine.ts`**:
   - `HELP` array — text shown when running `help`.
   - `ALL_CMDS` array — tab-completion list.
-  - `runShellCommand()` — implementation of `whoami`, `about`, `contact`, `hire`, `privacy`/`tos`/`terms`/`legal`, `github`, `guess`, `rps`, `ls`, `pwd`, `date`, `uname`, `uptime`, `neofetch` (live GitHub stats via `/api/github/stats`), `cowsay`, `fortune` (5 quotes), `echo`, `clear`, `sudo`, `startx`.
-  - `FS_TREE` & `FILE_ICON_MAP` — folders and files shown inside the `My Files` app.
+  - `runShellCommand()` — implementation of `whoami`, `about`, `contact`, `hire`, `blog` (`blog [slug]`), `privacy`/`tos`/`terms`/`legal`, `github`, `guess`, `rps`, `ls`, `pwd`, `date`, `uname`, `uptime`, `neofetch` (live GitHub stats via `/api/github/stats`), `cowsay`, `fortune` (5 quotes), `echo`, `clear`, `sudo`, `startx`.
+  - `FS_TREE` & `FILE_ICON_MAP` — folders and files shown inside the `My Files` app (`blog/` is populated dynamically from `getAllBlogPosts()`).
 
 #### 7 Built-In Games
 All 7 games live in **`components/machine/box-computer-engine.ts`** (logic, canvas colors, HUD text) and **`components/machine/box-computer.css`** (board & HUD styling):
@@ -278,6 +403,7 @@ All 7 games live in **`components/machine/box-computer-engine.ts`** (logic, canv
 - **`app/globals.css`** — Global Tailwind v4 OKLCH tokens (`--primary`, `--accent`, `--phosphor`, `--background`, `--card`, `:root` dark + `.light` mode) used by all standalone SEO routes (`/about`, `/projects`, `/skills`, etc.).
 - **`components/machine/box-computer.css`** (`.rm-machine` root) — Hardware shell (`--shell*`), CRT screen (`--screen-bg`, `--phosphor`), and Modern Linux Glass tokens (`--glass-bg`, `--glass-surface`, `--glass-border*`, `--accent-purple`, `--accent-green`, `--text-*`, `--sans`, `--mono`).
 - **`components/machine/projects-app.css`** — Consumes `.rm-machine` tokens plus per-project `--p-accent`, `--p-accent-2`, `--p-bg`, `--p-surface`, `--p-border` injected from each project's `theme` object in `portfolio_data/projectsData.js`.
+- **`components/machine/blog-app.css`** — Consumes `.rm-machine` tokens plus per-category `--b-accent` and `--b-accent-2` accents from `CATEGORY_THEMES` in `components/machine/blog-app.ts` (including CSS container queries for the adaptive sticky TOC rail).
 - **`app/layout.tsx`** — Loads Google Fonts `Inter` (`--font-inter`) and `JetBrains_Mono` (`--font-jetbrains-mono`).
 - **`config/constants.ts`** — `THEME_COLOR` (`#7a6aa8`) for mobile browser chrome.
 

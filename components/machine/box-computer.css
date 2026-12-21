@@ -520,6 +520,7 @@
 .rm-machine .icon-home { --icon-url: url('/machine/icons/home.svg'); }
 .rm-machine .icon-resume { --icon-url: url('/machine/icons/resume.svg'); }
 .rm-machine .icon-legal { --icon-url: url('/machine/icons/legal.svg'); }
+.rm-machine .icon-blog { --icon-url: url('/machine/icons/blog.svg'); }
 .rm-machine .icon-minimize { --icon-url: url('/machine/icons/minimize.svg'); }
 .rm-machine .icon-maximize { --icon-url: url('/machine/icons/maximize.svg'); }
 .rm-machine .icon-restore { --icon-url: url('/machine/icons/restore.svg'); }

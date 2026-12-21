@@ -27,7 +27,11 @@ export function BoxComputer() {
     let engineCleanup: (() => void) | undefined
     let loadingPromise: Promise<void> | null = null
 
-    const bootEngine = (initialApp?: string | null, initialProject?: string | null) => {
+    const bootEngine = (
+      initialApp?: string | null,
+      initialProject?: string | null,
+      initialPost?: string | null
+    ) => {
       if (disposed || loadingPromise) return
       const hubBtn = root.querySelector("#bootHubPower") as HTMLButtonElement | null
       if (hubBtn) {
@@ -42,6 +46,7 @@ export function BoxComputer() {
             autoPowerOn: true,
             initialApp: initialApp ?? null,
             initialProject: initialProject ?? null,
+            initialPost: initialPost ?? null,
           })
         })
         .catch(() => {
@@ -61,13 +66,15 @@ export function BoxComputer() {
     pwrBtn?.addEventListener("click", onPowerTrigger, { once: true })
     hubPowerBtn?.addEventListener("click", onPowerTrigger, { once: true })
 
-    // Support deep-links from static project/SEO pages: /?app=projects&project=<slug>
+    // Support deep-links from static project/blog/SEO pages:
+    // /?app=projects&project=<slug> or /?app=blog&post=<slug>
     try {
       const params = new URLSearchParams(window.location.search)
       const appParam = params.get("app")
       const projectParam = params.get("project")
+      const postParam = params.get("post")
       if (appParam) {
-        bootEngine(appParam, projectParam)
+        bootEngine(appParam, projectParam, postParam)
       }
     } catch {
       // ignore invalid URL search strings

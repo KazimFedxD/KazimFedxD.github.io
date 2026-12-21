@@ -19,7 +19,68 @@ import { OsPromoBanner, SectionHeading } from "@/components/seo/seo-ui"
 import { JsonLd, breadcrumbsSchema, techArticleSchema } from "@/lib/portfolio/json-ld"
 import { buildPageMetadata } from "@/lib/portfolio/metadata"
 import { estimateWordCount, getAllBlogSlugs, getBlogPost } from "@/lib/portfolio/blog"
+import { parseInlineTokens } from "@/lib/portfolio/legal-inline"
 import { SITE_URL } from "@/config/constants"
+
+function InlineBlogText({ text }: { text: string }) {
+  const tokens = parseInlineTokens(text)
+  return (
+    <>
+      {tokens.map((tok, idx) => {
+        switch (tok.type) {
+          case "text":
+            return <span key={idx}>{tok.value}</span>
+          case "bold":
+            return (
+              <strong key={idx} className="font-semibold text-[#ffffff]">
+                {tok.value}
+              </strong>
+            )
+          case "italic":
+            return (
+              <em key={idx} className="italic text-[#f2edff]">
+                {tok.value}
+              </em>
+            )
+          case "code":
+            return (
+              <code
+                key={idx}
+                className="rounded-md border border-violet-300/20 bg-[#151026] px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300"
+              >
+                {tok.value}
+              </code>
+            )
+          case "link": {
+            const isExternal = tok.href.startsWith("http")
+            if (tok.href.startsWith("/")) {
+              return (
+                <Link
+                  key={idx}
+                  href={tok.href}
+                  className="text-violet-300 underline decoration-violet-400/50 underline-offset-4 transition hover:text-emerald-300"
+                >
+                  {tok.label}
+                </Link>
+              )
+            }
+            return (
+              <a
+                key={idx}
+                href={tok.href}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                className="text-violet-300 underline decoration-violet-400/50 underline-offset-4 transition hover:text-emerald-300"
+              >
+                {tok.label}
+              </a>
+            )
+          }
+        }
+      })}
+    </>
+  )
+}
 
 export const dynamicParams = false
 
@@ -119,7 +180,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
           {/* Inverted-pyramid direct answer immediately under H1 */}
           <p className="mt-5 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.06] p-4 text-[15.5px] leading-7 text-[#f2edff]">
-            {post.leadAnswer}
+            <InlineBlogText text={post.leadAnswer} />
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-violet-300/12 pt-4 font-mono text-xs text-[#c9c0e4]">
@@ -185,13 +246,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
               {/* 40-60 word direct answer under every H2 */}
               <div className="seo-glass rounded-2xl border-l-2 border-l-violet-400 p-5">
-                <p className="text-[15px] font-medium leading-7 text-[#f2edff]">{section.directAnswer}</p>
+                <p className="text-[15px] font-medium leading-7 text-[#f2edff]">
+                  <InlineBlogText text={section.directAnswer} />
+                </p>
               </div>
 
               <div className="space-y-4">
                 {section.paragraphs.map((p, pIdx) => (
                   <p key={pIdx} className="text-[15.5px] leading-8 text-[#e2ddf3]">
-                    {p}
+                    <InlineBlogText text={p} />
                   </p>
                 ))}
               </div>
@@ -203,7 +266,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                       <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-emerald-400/35 bg-emerald-400/12 font-mono text-xs font-bold text-emerald-300">
                         {sIdx + 1}
                       </span>
-                      <span>{step}</span>
+                      <span>
+                        <InlineBlogText text={step} />
+                      </span>
                     </li>
                   ))}
                 </ol>
@@ -214,7 +279,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   {section.bullets.map((b, bIdx) => (
                     <li key={bIdx} className="flex items-start gap-3 text-[15px] leading-7 text-[#e2ddf3]">
                       <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden />
-                      <span>{b}</span>
+                      <span>
+                        <InlineBlogText text={b} />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -245,7 +312,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                               key={cIdx}
                               className={cIdx === 0 ? "px-3 py-3 font-semibold text-[#f7f5ff]" : "px-3 py-3 leading-6"}
                             >
-                              {cell}
+                              <InlineBlogText text={cell} />
                             </td>
                           ))}
                         </tr>
@@ -275,9 +342,21 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     <h3 className="text-lg font-bold tracking-tight text-[#f7f5ff]">{sub.heading}</h3>
                     {sub.paragraphs.map((sp, spIdx) => (
                       <p key={spIdx} className="text-[15px] leading-7 text-[#d5cde8]">
-                        {sp}
+                        <InlineBlogText text={sp} />
                       </p>
                     ))}
+                    {sub.bullets && sub.bullets.length > 0 && (
+                      <ul className="space-y-2 pt-1">
+                        {sub.bullets.map((sb, sbIdx) => (
+                          <li key={sbIdx} className="flex items-start gap-2.5 text-[15px] leading-7 text-[#e2ddf3]">
+                            <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden />
+                            <span>
+                              <InlineBlogText text={sb} />
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     {sub.codeBlock && (
                       <figure className="mt-3 overflow-hidden rounded-xl border border-violet-300/18 bg-[#090612]">
                         {sub.codeBlock.caption && (
@@ -417,8 +496,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       </article>
 
       <OsPromoBanner
-        hintCommand="projects"
-        description="Boot the interactive FX-01 Desktop to inspect the live project explorer, terminal commands, and themed case studies."
+        hintCommand={`blog ${post.slug}`}
+        description="Read this article inside the interactive FX-01 Desktop Blog app alongside the live project explorer, terminal, and themed case studies."
       />
     </PageShell>
   )

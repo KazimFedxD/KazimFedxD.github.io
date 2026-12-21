@@ -380,3 +380,19 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 **Rejected:**
 - *CSS `transition` on `left`, `top`, `width`, and `height`.* Triggers continuous layout reflows and repeated `ResizeObserver` callbacks on Terminal/game canvases during maximize/restore, causing visible stutter.
 - *Static CSS `@keyframes` toward a hardcoded bottom-left corner.* Cannot track the dynamic horizontal position of each app's actual pill in `#tasklist` when multiple apps are open or reordered.
+
+
+## 2026-12-21 19:26 — FX-01 OS Blog App, Cross-App Deep Linking & Blog Authoring Runbook
+
+**Decision:** Build a dedicated, strictly-typed FX-01 OS **Blog** application (`components/machine/blog-app.ts` + `components/machine/blog-app.css` + `public/machine/icons/blog.svg`) reading directly from the existing single-source-of-truth blog data layer (`portfolio_data/blog/*` via `lib/portfolio/blog.ts`), wire it across every OS entry point (desktop `<a class="dicon" href="/blog" data-app="blog">` tile, Start menu `#rootmenu`, window manager with wide `880x580` default sizing, Terminal `blog` / `blog <slug>` command, `My Files` dynamic `blog/` folder, and `/?app=blog&post=<slug>` URL deep-linking), expose `onApiReady({ openProject })` on `projects-app.ts` for seamless Blog → Projects cross-app navigation, and document the complete Blog authoring/editing runbook in `EDITING-GUIDE.md` (§8b).
+
+**Why:**
+- Reusing `lib/portfolio/blog.ts` (which has zero Node dependencies) guarantees 100% single-source-of-truth parity between the FX-01 Desktop Blog app, the static `/blog` and `/blog/[slug]` pages, `/rss.xml`, `/sitemap.xml`, and all LLM/crawler feeds — adding a future post to `portfolio_data/blog/index.ts` automatically surfaces it everywhere including `My Files` and Terminal.
+- Using CSS Container Queries (`container-name: blog-reader`) inside `.blog-reader-scroll` lets the sticky Table-of-Contents rail adapt dynamically to the OS window's own dragged/maximized width rather than only the browser viewport.
+- Mirroring `projects-app.ts`'s dedicated module architecture keeps `box-computer-engine.ts` clean while giving the Blog reader full editorial polish (Latest Issue spotlight, live search & dynamic category filtering, reading progress bar, active-section scroll-spy, terminal-chrome copyable code blocks, and inline Markdown formatting via `renderInlineHtml`).
+- Adding a real `<a class="dicon" href="/blog">` tile preserves Cmd/Ctrl/middle-click navigation to `/blog` and strengthens non-JS crawlability on `/` while plain left-click launches the native OS window.
+
+**Rejected:**
+- *Embedding `/blog` inside an `<iframe>` within an OS window.* Breaks Modern Linux Glass theme cohesion, prevents native cross-app deep-linking (`Blog → Projects / About / Hire / Contact`), and duplicates page chrome (`PageShell` header/footer) inside a window.
+- *Duplicating blog prose inside `PAGES.blog` in `box-computer-engine.ts`.* Violates single source of truth and would require manual edits in two places for every new article.
+- *Static hardcoded `FS_TREE` blog entries.* Would drift out of sync whenever a new blog post is added later; deriving `blog/` children dynamically from `getAllBlogPosts()` keeps `My Files` permanently accurate.
