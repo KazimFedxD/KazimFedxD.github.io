@@ -36,6 +36,72 @@ export interface ProjectTelemetryMetric {
   detail?: string
 }
 
+export interface HardwareBomRow {
+  component: string
+  role: string
+  pinMapping: string
+  specs: string
+}
+
+export interface HardwareCircuitSpotlight {
+  title: string
+  summary: string
+  formula: string
+  wiringDiagram: string
+  electricalNotes: string
+}
+
+export interface HardwareSubsystem {
+  title: string
+  file: string
+  badge?: string
+  intro: string
+  points: { label: string; detail: string }[]
+}
+
+export interface HardwareChallenge {
+  title: string
+  description: string
+  subPoints?: { label: string; detail: string }[]
+}
+
+export interface HardwareArchitectureStage {
+  step: number
+  title: string
+  description: string
+  subStages?: { stage: string; title: string; description: string }[]
+}
+
+export interface HardwareRoadmapItem {
+  title: string
+  description: string
+}
+
+export interface HardwareDetailData {
+  tagline: string
+  telemetry: ProjectTelemetryMetric[]
+  overview: {
+    problem: string
+    bridgeIntro: string
+    pillars: { title: string; description: string }[]
+  }
+  systemArchitecture: {
+    intro: string
+    nodes: { name: string; detail: string }[]
+    stages: HardwareArchitectureStage[]
+  }
+  hardwareEngineering: {
+    bom: HardwareBomRow[]
+    circuitSpotlight: HardwareCircuitSpotlight
+  }
+  softwareFirmware: HardwareSubsystem[]
+  engineeringChallenges: HardwareChallenge[]
+  roadmap: {
+    intro: string
+    items: HardwareRoadmapItem[]
+  }
+}
+
 export interface ProjectDetail {
   slug: string
   title: string
@@ -94,6 +160,7 @@ export interface ProjectDetail {
   knownIssues: string[]
   futureEnhancements: string[]
   relatedProjects: string[]
+  hardwareDetail?: HardwareDetailData | null
 }
 
 // ============================================================

@@ -16,6 +16,7 @@ const cache = new Map<string, Date>()
 
 // Map project slugs to their dedicated data bundle (when one exists)
 const PROJECT_BUNDLE_FILES: Record<string, string> = {
+  "ai-verified-smart-intrusion-detection-system": "portfolio_data/smart-intrusion-detection-data.js",
   teachback: "portfolio_data/teachback-data.js",
   "fedxd-data-container-fxdc": "portfolio_data/fedxd-data-container-data.js",
   fexobot: "portfolio_data/fexobot-data.js",

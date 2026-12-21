@@ -28,9 +28,11 @@ import { fxquestData } from "@/portfolio_data/fxquest-data"
 import { portfolioWebsiteData } from "@/portfolio_data/portfolio-website-data"
 import { teachbackData } from "@/portfolio_data/teachback-data"
 import { voiceMatterData } from "@/portfolio_data/voicematter-data"
+import { smartIntrusionDetectionData } from "@/portfolio_data/smart-intrusion-detection-data"
 
 import { findProjectBySlug, getAllProjectSlugs, projectPath, slugify } from "@/lib/portfolio/slugs"
 import type {
+  HardwareDetailData,
   ProjectDetail,
   ProjectFeature,
   ProjectSummary,
@@ -46,6 +48,7 @@ type RawBundle = Record<string, unknown> & {
 }
 
 const LONG_FORM: Record<string, RawBundle> = {
+  "ai-verified-smart-intrusion-detection-system": smartIntrusionDetectionData as unknown as RawBundle,
   "fedxd-data-container-fxdc": fedxdDataContainerData as unknown as RawBundle,
   fexobot: fexobotData as unknown as RawBundle,
   fincore: fincoreData as unknown as RawBundle,
@@ -291,6 +294,9 @@ function extractVersion(bundle: RawBundle, rowBadge: string | null): string | nu
 
 function inferRuntimePlatform(tech: string[], category: string): string | null {
   const joined = tech.join(" ").toLowerCase()
+  if (joined.includes("arduino") && joined.includes("esp8266")) {
+    return "Arduino Uno R3 (ATmega328P) + ESP8266 + Linux Python 3"
+  }
   if (joined.includes("django")) return "Python / Django (Docker, ASGI/WSGI)"
   if (joined.includes("next.js") || joined.includes("react")) return "Web Browser / Node.js"
   if (joined.includes("discord.py")) return "Python 3.12 / Discord.py 2.0"
@@ -301,6 +307,7 @@ function inferRuntimePlatform(tech: string[], category: string): string | null {
 }
 
 function inferApplicationCategory(category: string, slug: string): string | null {
+  if (slug === "ai-verified-smart-intrusion-detection-system") return "SecurityApplication"
   if (slug === "teachback") return "EducationalApplication"
   if (slug === "fincore") return "FinanceApplication"
   if (slug === "skyntel") return "UtilitiesApplication"
@@ -320,6 +327,7 @@ function inferOperatingSystem(bundle: RawBundle, tech: string[]): string | null 
     return [...new Set(supported)].join(", ")
   }
   const joined = tech.join(" ").toLowerCase()
+  if (joined.includes("arduino") && joined.includes("linux")) return "Arduino Firmware (AVR), Linux"
   if (joined.includes("wayland") || joined.includes("pipewire")) return "Linux (Wayland)"
   if (joined.includes("react") || joined.includes("django")) return "Web, Linux, macOS, Windows"
   if (joined.includes("python")) return "Cross-platform (Linux, macOS, Windows)"
@@ -706,5 +714,6 @@ function normaliseToProjectDetail(
     knownIssues: arr<string>(bundle.knownIssues),
     futureEnhancements: arr<string>(bundle.futureEnhancements),
     relatedProjects: arr<string>(bundle.relatedProjects),
+    hardwareDetail: (bundle.hardwareDetail as HardwareDetailData | undefined) ?? null,
   }
 }

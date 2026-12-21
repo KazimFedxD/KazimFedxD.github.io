@@ -18,7 +18,7 @@ export interface ProjectTheme {
   buttonStyle: 'pill' | 'rounded' | 'sharp' | string;
 }
 
-export type ProjectLayout = 'showcase' | 'dashboard' | 'terminal' | 'discord' | string;
+export type ProjectLayout = 'showcase' | 'dashboard' | 'terminal' | 'discord' | 'hardware' | string;
 
 export interface ProjectEntry {
   order: number;
@@ -927,9 +927,10 @@ function renderActionButtons(project: ProjectEntry): string {
 function renderLayoutHero(project: ProjectEntry, screenshots: ResolvedScreenshot[]): string {
   const d = rec(project.detailData);
   const shortDesc = str(d?.shortDescription) || project.description;
+  const badgeNorm = project.badge ? project.badge.replace(/[^\w\s-]+/g, '').trim().toLowerCase() : '';
   const badges = arr<Record<string, unknown>>(d?.badges)
     .map((b) => str(b.text))
-    .filter(Boolean);
+    .filter((b) => Boolean(b) && b.toLowerCase() !== badgeNorm);
   const quickCmd = extractQuickCommand(project);
   const cmdsCount = arr(d?.commands).length;
   const epsCount = arr(d?.apiEndpoints).length;
@@ -1029,12 +1030,14 @@ function renderProjectCard(project: ProjectEntry, isFeaturedSlot: boolean): stri
   const shownTech = project.tech.slice(0, maxPills);
   const extraTech = Math.max(0, project.tech.length - maxPills);
   const styleAttr = `--p-accent:${project.theme.accent};--p-accent-2:${project.theme.accentSecondary};`;
+  const pType = projectTypeOf(project);
+  const chipLabel = pType === 'software' ? categoryLabel(project.category) : projectTypeMeta(pType).shortLabel;
 
   return (
     `<button type="button" class="proj-card${isFeaturedSlot ? ' proj-card-featured' : ''}" data-open-slug="${escapeHtml(project.slug)}" style="${styleAttr}">` +
     `<div class="proj-card-stripe" aria-hidden="true"></div>` +
     `<div class="proj-card-meta-row">` +
-    `<span class="proj-cat-chip">${escapeHtml(categoryLabel(project.category))}</span>` +
+    `<span class="proj-cat-chip">${escapeHtml(chipLabel)}</span>` +
     (project.badge
       ? `<span class="proj-badge-chip">${escapeHtml(project.badge)}</span>`
       : isFeaturedSlot
@@ -1304,7 +1307,282 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
     );
   }
 
-  function renderSoftwareProjectDetail(project: ProjectEntry, requestedTab: string) {
+  function getHardwareDetail(project: ProjectEntry): Record<string, unknown> | null {
+  return rec(rec(project.detailData)?.hardwareDetail);
+}
+
+const HARDWARE_DETAIL_TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'architecture', label: 'Architecture' },
+  { id: 'circuit', label: 'Hardware & Circuit' },
+  { id: 'firmware', label: 'Firmware & Edge AI' },
+  { id: 'challenges', label: 'Challenges & Roadmap' },
+];
+
+function renderHardwareHero(project: ProjectEntry, hw: Record<string, unknown>): string {
+  const d = rec(project.detailData);
+  const tagline = str(hw.tagline);
+  const shortDesc = str(d?.shortDescription) || project.description;
+  const badgeNorm = project.badge ? project.badge.replace(/[^\w\s-]+/g, '').trim().toLowerCase() : '';
+  const badges = arr<Record<string, unknown>>(d?.badges)
+    .map((b) => str(b.text))
+    .filter((b) => Boolean(b) && b.toLowerCase() !== badgeNorm);
+  const telemetry = arr<Record<string, unknown>>(hw.telemetry);
+
+  const badgePills =
+    (project.badge ? `<span class="pd-hero-badge">${escapeHtml(project.badge)}</span>` : '') +
+    badges
+      .slice(0, 4)
+      .map((b) => `<span class="pd-chip">${escapeHtml(b)}</span>`)
+      .join('');
+
+  return (
+    `<header class="pd-hero pd-hero-hardware">` +
+    `<div class="pd-hw-hero-main">` +
+    `<div class="pd-hero-top">` +
+    `<span class="pd-kicker">// hardware project</span>` +
+    (badgePills ? `<div class="pd-hero-badges">${badgePills}</div>` : '') +
+    `</div>` +
+    `<h1 class="pd-title">${escapeHtml(project.title)}</h1>` +
+    (tagline ? `<p class="pd-hw-tagline">${escapeHtml(tagline)}</p>` : '') +
+    `<p class="pd-lead">${escapeHtml(shortDesc)}</p>` +
+    renderActionButtons(project) +
+    `</div>` +
+    (telemetry.length
+      ? `<div class="pd-hw-telemetry">` +
+        telemetry
+          .map(
+            (m) =>
+              `<div class="pd-hw-kpi">` +
+              `<span class="pd-hw-kpi-lbl">${escapeHtml(str(m.label))}</span>` +
+              `<span class="pd-hw-kpi-val">${escapeHtml(str(m.value))}</span>` +
+              (str(m.detail) ? `<span class="pd-hw-kpi-sub">${escapeHtml(str(m.detail))}</span>` : '') +
+              `</div>`
+          )
+          .join('') +
+        `</div>`
+      : '') +
+    `</header>`
+  );
+}
+
+function renderHardwareTabContent(project: ProjectEntry, hw: Record<string, unknown>, tabId: string): string {
+  if (tabId === 'architecture') {
+    const arch = rec(hw.systemArchitecture);
+    const nodes = arr<Record<string, unknown>>(arch?.nodes);
+    const stages = arr<Record<string, unknown>>(arch?.stages);
+    return (
+      `<div class="pd-section">` +
+      `<h2 class="pd-sec-title">End-to-End System Architecture</h2>` +
+      (str(arch?.intro) ? `<p class="pd-text">${escapeHtml(str(arch?.intro))}</p>` : '') +
+      (nodes.length
+        ? `<div class="pd-cards-grid pd-hw-nodes">` +
+          nodes
+            .map(
+              (n) =>
+                `<div class="pd-card pd-card-highlight">` +
+                `<div class="pd-card-title">${escapeHtml(str(n.name))}</div>` +
+                `<p class="pd-text pd-hw-mono">${escapeHtml(str(n.detail))}</p>` +
+                `</div>`
+            )
+            .join('') +
+          `</div>`
+        : '') +
+      `<div class="pd-flow-steps">` +
+      stages
+        .map((st, idx) => {
+          const num = st.step !== undefined ? String(st.step) : String(idx + 1);
+          const subStages = arr<Record<string, unknown>>(st.subStages);
+          return (
+            `<div class="pd-flow-step">` +
+            `<span class="pd-step-num">${escapeHtml(num)}</span>` +
+            `<div class="pd-step-body">` +
+            `<div class="pd-card-title">${escapeHtml(str(st.title))}</div>` +
+            `<p class="pd-text">${escapeHtml(str(st.description))}</p>` +
+            (subStages.length
+              ? `<div class="pd-hw-substages">` +
+                subStages
+                  .map(
+                    (ss) =>
+                      `<div class="pd-hw-substage">` +
+                      `<span class="pd-chip">${escapeHtml(str(ss.stage))}</span>` +
+                      `<div class="pd-card-title">${escapeHtml(str(ss.title))}</div>` +
+                      `<p class="pd-text">${escapeHtml(str(ss.description))}</p>` +
+                      `</div>`
+                  )
+                  .join('') +
+                `</div>`
+              : '') +
+            `</div></div>`
+          );
+        })
+        .join('') +
+      `</div></div>`
+    );
+  }
+
+  if (tabId === 'circuit') {
+    const he = rec(hw.hardwareEngineering);
+    const bom = arr<Record<string, unknown>>(he?.bom);
+    const spot = rec(he?.circuitSpotlight);
+    return (
+      `<div class="pd-section">` +
+      `<h2 class="pd-sec-title">Bill of Materials &amp; Pinout Map</h2>` +
+      `<div class="pd-hw-table-wrap">` +
+      `<table class="pd-hw-table">` +
+      `<thead><tr><th>Component</th><th>Role</th><th>Pin Mapping</th><th>Key Specs &amp; Electrical Notes</th></tr></thead>` +
+      `<tbody>` +
+      bom
+        .map(
+          (row) =>
+            `<tr>` +
+            `<td><strong>${escapeHtml(str(row.component))}</strong></td>` +
+            `<td>${escapeHtml(str(row.role))}</td>` +
+            `<td><code class="pd-hw-pin">${escapeHtml(str(row.pinMapping))}</code></td>` +
+            `<td>${escapeHtml(str(row.specs))}</td>` +
+            `</tr>`
+        )
+        .join('') +
+      `</tbody></table></div></div>` +
+      (spot
+        ? `<div class="pd-section">` +
+          `<h2 class="pd-sec-title">${escapeHtml(str(spot.title))}</h2>` +
+          `<div class="pd-card pd-hw-circuit">` +
+          `<p class="pd-text">${escapeHtml(str(spot.summary))}</p>` +
+          (str(spot.formula)
+            ? `<div class="pd-hw-formula"><code>${escapeHtml(str(spot.formula))}</code></div>`
+            : '') +
+          (str(spot.wiringDiagram)
+            ? `<div class="pd-code-block"><div class="pd-code-head"><span>Breadboard UART Divider Schematic</span><span class="pd-chip">5V → 3.33V</span></div><pre><code>${escapeHtml(str(spot.wiringDiagram))}</code></pre></div>`
+            : '') +
+          (str(spot.electricalNotes)
+            ? `<p class="pd-text">${escapeHtml(str(spot.electricalNotes))}</p>`
+            : '') +
+          `</div></div>`
+        : '')
+    );
+  }
+
+  if (tabId === 'firmware') {
+    const modules = arr<Record<string, unknown>>(hw.softwareFirmware);
+    return (
+      `<div class="pd-section">` +
+      `<h2 class="pd-sec-title">Embedded Firmware &amp; Edge-AI Software Architecture</h2>` +
+      `<div class="pd-hw-modules">` +
+      modules
+        .map((mod) => {
+          const pts = arr<Record<string, unknown>>(mod.points);
+          return (
+            `<div class="pd-card">` +
+            `<div class="pd-card-top">` +
+            `<span class="pd-card-title">${escapeHtml(str(mod.title))}</span>` +
+            (str(mod.file) ? `<span class="pd-chip">${escapeHtml(str(mod.file))}</span>` : '') +
+            `</div>` +
+            (str(mod.badge) ? `<div class="pd-muted">${escapeHtml(str(mod.badge))}</div>` : '') +
+            `<p class="pd-text">${escapeHtml(str(mod.intro))}</p>` +
+            `<ul class="pd-list">` +
+            pts
+              .map(
+                (pt) =>
+                  `<li><strong>${escapeHtml(str(pt.label))}</strong> — ${escapeHtml(str(pt.detail))}</li>`
+              )
+              .join('') +
+            `</ul></div>`
+          );
+        })
+        .join('') +
+      `</div></div>`
+    );
+  }
+
+  if (tabId === 'challenges') {
+    const challenges = arr<Record<string, unknown>>(hw.engineeringChallenges);
+    const roadmap = rec(hw.roadmap);
+    const rmItems = arr<Record<string, unknown>>(roadmap?.items);
+    return (
+      `<div class="pd-section">` +
+      `<h2 class="pd-sec-title">Key Engineering Challenges &amp; Design Decisions (${challenges.length})</h2>` +
+      `<div class="pd-feature-stack">` +
+      challenges
+        .map((ch) => {
+          const subs = arr<Record<string, unknown>>(ch.subPoints);
+          return (
+            `<article class="pd-card">` +
+            `<h3 class="pd-card-title">${escapeHtml(str(ch.title))}</h3>` +
+            `<p class="pd-text">${escapeHtml(str(ch.description))}</p>` +
+            (subs.length
+              ? `<div class="pd-hw-subpoints">` +
+                subs
+                  .map(
+                    (sp) =>
+                      `<div class="pd-hw-subpoint">` +
+                      `<strong>${escapeHtml(str(sp.label))}</strong>` +
+                      `<p class="pd-text">${escapeHtml(str(sp.detail))}</p>` +
+                      `</div>`
+                  )
+                  .join('') +
+                `</div>`
+              : '') +
+            `</article>`
+          );
+        })
+        .join('') +
+      `</div></div>` +
+      (rmItems.length
+        ? `<div class="pd-section">` +
+          `<h2 class="pd-sec-title">Future Roadmap &amp; Scalability</h2>` +
+          (str(roadmap?.intro) ? `<p class="pd-text">${escapeHtml(str(roadmap?.intro))}</p>` : '') +
+          `<div class="pd-cards-grid">` +
+          rmItems
+            .map(
+              (it) =>
+                `<div class="pd-card pd-card-highlight">` +
+                `<div class="pd-card-title">${escapeHtml(str(it.title))}</div>` +
+                `<p class="pd-text">${escapeHtml(str(it.description))}</p>` +
+                `</div>`
+            )
+            .join('') +
+          `</div></div>`
+        : '')
+    );
+  }
+
+  // Default: 'overview'
+  const ov = rec(hw.overview);
+  const pillars = arr<Record<string, unknown>>(ov?.pillars);
+  return (
+    `<div class="pd-section">` +
+    `<h2 class="pd-sec-title">Overview &amp; The Problem</h2>` +
+    `<div class="pd-card">` +
+    `<p class="pd-text pd-text-lg">${escapeHtml(str(ov?.problem))}</p>` +
+    (str(ov?.bridgeIntro)
+      ? `<p class="pd-text"><strong>${escapeHtml(str(ov?.bridgeIntro))}</strong></p>`
+      : '') +
+    `</div>` +
+    (pillars.length
+      ? `<div class="pd-cards-grid">` +
+        pillars
+          .map(
+            (p, idx) =>
+              `<div class="pd-card pd-card-highlight">` +
+              `<span class="pd-chip">Stage 0${idx + 1}</span>` +
+              `<h3 class="pd-card-title">${escapeHtml(str(p.title))}</h3>` +
+              `<p class="pd-text">${escapeHtml(str(p.description))}</p>` +
+              `</div>`
+          )
+          .join('') +
+        `</div>`
+      : '') +
+    `</div>` +
+    `<div class="pd-section">` +
+    `<h2 class="pd-sec-title">Hardware &amp; Edge Tech Stack (${project.tech.length})</h2>` +
+    `<div class="pd-pill-wrap">${project.tech
+      .map((t) => `<span class="pd-tech-pill">${escapeHtml(t)}</span>`)
+      .join('')}</div></div>`
+  );
+}
+
+function renderSoftwareProjectDetail(project: ProjectEntry, requestedTab: string) {
     const screenshots = resolveScreenshots(project);
     const tabs = getDetailTabs(project, screenshots);
     const activeTab = tabs.some((t) => t.id === requestedTab) ? requestedTab : 'overview';
@@ -1343,11 +1621,42 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
 
   /**
    * Hardware project detail renderer.
-   * Currently delegates to the software detail layout; will be replaced with
-   * hardware-specific sections (BOM, wiring/pinout, firmware, enclosure) once provided.
+   * Renders the dedicated hardware case-study view (telemetry KPIs, BOM & Pinout table,
+   * voltage divider circuit spotlight, firmware vs. edge-AI split, challenges & roadmap)
+   * when `detailData.hardwareDetail` is present; falls back to the software layout otherwise.
    */
   function renderHardwareProjectDetail(project: ProjectEntry, requestedTab: string) {
-    renderSoftwareProjectDetail(project, requestedTab);
+    const hw = getHardwareDetail(project);
+    if (!hw) {
+      renderSoftwareProjectDetail(project, requestedTab);
+      return;
+    }
+
+    const activeTab = HARDWARE_DETAIL_TABS.some((t) => t.id === requestedTab) ? requestedTab : 'overview';
+    view = { type: 'detail', slug: project.slug, tab: activeTab };
+
+    const t = project.theme;
+    const styleVars = `--p-accent:${t.accent};--p-accent-2:${t.accentSecondary};--p-bg:${t.bg};--p-surface:${t.surface};--p-border:${t.border};`;
+
+    appRoot.innerHTML =
+      `<div class="proj-detail" data-project-type="hardware" data-layout="hardware" data-btn="${escapeHtml(t.buttonStyle)}" style="${styleVars}">` +
+      `  <div class="pd-nav">` +
+      `    <button type="button" class="pd-back-btn" id="pdBack">&larr; Back</button>` +
+      `    <div class="pd-crumb"><span>Projects</span><span>/</span><span>Hardware</span><span>/</span><strong>${escapeHtml(project.title)}</strong></div>` +
+      `    <span class="pd-layout-tag">hardware</span>` +
+      `  </div>` +
+      `  <div class="pd-scroll" id="pdScroll">` +
+      renderHardwareHero(project, hw) +
+      `    <div class="pd-tabs" role="tablist">${HARDWARE_DETAIL_TABS.map(
+        (tab) =>
+          `<button type="button" class="pd-tab${tab.id === activeTab ? ' active' : ''}" data-pd-tab="${escapeHtml(tab.id)}">${escapeHtml(tab.label)}</button>`
+      ).join('')}</div>` +
+      `    <div class="pd-tab-panel" id="pdTabPanel">` +
+      renderHardwareTabContent(project, hw, activeTab) +
+      `    </div>` +
+      renderRelatedFooter(project) +
+      `  </div>` +
+      `</div>`;
   }
 
   /**
@@ -1536,14 +1845,19 @@ export function buildProjectsApp(container: HTMLElement, hooks: ProjectsAppHooks
         const project = allProjects.find((p) => p.slug === (view as { slug: string }).slug);
         if (!project) return;
         view = { type: 'detail', slug: project.slug, tab: nextTab };
-        const screenshots = resolveScreenshots(project);
         appRoot.querySelectorAll('[data-pd-tab]').forEach((b) => {
           b.classList.toggle('active', b.getAttribute('data-pd-tab') === nextTab);
         });
         const panel = appRoot.querySelector('#pdTabPanel') as HTMLElement | null;
         if (panel) {
-          panel.innerHTML = renderDetailTabContent(project, nextTab, screenshots);
-          wireCommandSearch(project, screenshots);
+          const hw = projectTypeOf(project) === 'hardware' ? getHardwareDetail(project) : null;
+          if (hw) {
+            panel.innerHTML = renderHardwareTabContent(project, hw, nextTab);
+          } else {
+            const screenshots = resolveScreenshots(project);
+            panel.innerHTML = renderDetailTabContent(project, nextTab, screenshots);
+            wireCommandSearch(project, screenshots);
+          }
         }
         return;
       }

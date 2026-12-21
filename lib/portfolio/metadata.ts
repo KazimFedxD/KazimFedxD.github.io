@@ -86,6 +86,11 @@ export function buildPageMetadata(input: PageMetadataInput): Metadata {
  * lands strictly within 50–60 chars) and 140–160 char descriptions (no raw apostrophes).
  */
 export const PROJECT_SEO_COPY: Record<string, { title: string; description: string }> = {
+  "ai-verified-smart-intrusion-detection-system": {
+    title: "Smart Intrusion Detection — Edge IoT",
+    description:
+      "AI-Verified Smart Intrusion Detection System by Kazim Abbas (FedxD): Arduino Uno, ESP8266, PIR sensor, and offline CPU YOLOv8n plus DeepFace SFace AI.",
+  },
   teachback: {
     title: "TeachBack — Voice-First AI Learning",
     description:

@@ -11,7 +11,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import sharp from "sharp"
-import { projectsData, PROJECT_CATEGORIES } from "../portfolio_data/projectsData.js"
+import { projectsData, PROJECT_CATEGORIES, PROJECT_TYPES } from "../portfolio_data/projectsData.js"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, "..")
@@ -339,9 +339,14 @@ async function main() {
   for (const project of projectsData) {
     const slug = projectSlugFromRow(project)
     const cat = PROJECT_CATEGORIES.find((c) => c.id === project.category)
+    const pType = PROJECT_TYPES.find((t) => t.id === project.projectType)
+    const eyebrow =
+      project.projectType && project.projectType !== "software"
+        ? pType?.label || "HARDWARE PROJECT"
+        : cat?.label || "OPEN SOURCE PROJECT"
     const outPath = path.join(OG_PROJECTS_DIR, `${slug}.png`)
     const bytes = await writeCard(outPath, {
-      eyebrow: cat?.label || "OPEN SOURCE PROJECT",
+      eyebrow,
       badge: project.badge || null,
       title: project.title,
       subtitle: project.description,

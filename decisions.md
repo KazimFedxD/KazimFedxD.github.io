@@ -353,3 +353,16 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *Fullscreen covering the taskbar (or browser `requestFullscreen()` API).* Hides the taskbar and breaks quick switching between open/minimized apps.
 - *Unbounded multi-instance spawning per app (e.g., duplicate Projects/About windows).* Clutters the compact CRT taskbar and breaks `openApps[id]` deep-linking (`/?app=projects&project=<slug>`, Legal tab switching).
 - *Unmounting minimized windows from the DOM.* Would destroy live Terminal command history, Projects view state, scroll positions, and active mini-game progress.
+
+## 2026-12-21 18:20 — Reusable Hardware Project Detail Schema & AI-Verified Smart Intrusion Detection System
+
+**Decision:** Replace the placeholder `Anti-Theft AI System` row with `AI-Verified Smart Intrusion Detection System` (`slug: 'ai-verified-smart-intrusion-detection-system'`, `projectType: 'hardware'`, `layout: 'hardware'`), introduce a structured `hardwareDetail` case-study schema in `portfolio_data/smart-intrusion-detection-data.js` (typed via `HardwareDetailData` in `lib/portfolio/types.ts`), and implement dedicated hardware detail renderers on both surfaces — `components/projects/hardware-project-detail.tsx` for `/projects/[slug]` and `renderHardwareProjectDetail()` in `components/machine/projects-app.ts` (5 hardware tabs: `Overview`, `Architecture`, `Hardware & Circuit`, `Firmware & Edge AI`, `Challenges & Roadmap`). Also updated project cards and `scripts/generate-og-images.mjs` to display the project type label (`Hardware`) instead of software sub-category labels for non-software projects.
+
+**Why:**
+- Hardware engineering projects carry fundamentally different technical artifacts than web/software projects: Bills of Materials & pinout mappings, discrete circuit design & electrical equations (e.g., 3× 220 Ω UART voltage divider math and current draw), microcontroller Flash/SRAM budgets, AT-command socket multiplexing, and analog/RF signal-integrity debugging.
+- Authoring a reusable `hardwareDetail` schema in `portfolio_data/<slug>-data.js` keeps both surfaces in sync from one source of truth and lets future hardware builds opt into the full hardware layout automatically while still falling back gracefully to `SoftwareProjectDetail` when `hardwareDetail` is omitted.
+- Keeping standard `shortDescription`, `techStack`, `overview`, and `performance.keyMetrics` populated alongside `hardwareDetail` ensures `/content.json`, `/llms-full.txt`, JSON-LD (`projectSchema`), and `verify:seo` continue extracting real measured data with zero duplication.
+
+**Rejected:**
+- *Hardcoding `AI-Verified Smart Intrusion Detection System` content directly inside `hardware-project-detail.tsx`.* Would prevent reusing the hardware layout for future hardware builds and would break single-source-of-truth parity with the FX-01 OS Projects app.
+- *Shoe-horning BOM tables, voltage divider math, and dual firmware/edge-AI blocks into the software `architecture.services` / `setupSteps` tabs.* Loses semantic clarity for pinouts, electrical notes, and multi-stage verification flows.

@@ -35,6 +35,7 @@ import { fexobotData } from './fexobot-data.js';
 import { fxquestData } from './fxquest-data.js';
 import { portfolioWebsiteData } from './portfolio-website-data.js';
 import { voiceMatterData } from './voicematter-data.js';
+import { smartIntrusionDetectionData } from './smart-intrusion-detection-data.js';
 
 export const MAX_FEATURED_PROJECTS = 2;
 
@@ -146,22 +147,37 @@ export const projectsData = [
   // ============================================================
 
   // ============================================================
-  // ORDER 4: ANTI-THEFT AI SYSTEM (EDGE + HARDWARE)
+  // ORDER 3: AI-VERIFIED SMART INTRUSION DETECTION SYSTEM (EDGE-IOT HARDWARE)
   // ============================================================
   {
     order: 3,
-    slug: 'anti-theft-ai-system',
-    title: 'Anti-Theft AI System',
+    slug: 'ai-verified-smart-intrusion-detection-system',
+    title: 'AI-Verified Smart Intrusion Detection System',
     projectType: 'hardware',
     category: 'ai-voice',
     featured: false,
-    badge: '🧪 Experiment',
-    description: 'Edge anti-theft system built as two halves: a Python vision engine that watches and decides, and a C++ Arduino hub that handles the hardware side in real time.',
-    tech: ['Python', 'C++', 'Arduino'],
+    badge: '🔌 Offline Edge-IoT',
+    description:
+      'Built an end-to-end IoT and computer vision intrusion detection system that pairs an Arduino-driven PIR sensor node with a fully offline Python AI verification server. Designed a custom 3-resistor voltage divider for 5V-to-3.3V UART level shifting, implemented a zero-config UDP/HTTP discovery handshake over raw ESP8266 AT commands, and engineered a CPU-only YOLOv8n + DeepFace pipeline that filters out pets, shadows, and authorized individuals before triggering physical deterrence in seconds.',
+    tech: [
+      'C++ (Arduino)',
+      'Arduino Uno R3',
+      'ESP8266 (ESP-01S)',
+      'AT Command State Machine',
+      'HC-SR501 PIR',
+      'Python',
+      'Flask',
+      'OpenCV',
+      'YOLOv8 Nano',
+      'DeepFace (SFace / ONNX)',
+      'UDP Auto-Discovery',
+      'uv',
+      'Linux',
+    ],
     github: 'https://github.com/KazimFedxD',
     liveDemo: null,
     screenshotDir: null,
-    layout: 'terminal',
+    layout: 'hardware',
     theme: {
       accent: '#F97316',
       accentSecondary: '#FACC15',
@@ -170,11 +186,12 @@ export const projectsData = [
       border: 'rgba(249, 115, 22, 0.30)',
       buttonStyle: 'sharp',
     },
-    detailData: null,
+    detailData: smartIntrusionDetectionData,
     features: [
-      '👁️ Vision engine in Python feeding decisions, not raw frames',
-      '⚙️ C++ Arduino hub running the hardware loop on its own',
-      '🧩 Split engine and hub so either half can be tested alone',
+      '📡 Hardware-first PIR wakeup + zero-config UDP/HTTP IP auto-discovery over raw ESP-01S AT commands',
+      '⚡ Custom 3× 220 Ω voltage divider stepping 5V Arduino UART TX safely to 3.33V at ~7.6 mA',
+      '🧠 Offline CPU-only 3-stage AI gatekeeper: YOLOv8 Nano human filter, DeepFace SFace identity check, and persistence confirmation',
+      '🔊 Bidirectional local Wi-Fi actuation firing a 5V active piezo buzzer with zero cloud dependencies',
     ],
   },
 

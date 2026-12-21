@@ -1574,6 +1574,183 @@
   font-size: 11.5px;
 }
 
+/* ── HARDWARE PROJECT DETAIL EXTENSIONS ──────────────────── */
+.rm-machine .pd-hero-hardware {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rm-machine .pd-hw-hero-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rm-machine .pd-hw-tagline {
+  margin: 0;
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--p-accent-2);
+}
+
+.rm-machine .pd-hw-telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rm-machine .pd-hw-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--p-border);
+  background: color-mix(in srgb, var(--p-surface) 82%, #080402);
+}
+
+.rm-machine .pd-hw-kpi-lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.rm-machine .pd-hw-kpi-val {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--p-accent-2);
+}
+
+.rm-machine .pd-hw-kpi-sub {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.rm-machine .pd-hw-nodes {
+  margin-bottom: 14px;
+}
+
+.rm-machine .pd-hw-mono {
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.rm-machine .pd-hw-substages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rm-machine .pd-hw-substage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--p-border);
+  background: rgba(8, 5, 14, 0.7);
+}
+
+.rm-machine .pd-hw-table-wrap {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--p-border);
+  background: var(--p-surface);
+}
+
+.rm-machine .pd-hw-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12.5px;
+}
+
+.rm-machine .pd-hw-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--p-border);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--p-accent-2);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.rm-machine .pd-hw-table td {
+  padding: 10px 12px;
+  vertical-align: top;
+  line-height: 1.5;
+  color: #e4dff4;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.rm-machine .pd-hw-table tr:last-child td {
+  border-bottom: none;
+}
+
+.rm-machine .pd-hw-pin {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent-green);
+  word-break: break-word;
+}
+
+.rm-machine .pd-hw-circuit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rm-machine .pd-hw-formula {
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--p-border);
+  background: color-mix(in srgb, var(--p-accent) 12%, rgba(8, 4, 2, 0.92));
+  color: var(--p-accent-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-x: auto;
+}
+
+.rm-machine .pd-hw-modules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rm-machine .pd-hw-subpoints {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.rm-machine .pd-hw-subpoint {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--p-border);
+  background: rgba(249, 115, 22, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rm-machine .pd-hw-subpoint strong {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--p-accent-2);
+}
+
 /* ── RESPONSIVE / MOBILE ───────────────────────────────────── */
 @media (max-width: 700px) {
   .rm-machine .proj-topbar {
@@ -1611,5 +1788,12 @@
     flex: 1 1 100%;
     padding: 8px 10px;
     font-size: 12.5px;
+  }
+
+  .rm-machine .pd-hw-telemetry,
+  .rm-machine .pd-hw-substages,
+  .rm-machine .pd-hw-modules,
+  .rm-machine .pd-hw-subpoints {
+    grid-template-columns: 1fr;
   }
 }
