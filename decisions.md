@@ -337,3 +337,19 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *Keeping all 3 sections stacked simultaneously below Featured Projects.* User explicitly opted for 1 visible section at a time switched by the 3 tabs.
 - *Unmounting inactive tab panels on `/projects`.* Would omit `Anti-Theft AI System` from the initial static HTML of `/projects` under `output: "export"`, weakening internal-link discoverability for non-JS crawlers.
 - *Replacing `PROJECT_CATEGORIES` completely.* Software Projects has 19 builds across 4 distinct domains; retaining sub-category filtering inside Software keeps browsing fast.
+
+
+## 2026-12-21 17:58 — FX-01 OS Window Controls, Workspace Maximize & Taskbar Multitasking
+
+**Decision:** Upgrade the FX-01 imperative window manager (`components/machine/box-computer-engine.ts`, `components/machine/box-computer.css`, and new pixel-art mask icons `public/machine/icons/{minimize,maximize,restore}.svg`) with: (1) per-window **Minimize** (`.wmin`), **Maximize / Restore** (`.wmax` + titlebar `dblclick`), and **Close** (`.wclose`) controls inside `.win-actions`; (2) maximize scoped to the `.windows` desktop workspace right above `.panel` (`z-index: 10`, `bottom: 34px`, `pointer-events: none` with `.win { pointer-events: auto }`) so window `zTop` stacking can never climb over the taskbar (`z-index: 30`) or Start Menu (`z-index: 40`); (3) single-instance multi-app window state (`minimized`, `maximized`, `restoreRect`, plus shared `activeAppId`) with automatic focus handoff via `findTopVisibleApp()` and interactive icon-badged `.taskbtn` pills (click to restore minimized, focus background, or minimize currently focused app); (4) synchronous `term.resize()` + `0×0` buffer preservation when minimizing Terminal windows; and (5) scrollable `.rootmenu` (`max-height` + `overflow-y: auto`) plus mobile (`<= 700px`) minimize-to-dock support (with `.wmax` hidden on mobile sheets).
+
+**Why:**
+- Keeping maximized windows inside `.windows` above `.panel` preserves one-click multitasking via the taskbar and Start Menu without needing keyboard shortcuts to exit fullscreen.
+- Giving `.windows` its own CSS stacking context eliminates a latent bug where clicking between open windows ~20 times pushed `zTop` past `.panel` (`z-index: 30`) and `.rootmenu` (`z-index: 40`).
+- Preserving single-instance windows per app `id` while allowing unlimited different apps open simultaneously keeps the taskbar scannable and matches clicking a desktop icon to restore a minimized app.
+- Calling `term.resize()` synchronously on open, restore, and maximize/unmaximize eliminates a 1-frame stretched canvas lag and avoids deferred-`rAF` resizing issues, while guarding `rect < 2px` prevents `display: none` from collapsing Terminal buffers to `1×1`.
+
+**Rejected:**
+- *Fullscreen covering the taskbar (or browser `requestFullscreen()` API).* Hides the taskbar and breaks quick switching between open/minimized apps.
+- *Unbounded multi-instance spawning per app (e.g., duplicate Projects/About windows).* Clutters the compact CRT taskbar and breaks `openApps[id]` deep-linking (`/?app=projects&project=<slug>`, Legal tab switching).
+- *Unmounting minimized windows from the DOM.* Would destroy live Terminal command history, Projects view state, scroll positions, and active mini-game progress.

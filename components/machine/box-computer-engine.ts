@@ -560,6 +560,9 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
 
     function resize(){
       var rect = containerEl.getBoundingClientRect();
+      // Keep the existing canvas buffer intact when a Terminal window is
+      // hidden (display:none while minimized), instead of collapsing to 1x1.
+      if ((rect.width < 2 || rect.height < 2) && canvasEl.width > 1 && canvasEl.height > 1) return;
       // getBoundingClientRect forces a synchronous layout, so this is
       // never stale - but the very first resize() call (fired from
       // initBoxComputer's mount effect) can genuinely land before the
@@ -901,7 +904,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     resetSplash();
     main.clearLines(); main.showPrompt(false);
     desktop.classList.remove('show');
-    windowsEl.innerHTML = ''; tasklist.innerHTML = ''; openApps = {};
+    closeAllApps();
     // resize() reads getBoundingClientRect(), which - unlike a
     // ResizeObserver's box-size tracking - reflects whatever CSS transform
     // happens to be live at that exact instant. Reading it BEFORE
@@ -947,6 +950,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     rootmenu.classList.remove('show');
     main.showPrompt(false);
     desktop.classList.remove('show');
+    closeAllApps();
     pwrring.classList.remove('on');
     playSwitchClick();
     playCollapseThump();
@@ -2282,6 +2286,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
      WINDOW MANAGER
      ================================================================ */
   var openApps = {};
+  var activeAppId = null;
   var zTop = 10;
 
   function updateClock(){
@@ -2292,54 +2297,220 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
   var clockTimer = setInterval(updateClock, 15000);
   onCleanup(function(){ clearInterval(clockTimer); });
 
+  function appIconClass(id){
+    if (id === 'term') return 'icon-terminal';
+    if (id === 'about') return 'icon-user';
+    if (id === 'projects') return 'icon-code';
+    if (id === 'contact') return 'icon-mail';
+    if (id === 'hire') return 'icon-briefcase';
+    if (id === 'resume') return 'icon-resume';
+    if (id === 'legal') return 'icon-legal';
+    if (id === 'files') return 'icon-folder';
+    if (id === 'minesweeper') return 'icon-bomb';
+    if (id === 'snake') return 'icon-snake';
+    if (id === 'tictactoe') return 'icon-grid-3x3';
+    if (id === '2048') return 'icon-grid-2x2';
+    if (id === 'pong') return 'icon-target';
+    if (id === 'memory') return 'icon-card';
+    if (id === 'simon') return 'icon-repeat';
+    return 'icon-folder';
+  }
+
   function makeWinChrome(title){
     var win = document.createElement('div');
     win.className = 'win';
     win.innerHTML =
       '<div class="win-title"><span class="t">' + title + '</span>' +
-      '<button class="win-btn wclose" aria-label="Close"><span class="icon-mask icon-close"></span></button></div>' +
+      '<div class="win-actions">' +
+        '<button type="button" class="win-btn wmin" aria-label="Minimize" title="Minimize"><span class="icon-mask icon-minimize"></span></button>' +
+        '<button type="button" class="win-btn wmax" aria-label="Maximize" title="Maximize"><span class="icon-mask icon-maximize"></span></button>' +
+        '<button type="button" class="win-btn wclose" aria-label="Close" title="Close"><span class="icon-mask icon-close"></span></button>' +
+      '</div></div>' +
       '<div class="win-body"></div>' +
       '<div class="win-resize" aria-hidden="true"></div>';
     return win;
   }
   function bringToFront(win){ zTop++; win.style.zIndex = zTop; }
-  function makeDraggable(win, handle){
+  function findTopVisibleApp(){
+    var bestId = null;
+    var bestZ = -1;
+    Object.keys(openApps).forEach(function(id){
+      var app = openApps[id];
+      if (!app || app.minimized) return;
+      var z = parseInt(app.win.style.zIndex || '0', 10) || 0;
+      if (z >= bestZ) { bestZ = z; bestId = id; }
+    });
+    return bestId;
+  }
+  function syncFocusedClasses(){
+    Object.keys(openApps).forEach(function(id){
+      var app = openApps[id];
+      if (!app) return;
+      app.win.classList.toggle('is-focused', !app.minimized && id === activeAppId);
+    });
+  }
+  function clampFloatingRect(win){
+    if (isSmall()) return;
+    var areaW = windowsEl.clientWidth || window.innerWidth;
+    var areaH = windowsEl.clientHeight || Math.max(240, window.innerHeight - 34);
+    var w = parseFloat(win.style.width) || win.offsetWidth || 480;
+    var h = parseFloat(win.style.height) || win.offsetHeight || 360;
+    var clampedW = Math.min(w, Math.max(320, areaW));
+    var clampedH = Math.min(h, Math.max(240, areaH));
+    win.style.width = clampedW + 'px';
+    win.style.height = clampedH + 'px';
+    var l = parseFloat(win.style.left);
+    var t = parseFloat(win.style.top);
+    if (!isNaN(l)) {
+      var minLeft = -Math.max(0, clampedW - 100);
+      var maxLeft = Math.max(0, areaW - 100);
+      win.style.left = Math.min(Math.max(minLeft, l), maxLeft) + 'px';
+    }
+    if (!isNaN(t)) {
+      var maxTop = Math.max(0, areaH - 36);
+      win.style.top = Math.min(Math.max(0, t), maxTop) + 'px';
+    }
+  }
+  function updateMaxButton(app){
+    var maxBtn = app.win.querySelector('.wmax');
+    if (!maxBtn) return;
+    var icon = maxBtn.querySelector('.icon-mask');
+    if (app.maximized) {
+      maxBtn.setAttribute('aria-label', 'Restore');
+      maxBtn.setAttribute('title', 'Restore');
+      if (icon) { icon.classList.remove('icon-maximize'); icon.classList.add('icon-restore'); }
+    } else {
+      maxBtn.setAttribute('aria-label', 'Maximize');
+      maxBtn.setAttribute('title', 'Maximize');
+      if (icon) { icon.classList.remove('icon-restore'); icon.classList.add('icon-maximize'); }
+    }
+  }
+  function focusApp(id){
+    var app = openApps[id];
+    if (!app) return;
+    var wasMinimized = app.minimized;
+    if (wasMinimized) {
+      app.minimized = false;
+      app.win.classList.remove('is-minimized');
+      if (!app.maximized) clampFloatingRect(app.win);
+    }
+    bringToFront(app.win);
+    activeAppId = id;
+    syncFocusedClasses();
+    syncTaskbar();
+    if (wasMinimized && app.term) {
+      app.term.resize();
+      requestAnimationFrame(function(){ if (openApps[id] && openApps[id].term) openApps[id].term.resize(); });
+    }
+  }
+  function minimizeApp(id){
+    var app = openApps[id];
+    if (!app || app.minimized) return;
+    app.minimized = true;
+    app.win.classList.add('is-minimized');
+    app.win.classList.remove('is-focused');
+    if (document.activeElement && app.win.contains(document.activeElement)) {
+      try { document.activeElement.blur(); } catch (e) {}
+    }
+    if (activeAppId === id) {
+      activeAppId = findTopVisibleApp();
+    }
+    syncFocusedClasses();
+    syncTaskbar();
+  }
+  function toggleMaximizeApp(id){
+    if (isSmall()) return;
+    var app = openApps[id];
+    if (!app) return;
+    if (app.minimized) {
+      app.minimized = false;
+      app.win.classList.remove('is-minimized');
+    }
+    if (!app.maximized) {
+      app.restoreRect = {
+        left: app.win.style.left,
+        top: app.win.style.top,
+        width: app.win.style.width,
+        height: app.win.style.height,
+      };
+      app.maximized = true;
+      app.win.classList.add('is-maximized');
+    } else {
+      app.maximized = false;
+      app.win.classList.remove('is-maximized');
+      if (app.restoreRect) {
+        app.win.style.left = app.restoreRect.left;
+        app.win.style.top = app.restoreRect.top;
+        app.win.style.width = app.restoreRect.width;
+        app.win.style.height = app.restoreRect.height;
+      }
+      clampFloatingRect(app.win);
+    }
+    updateMaxButton(app);
+    focusApp(id);
+    if (app.term) {
+      app.term.resize();
+      requestAnimationFrame(function(){ if (openApps[id] && openApps[id].term) openApps[id].term.resize(); });
+    }
+  }
+  function closeAllApps(){
+    Object.keys(openApps).forEach(function(id){
+      if (openApps[id] && openApps[id].cleanup) {
+        try { openApps[id].cleanup(); } catch (e) {}
+      }
+    });
+    windowsEl.innerHTML = '';
+    tasklist.innerHTML = '';
+    openApps = {};
+    activeAppId = null;
+    zTop = 10;
+  }
+  function makeDraggable(win, handle, id){
     var dragging = false, ox = 0, oy = 0;
     handle.addEventListener('pointerdown', function(e){
       if (isSmall()) return;
       // setPointerCapture on the handle redirects the eventual click to
       // the handle too (per spec, capture retargets the compat mouse
       // events derived from this pointer) - if that capture were taken
-      // unconditionally, clicking the close button inside the title bar
-      // would never actually fire *its* click. Bail before capturing.
+      // unconditionally, clicking the window buttons inside the title bar
+      // would never actually fire *their* click. Bail before capturing.
       if (e.target.closest('.win-btn')) return;
+      focusApp(id);
+      if (openApps[id] && openApps[id].maximized) return;
       dragging = true; handle.setPointerCapture(e.pointerId);
       ox = e.clientX - win.offsetLeft; oy = e.clientY - win.offsetTop;
-      bringToFront(win);
     });
     handle.addEventListener('pointermove', function(e){
       if (!dragging) return;
-      win.style.left = Math.max(0, e.clientX - ox) + 'px';
-      win.style.top = Math.max(0, e.clientY - oy) + 'px';
+      var areaW = windowsEl.clientWidth || window.innerWidth;
+      var areaH = windowsEl.clientHeight || Math.max(240, window.innerHeight - 34);
+      var minLeft = -Math.max(0, win.offsetWidth - 100);
+      var maxLeft = Math.max(0, areaW - 100);
+      var maxTop = Math.max(0, areaH - 36);
+      win.style.left = Math.min(Math.max(minLeft, e.clientX - ox), maxLeft) + 'px';
+      win.style.top = Math.min(Math.max(0, e.clientY - oy), maxTop) + 'px';
     });
-    handle.addEventListener('pointerup', function(e){ dragging = false; });
+    handle.addEventListener('pointerup', function(){ dragging = false; });
+    handle.addEventListener('pointercancel', function(){ dragging = false; });
   }
-  function makeResizable(win, handle, termApi){
+  function makeResizable(win, handle, termApi, id){
     var resizing = false, sx = 0, sy = 0, sw = 0, sh = 0;
     handle.addEventListener('pointerdown', function(e){
       if (isSmall()) return;
+      if (openApps[id] && openApps[id].maximized) return;
       resizing = true; handle.setPointerCapture(e.pointerId);
       sx = e.clientX; sy = e.clientY; sw = win.offsetWidth; sh = win.offsetHeight;
-      bringToFront(win);
+      focusApp(id);
       e.stopPropagation();
     });
     handle.addEventListener('pointermove', function(e){
       if (!resizing) return;
-      win.style.width = Math.max(300, sw + (e.clientX - sx)) + 'px';
-      win.style.height = Math.max(220, sh + (e.clientY - sy)) + 'px';
+      win.style.width = Math.max(320, sw + (e.clientX - sx)) + 'px';
+      win.style.height = Math.max(240, sh + (e.clientY - sy)) + 'px';
       if (termApi) termApi.resize();
     });
     handle.addEventListener('pointerup', function(){ resizing = false; });
+    handle.addEventListener('pointercancel', function(){ resizing = false; });
   }
 
   function appTitle(id){
@@ -2358,7 +2529,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
   }
   function openApp(id, opts){
     if (openApps[id]) {
-      bringToFront(openApps[id].win);
+      focusApp(id);
       if (id === 'legal' && opts && opts.tab && openApps[id].setLegalTab) {
         openApps[id].setLegalTab(opts.tab);
       }
@@ -2369,17 +2540,24 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     var small = isSmall();
     var n = Object.keys(openApps).length;
     var isProjects = id === 'projects';
+    var areaW = windowsEl.clientWidth || window.innerWidth;
+    var areaH = windowsEl.clientHeight || Math.max(300, window.innerHeight - 34);
     var defaultW = isProjects
-      ? Math.min(880, Math.max(540, window.innerWidth - 130))
-      : Math.min(760, Math.max(480, window.innerWidth - 180));
+      ? Math.min(880, Math.max(460, areaW - 110))
+      : Math.min(760, Math.max(420, areaW - 150));
     var defaultH = isProjects
-      ? Math.min(580, Math.max(400, window.innerHeight - 100))
-      : Math.min(540, Math.max(360, window.innerHeight - 120));
-    win.style.left = small ? '0px' : ((isProjects ? 86 : 112) + (n % 6) * 28) + 'px';
-    win.style.top = small ? '0px' : (22 + (n % 6) * 24) + 'px';
+      ? Math.min(580, Math.max(360, areaH - 48))
+      : Math.min(540, Math.max(320, areaH - 64));
+    defaultW = Math.min(defaultW, Math.max(320, areaW - 16));
+    defaultH = Math.min(defaultH, Math.max(240, areaH - 16));
+    var baseLeft = (isProjects ? 86 : 112) + (n % 6) * 28;
+    var baseTop = 22 + (n % 6) * 24;
+    var spawnLeft = Math.max(8, Math.min(baseLeft, Math.max(8, areaW - defaultW - 8)));
+    var spawnTop = Math.max(8, Math.min(baseTop, Math.max(8, areaH - defaultH - 8)));
+    win.style.left = small ? '0px' : spawnLeft + 'px';
+    win.style.top = small ? '0px' : spawnTop + 'px';
     win.style.width = small ? '100%' : defaultW + 'px';
-    win.style.height = small ? 'calc(100% - 30px)' : defaultH + 'px';
-    bringToFront(win);
+    win.style.height = small ? '100%' : defaultH + 'px';
     windowsEl.appendChild(win);
 
     var body = win.querySelector('.win-body');
@@ -2393,11 +2571,12 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       var winInput = body.querySelector('input');
       termApi = createTerm(c, holder, { prompt: IDENTITY.handle + '@fedxd.net:~$ ', inputEl: winInput });
       cleanup = function(){ termApi.destroy(); };
+      termApi.resize();
+      termApi.addLine('Last login: just now', DIM);
+      termApi.addLine('', DIM);
+      termApi.showPrompt(true);
       requestAnimationFrame(function(){
-        termApi.resize();
-        termApi.addLine('Last login: just now', DIM);
-        termApi.addLine('', DIM);
-        termApi.showPrompt(true);
+        if (openApps[id] && openApps[id].term) openApps[id].term.resize();
       });
       holder.addEventListener('click', function(){ winInput.focus({ preventScroll: true }); });
       winInput.addEventListener('input', function(){ termApi.render(); });
@@ -2492,37 +2671,83 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       if (id === 'contact') wireContactForm(body, null);
     }
 
-    win.querySelector('.wclose').addEventListener('click', function(){ closeApp(id); });
-    win.addEventListener('pointerdown', function(){ bringToFront(win); syncTaskbar(); });
-    makeDraggable(win, win.querySelector('.win-title'));
-    makeResizable(win, win.querySelector('.win-resize'), termApi);
+    var titleEl = win.querySelector('.win-title');
+    win.querySelector('.wmin').addEventListener('click', function(e){ e.stopPropagation(); minimizeApp(id); });
+    win.querySelector('.wmax').addEventListener('click', function(e){ e.stopPropagation(); toggleMaximizeApp(id); });
+    win.querySelector('.wclose').addEventListener('click', function(e){ e.stopPropagation(); closeApp(id); });
+    titleEl.addEventListener('dblclick', function(e){
+      if (e.target.closest('.win-btn')) return;
+      toggleMaximizeApp(id);
+    });
+    win.addEventListener('pointerdown', function(e){
+      if (e.target.closest('.win-btn')) return;
+      focusApp(id);
+    });
+    makeDraggable(win, titleEl, id);
+    makeResizable(win, win.querySelector('.win-resize'), termApi, id);
 
-    openApps[id] = { win: win, term: termApi, cleanup: cleanup, setLegalTab: setLegalTab };
-    syncTaskbar();
+    openApps[id] = {
+      id: id,
+      win: win,
+      term: termApi,
+      cleanup: cleanup,
+      setLegalTab: setLegalTab,
+      minimized: false,
+      maximized: false,
+      restoreRect: null,
+    };
+    focusApp(id);
   }
   function closeApp(id){
     if (!openApps[id]) return;
     if (openApps[id].cleanup) openApps[id].cleanup();
     openApps[id].win.remove();
     delete openApps[id];
+    if (activeAppId === id) {
+      activeAppId = findTopVisibleApp();
+    }
+    syncFocusedClasses();
     syncTaskbar();
   }
   function syncTaskbar(){
     tasklist.innerHTML = '';
     Object.keys(openApps).forEach(function(id){
+      var app = openApps[id];
+      if (!app) return;
+      var isActive = !app.minimized && activeAppId === id;
+      var title = appTitle(id);
       var b = document.createElement('button');
-      b.className = 'taskbtn';
+      b.type = 'button';
+      b.className = 'taskbtn' + (isActive ? ' active' : '') + (app.minimized ? ' minimized' : '');
+      b.setAttribute('data-app', id);
+      b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      b.title = app.minimized ? ('Restore ' + title) : (isActive ? ('Minimize ' + title) : ('Focus ' + title));
+      var icon = document.createElement('span');
+      icon.className = 'ticon icon-mask ' + appIconClass(id);
+      icon.setAttribute('aria-hidden', 'true');
       var label = document.createElement('span');
-      label.textContent = appTitle(id);
+      label.className = 'tlabel';
+      label.textContent = title;
       var x = document.createElement('span');
       x.className = 'tclose';
       x.textContent = '×';
-      x.setAttribute('aria-label', 'Close ' + appTitle(id));
+      x.setAttribute('aria-label', 'Close ' + title);
+      x.title = 'Close ' + title;
+      b.appendChild(icon);
       b.appendChild(label);
       b.appendChild(x);
       b.addEventListener('click', function(e){
-        if (e.target === x) { closeApp(id); return; }
-        bringToFront(openApps[id].win);
+        if (e.target === x || (e.target.closest && e.target.closest('.tclose'))) {
+          closeApp(id);
+          return;
+        }
+        if (app.minimized) {
+          focusApp(id);
+        } else if (activeAppId === id) {
+          minimizeApp(id);
+        } else {
+          focusApp(id);
+        }
       });
       tasklist.appendChild(b);
     });
@@ -2577,7 +2802,15 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
   document.addEventListener('click', onOutsideClick);
   onCleanup(function(){ document.removeEventListener('click', onOutsideClick); });
 
-  function onMainResize(){ if (powered) main.resize(); }
+  function onMainResize(){
+    if (powered) main.resize();
+    Object.keys(openApps).forEach(function(id){
+      var app = openApps[id];
+      if (!app || app.minimized) return;
+      if (!app.maximized) clampFloatingRect(app.win);
+      if (app.term) app.term.resize();
+    });
+  }
   window.addEventListener('resize', onMainResize);
   onCleanup(function(){ window.removeEventListener('resize', onMainResize); });
 
