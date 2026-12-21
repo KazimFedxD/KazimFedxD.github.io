@@ -2385,11 +2385,125 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       if (icon) { icon.classList.remove('icon-restore'); icon.classList.add('icon-maximize'); }
     }
   }
-  function focusApp(id){
+  function canAnimateWin(win){
+    return !prefersReduced() && win && typeof win.animate === 'function';
+  }
+  function cancelWinAnim(app){
+    if (!app) return;
+    if (app.anim) {
+      app.anim.onfinish = null;
+      app.anim.oncancel = null;
+      try { app.anim.cancel(); } catch (e) {}
+      app.anim = null;
+    }
+    app.win.classList.remove('is-animating', 'is-minimizing');
+  }
+  function getTaskTargetRect(id){
+    var btn = tasklist.querySelector('.taskbtn[data-app="' + id.replace(/"/g, '\\"') + '"]');
+    var listRect = tasklist.getBoundingClientRect();
+    if (btn) {
+      var btnRect = btn.getBoundingClientRect();
+      var icon = btn.querySelector('.ticon');
+      var iconRect = icon ? icon.getBoundingClientRect() : btnRect;
+      var cx = iconRect.left + iconRect.width / 2;
+      var cy = iconRect.top + iconRect.height / 2;
+      if (listRect.width > 0) {
+        cx = Math.min(Math.max(listRect.left + 12, cx), listRect.right - 12);
+      }
+      return {
+        cx: cx,
+        cy: cy,
+        width: Math.max(24, btnRect.width),
+        height: Math.max(18, btnRect.height),
+      };
+    }
+    var panelRect = (tasklist.parentElement || desktop).getBoundingClientRect();
+    return {
+      cx: panelRect.left + 80,
+      cy: panelRect.top + panelRect.height / 2,
+      width: 110,
+      height: 24,
+    };
+  }
+  function computeRectTransform(baseRect, targetRect){
+    var bw = Math.max(1, baseRect.width);
+    var bh = Math.max(1, baseRect.height);
+    var baseCx = baseRect.left + bw / 2;
+    var baseCy = baseRect.top + bh / 2;
+    var targetCx = targetRect.left + targetRect.width / 2;
+    var targetCy = targetRect.top + targetRect.height / 2;
+    return {
+      dx: targetCx - baseCx,
+      dy: targetCy - baseCy,
+      sx: Math.max(0.05, targetRect.width / bw),
+      sy: Math.max(0.05, targetRect.height / bh),
+    };
+  }
+  function computeConvergeTransform(baseRect, taskTarget){
+    var bw = Math.max(1, baseRect.width);
+    var bh = Math.max(1, baseRect.height);
+    var baseCx = baseRect.left + bw / 2;
+    var baseCy = baseRect.top + bh / 2;
+    var sx = Math.min(0.28, Math.max(0.08, taskTarget.width / bw));
+    var sy = Math.min(0.18, Math.max(0.045, taskTarget.height / bh));
+    return {
+      dx: taskTarget.cx - baseCx,
+      dy: taskTarget.cy - baseCy,
+      sx: sx,
+      sy: sy,
+    };
+  }
+  function formatTransform(t){
+    return 'translate(' + t.dx.toFixed(2) + 'px, ' + t.dy.toFixed(2) + 'px) scale(' + t.sx.toFixed(4) + ', ' + t.sy.toFixed(4) + ')';
+  }
+  function runWinAnim(app, keyframes, opts, onDone){
+    cancelWinAnim(app);
+    app.win.classList.add('is-animating');
+    var anim = app.win.animate(keyframes, opts);
+    app.anim = anim;
+    var finish = function(completed){
+      if (app.anim !== anim) return;
+      app.anim = null;
+      app.win.classList.remove('is-animating', 'is-minimizing');
+      if (completed && onDone) onDone();
+      try { anim.cancel(); } catch (e) {}
+    };
+    anim.onfinish = function(){ finish(true); };
+    anim.oncancel = function(){
+      if (app.anim === anim) {
+        app.anim = null;
+        app.win.classList.remove('is-animating', 'is-minimizing');
+      }
+    };
+    return anim;
+  }
+  function animateFlip(app, firstRect, fromRadius, toRadius, duration){
+    if (!canAnimateWin(app.win) || !firstRect || firstRect.width < 2 || firstRect.height < 2) return;
+    var lastRect = app.win.getBoundingClientRect();
+    if (lastRect.width < 2 || lastRect.height < 2) return;
+    var start = computeRectTransform(lastRect, firstRect);
+    if (Math.abs(start.dx) < 1 && Math.abs(start.dy) < 1 && Math.abs(start.sx - 1) < 0.01 && Math.abs(start.sy - 1) < 0.01) return;
+    runWinAnim(app, [
+      { transform: formatTransform(start), borderRadius: fromRadius },
+      { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: toRadius },
+    ], {
+      duration: duration,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    });
+  }
+  function focusApp(id, opts){
     var app = openApps[id];
     if (!app) return;
+    var skipAnim = !!(opts && opts.skipAnim);
     var wasMinimized = app.minimized;
+    var midMinimizeRect = null;
+    var midMinimizeOpacity = 0;
     if (wasMinimized) {
+      if (app.win.classList.contains('is-minimizing')) {
+        midMinimizeRect = app.win.getBoundingClientRect();
+        midMinimizeOpacity = parseFloat(getComputedStyle(app.win).opacity || '0.4') || 0.4;
+      }
+      cancelWinAnim(app);
       app.minimized = false;
       app.win.classList.remove('is-minimized');
       if (!app.maximized) clampFloatingRect(app.win);
@@ -2402,12 +2516,33 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       app.term.resize();
       requestAnimationFrame(function(){ if (openApps[id] && openApps[id].term) openApps[id].term.resize(); });
     }
+    if (wasMinimized && !skipAnim && canAnimateWin(app.win)) {
+      var lastRect = app.win.getBoundingClientRect();
+      if (lastRect.width >= 2 && lastRect.height >= 2) {
+        var fromT = midMinimizeRect && midMinimizeRect.width >= 2
+          ? computeRectTransform(lastRect, midMinimizeRect)
+          : computeConvergeTransform(lastRect, getTaskTargetRect(id));
+        var startOpacity = midMinimizeRect ? midMinimizeOpacity : 0;
+        runWinAnim(app, [
+          { transform: formatTransform(fromT), opacity: startOpacity, offset: 0 },
+          { opacity: Math.max(0.75, startOpacity), offset: 0.35 },
+          { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1, offset: 1 },
+        ], {
+          duration: 250,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        });
+      }
+    }
   }
   function minimizeApp(id){
     var app = openApps[id];
     if (!app || app.minimized) return;
+    var liveRect = app.win.getBoundingClientRect();
+    var hadAnim = !!app.anim;
+    var liveOpacity = hadAnim ? (parseFloat(getComputedStyle(app.win).opacity || '1') || 1) : 1;
+    cancelWinAnim(app);
+    var baseRect = app.win.getBoundingClientRect();
     app.minimized = true;
-    app.win.classList.add('is-minimized');
     app.win.classList.remove('is-focused');
     if (document.activeElement && app.win.contains(document.activeElement)) {
       try { document.activeElement.blur(); } catch (e) {}
@@ -2417,16 +2552,41 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     }
     syncFocusedClasses();
     syncTaskbar();
+    if (!canAnimateWin(app.win) || baseRect.width < 2 || baseRect.height < 2) {
+      app.win.classList.add('is-minimized');
+      return;
+    }
+    var fromT = hadAnim && liveRect.width >= 2
+      ? computeRectTransform(baseRect, liveRect)
+      : { dx: 0, dy: 0, sx: 1, sy: 1 };
+    var toT = computeConvergeTransform(baseRect, getTaskTargetRect(id));
+    runWinAnim(app, [
+      { transform: formatTransform(fromT), opacity: liveOpacity, offset: 0 },
+      { opacity: Math.min(liveOpacity, 0.65), offset: 0.6 },
+      { transform: formatTransform(toT), opacity: 0, offset: 1 },
+    ], {
+      duration: 230,
+      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+      fill: 'forwards',
+    }, function(){
+      if (openApps[id] === app && app.minimized) {
+        app.win.classList.add('is-minimized');
+      }
+    });
+    app.win.classList.add('is-minimizing');
   }
   function toggleMaximizeApp(id){
     if (isSmall()) return;
     var app = openApps[id];
     if (!app) return;
-    if (app.minimized) {
-      app.minimized = false;
-      app.win.classList.remove('is-minimized');
+    var wasMinimized = app.minimized;
+    if (wasMinimized) {
+      focusApp(id, { skipAnim: true });
     }
-    if (!app.maximized) {
+    var firstRect = app.win.getBoundingClientRect();
+    cancelWinAnim(app);
+    var wasMaximized = app.maximized;
+    if (!wasMaximized) {
       app.restoreRect = {
         left: app.win.style.left,
         top: app.win.style.top,
@@ -2447,16 +2607,28 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       clampFloatingRect(app.win);
     }
     updateMaxButton(app);
-    focusApp(id);
+    focusApp(id, { skipAnim: true });
     if (app.term) {
       app.term.resize();
       requestAnimationFrame(function(){ if (openApps[id] && openApps[id].term) openApps[id].term.resize(); });
     }
+    if (!wasMinimized) {
+      animateFlip(
+        app,
+        firstRect,
+        wasMaximized ? '0px' : '10px',
+        wasMaximized ? '10px' : '0px',
+        wasMaximized ? 230 : 240
+      );
+    }
   }
   function closeAllApps(){
     Object.keys(openApps).forEach(function(id){
-      if (openApps[id] && openApps[id].cleanup) {
-        try { openApps[id].cleanup(); } catch (e) {}
+      if (openApps[id]) {
+        cancelWinAnim(openApps[id]);
+        if (openApps[id].cleanup) {
+          try { openApps[id].cleanup(); } catch (e) {}
+        }
       }
     });
     windowsEl.innerHTML = '';
@@ -2477,6 +2649,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       if (e.target.closest('.win-btn')) return;
       focusApp(id);
       if (openApps[id] && openApps[id].maximized) return;
+      cancelWinAnim(openApps[id]);
       dragging = true; handle.setPointerCapture(e.pointerId);
       ox = e.clientX - win.offsetLeft; oy = e.clientY - win.offsetTop;
     });
@@ -2498,6 +2671,7 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
     handle.addEventListener('pointerdown', function(e){
       if (isSmall()) return;
       if (openApps[id] && openApps[id].maximized) return;
+      cancelWinAnim(openApps[id]);
       resizing = true; handle.setPointerCapture(e.pointerId);
       sx = e.clientX; sy = e.clientY; sw = win.offsetWidth; sh = win.offsetHeight;
       focusApp(id);
@@ -2695,11 +2869,13 @@ export function initBoxComputer(root: HTMLElement, bootOpts?: BoxComputerOptions
       minimized: false,
       maximized: false,
       restoreRect: null,
+      anim: null,
     };
     focusApp(id);
   }
   function closeApp(id){
     if (!openApps[id]) return;
+    cancelWinAnim(openApps[id]);
     if (openApps[id].cleanup) openApps[id].cleanup();
     openApps[id].win.remove();
     delete openApps[id];

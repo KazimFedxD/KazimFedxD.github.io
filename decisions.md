@@ -366,3 +366,17 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 **Rejected:**
 - *Hardcoding `AI-Verified Smart Intrusion Detection System` content directly inside `hardware-project-detail.tsx`.* Would prevent reusing the hardware layout for future hardware builds and would break single-source-of-truth parity with the FX-01 OS Projects app.
 - *Shoe-horning BOM tables, voltage divider math, and dual firmware/edge-AI blocks into the software `architecture.services` / `setupSteps` tabs.* Loses semantic clarity for pinouts, electrical notes, and multi-stage verification flows.
+
+
+## 2026-12-21 19:10 — GPU-Composited FLIP & Taskbar-Convergence Window Animations
+
+**Decision:** Implement FX-01 OS window transition animations using the Web Animations API (`element.animate()`) with GPU-composited **FLIP** transforms (`translate` + `scale` + `opacity` / `borderRadius`) in `components/machine/box-computer-engine.ts` (`getTaskTargetRect()`, `computeConvergeTransform()`, `computeRectTransform()`, `runWinAnim()`, `animateFlip()`, `cancelWinAnim()`) paired with `.win.is-animating` / `.win.is-minimizing` helper classes in `components/machine/box-computer.css`.
+
+**Why:**
+- **Minimize ↔ Restore convergence:** Measuring the window's live bounding rect and the matching `.taskbtn[data-app] .ticon` center in `#tasklist` computes the exact `(dx, dy, sx, sy)` transform so minimizing glides and shrinks straight into that app's taskbar icon (230ms, `cubic-bezier(0.4, 0, 0.2, 1)`) and reopening expands back out from the same icon (250ms, `cubic-bezier(0.22, 1, 0.36, 1)`) on both desktop and mobile bottom dock.
+- **Maximize ↔ Un-maximize FLIP:** Applying `.is-maximized` once and inverting from `firstRect` → `lastRect` via `transform` keeps Terminal's `ResizeObserver` and Projects' grid layout to a single synchronous reflow instead of thrashing every frame.
+- **Interruption safety & accessibility:** Tracking `app.anim` on each `openApps[id]` record lets rapid mid-flight reversals (e.g., clicking a taskbar pill halfway through minimizing, or double-toggling maximize) sample the live visual rect, cancel the previous animation without stale `onfinish` hiding, and reverse seamlessly. Guarding via `prefersReduced()` keeps `prefers-reduced-motion: reduce` synchronous and zero-motion.
+
+**Rejected:**
+- *CSS `transition` on `left`, `top`, `width`, and `height`.* Triggers continuous layout reflows and repeated `ResizeObserver` callbacks on Terminal/game canvases during maximize/restore, causing visible stutter.
+- *Static CSS `@keyframes` toward a hardcoded bottom-left corner.* Cannot track the dynamic horizontal position of each app's actual pill in `#tasklist` when multiple apps are open or reordered.

@@ -576,6 +576,8 @@
   }
 
 .rm-machine .win.is-minimized { display: none; }
+.rm-machine .win.is-animating { will-change: transform, opacity; transform-origin: center center; }
+.rm-machine .win.is-minimizing { pointer-events: none; }
 
 .rm-machine .win.is-maximized {
     left: 0 !important; top: 0 !important;
