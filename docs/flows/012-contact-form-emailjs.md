@@ -14,7 +14,7 @@
 
 `form.emailJs` already existed with a stub `publicKey: "REPLACE_WITH_EMAILJS_PUBLIC_KEY"`. The real keys (`serviceId`, `publicKey`, `templates.notification`, `templates.confirmation`, `fallbackEmail`) now live there directly — chosen over a `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY` env-var indirection. The keys aren't secrets by EmailJS's own contract (the `public` in the name is literal), so committing them in `contact.json` is fine and matches the existing "single source of truth" pattern used for every other piece of portfolio data.
 
-`contactInfo[0]` (Email) was repointed from the personal `abbaskazim135@gmail.com` to the business `fedxdofficial@gmail.com`. The personal email does not appear anywhere in the rendered Contact app — `IDENTITY.email` is derived from this same array, so the in-sim Terminal `contact` shell command and the `data-link="email"` routing target both follow the JSON update with zero engine edits.
+`contactInfo[0]` (Email) was repointed from the personal `official@fedxd.net` to the business `fedxdofficial@gmail.com`. The personal email does not appear anywhere in the rendered Contact app — `IDENTITY.email` is derived from this same array, so the in-sim Terminal `contact` shell command and the `data-link="email"` routing target both follow the JSON update with zero engine edits.
 
 ### 2. Form render (`PAGES.contact.html`)
 

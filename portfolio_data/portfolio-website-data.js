@@ -522,7 +522,7 @@ const Contact = () => {
       console.error('EmailJS Error:', error);
       setStatus({ 
         type: 'error', 
-        message: 'Failed to send message. Please email me directly at abbaskazim135@gmail.com' 
+        message: 'Failed to send message. Please email me directly at official@fedxd.net' 
       });
     } finally {
       setIsSubmitting(false);

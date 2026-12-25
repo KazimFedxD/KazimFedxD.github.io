@@ -153,7 +153,7 @@ Start with:
 If using this documentation structure for your own portfolio:
 
 - GitHub: [@KazimFedxD](https://github.com/KazimFedxD)
-- Email: abbaskazim135@gmail.com
+- Email: official@fedxd.net
 - LinkedIn: [Kazim Abbas](https://www.linkedin.com/in/kazim-abbas-861095210)
 
 ---

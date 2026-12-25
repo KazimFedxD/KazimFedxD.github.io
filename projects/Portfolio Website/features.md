@@ -286,7 +286,7 @@ const Contact = () => {
     } catch (error) {
       setStatus({ 
         type: 'error', 
-        message: 'Failed to send. Please email me directly at abbaskazim135@gmail.com' 
+        message: 'Failed to send. Please email me directly at official@fedxd.net' 
       });
     } finally {
       setIsSubmitting(false);

@@ -38,7 +38,7 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 
 ## 2026-10-04 — Contact form wired to EmailJS, personal email removed
 
-**Decision:** Add a real `<form class="contact-form">` to the in-sim Contact app, with Name + Email side-by-side, optional Subject, Message body, and a Send button. Submit fires `emailjs.send(...)` for two recipient templates (notification to owner, confirmation to visitor), reading service ID / public key / template IDs from `portfolio_data/content/contact.json`'s `form.emailJs` block. The personal `abbaskazim135@gmail.com` is removed everywhere it appeared in `contact.json` and replaced with the business `fedxdofficial@gmail.com`. CSP `connect-src` is relaxed to allow `https://api.emailjs.com`.
+**Decision:** Add a real `<form class="contact-form">` to the in-sim Contact app, with Name + Email side-by-side, optional Subject, Message body, and a Send button. Submit fires `emailjs.send(...)` for two recipient templates (notification to owner, confirmation to visitor), reading service ID / public key / template IDs from `portfolio_data/content/contact.json`'s `form.emailJs` block. The personal `official@fedxd.net` is removed everywhere it appeared in `contact.json` and replaced with the business `fedxdofficial@gmail.com`. CSP `connect-src` is relaxed to allow `https://api.emailjs.com`.
 
 **Why:**
 

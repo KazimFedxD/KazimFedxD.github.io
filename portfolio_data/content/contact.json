@@ -8,8 +8,8 @@
     {
       "title": "Email",
       "icon": "Mail",
-      "value": "fedxdofficial@gmail.com",
-      "link": "mailto:fedxdofficial@gmail.com"
+      "value": "official@fedxd.net",
+      "link": "mailto:official@fedxd.net"
     },
     {
       "title": "GitHub",
@@ -42,12 +42,12 @@
   ],
   "form": {
     "emailJs": {
-      "serviceId": "service_2bvsg5n",
-      "publicKey": "Si2AYHuddQeZRlp7G",
-      "fallbackEmail": "fedxdofficial@gmail.com",
+      "serviceId": "service_e0yruti",
+      "publicKey": "lPCUi6Qn3a17ESl2h",
+      "fallbackEmail": "official@fedxd.net",
       "templates": {
-        "notification": "template_4fsca3d",
-        "confirmation": "template_i0a3otb"
+        "notification": "template_57io1lr",
+        "confirmation": "template_0mvpos4"
       }
     }
   }

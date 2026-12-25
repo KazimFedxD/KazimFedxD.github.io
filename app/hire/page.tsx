@@ -132,7 +132,7 @@ const HIRE_FAQS = [
   {
     question: "How can I reach Kazim Abbas to discuss a role or project?",
     answer:
-      "You can email fedxdofficial@gmail.com or kazim@fedxd.net directly, connect on LinkedIn (linkedin.com/in/kazim-abbas-60b1b5257), review code on GitHub (github.com/KazimFedxD), or download the current PDF resume at fedxd.net/resume.pdf.",
+      "You can email official@fedxd.net or kazim@fedxd.net directly, connect on LinkedIn (linkedin.com/in/kazim-abbas-60b1b5257), review code on GitHub (github.com/KazimFedxD), or download the current PDF resume at fedxd.net/resume.pdf.",
   },
 ]
 
@@ -176,11 +176,11 @@ export default function HirePage() {
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <a
-              href="mailto:fedxdofficial@gmail.com?subject=Hiring%20Inquiry%20%E2%80%94%20fedxd.net"
+              href="mailto:official@fedxd.net?subject=Hiring%20Inquiry%20%E2%80%94%20fedxd.net"
               className="group inline-flex items-center gap-2 rounded-xl border border-emerald-400/45 bg-emerald-400/15 px-4 py-2.5 font-mono text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/70 hover:bg-emerald-400/25"
             >
               <Mail className="h-4 w-4" aria-hidden />
-              <span>Email fedxdofficial@gmail.com</span>
+              <span>Email official@fedxd.net</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </a>
             <a

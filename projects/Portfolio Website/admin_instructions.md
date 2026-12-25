@@ -90,7 +90,7 @@ Upload to YouTube/Loom, then update `media.md` with the link (if created).
   
   GitHub: https://github.com/KazimFedxD/KazimFedxD.github.io
   Live Site: https://kazimfedxd.github.io
-  Contact: abbaskazim135@gmail.com
+  Contact: official@fedxd.net
   ```
 - **Tags**: portfolio, web development, React, Tailwind CSS, Django, Python
 - **Visibility**: Public or Unlisted

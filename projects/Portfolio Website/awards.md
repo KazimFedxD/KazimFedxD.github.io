@@ -195,7 +195,7 @@
 
 Interested in collaboration or hiring?
 
-**Email**: abbaskazim135@gmail.com  
+**Email**: official@fedxd.net  
 **GitHub**: [KazimFedxD](https://github.com/KazimFedxD)  
 **LinkedIn**: [Kazim Abbas](https://www.linkedin.com/in/kazim-abbas-861095210)
 
