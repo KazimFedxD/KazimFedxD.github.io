@@ -396,3 +396,19 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *Embedding `/blog` inside an `<iframe>` within an OS window.* Breaks Modern Linux Glass theme cohesion, prevents native cross-app deep-linking (`Blog → Projects / About / Hire / Contact`), and duplicates page chrome (`PageShell` header/footer) inside a window.
 - *Duplicating blog prose inside `PAGES.blog` in `box-computer-engine.ts`.* Violates single source of truth and would require manual edits in two places for every new article.
 - *Static hardcoded `FS_TREE` blog entries.* Would drift out of sync whenever a new blog post is added later; deriving `blog/` children dynamically from `getAllBlogPosts()` keeps `My Files` permanently accurate.
+
+
+## 2026-12-25 21:16 — FX-01 CRT / Terminal Heavy Email Templates Redesign
+
+**Decision:** Redesign `email_templates/to_me.html` (EmailJS `template_4fsca3d`) and `email_templates/to_user.html` (EmailJS `template_i0a3otb`) in the FX-01 CRT / Terminal Heavy aesthetic using standalone HTML5 `role="presentation"` table layouts, 100% inline pre-blended solid hex styles (derived from `components/machine/box-computer.css`), dark-mode meta hints, progressive `<head><style>` mobile stacking rules, and `official@fedxd.net` as the sole certified reply address in `to_user.html`.
+
+**Why:**
+- **Visual parity with the FX-01 Workstation:** Replaces legacy black/magenta (`#0f0a0a` / `#ff00ee`) templates and stale placeholder copy (`Your Company`, `2025`, broken `href="KazimFedxD.github.io"`) with the site's purple monitor chassis (`#1f1838` / `#3d3068`), recessed bezel (`#0a0812`), obsidian-violet CRT screen (`#080510`), phosphor green (`#3cf28a`), violet accent (`#a78bfa`), and monospace terminal typography.
+- **Email-client & EmailJS resilience:** Major email clients strip CSS custom properties (`var(--*)`), `oklch()`, `backdrop-filter`, and `clip-path`, and visual editors can strip `<head>`. Pre-blending every surface/border to solid hex and inlining all structural styles ensures identical rendering across Gmail, Apple Mail, Outlook, and ProtonMail while keeping `<head><style>` strictly for progressive mobile stacking and webfont hints.
+- **Zero frontend churn:** Preserving all five EmailJS payload variables (`{{user_name}}`, `{{email}}`, `{{subject}}`, `{{message}}`, `{{timestamp}}`) from `components/machine/box-computer-engine.ts` (`wireContactForm`) keeps the contact form integration completely untouched.
+- **Single certified reply address:** Narrowing the `to_user.html` certified reply notice to `official@fedxd.net` gives visitors one unambiguous domain-authenticated address to trust.
+
+**Rejected:**
+- *FX-01 Editorial Glass (`og-image.png` / `/contact` card style) with softer glassmorphism.* User explicitly preferred the heavier phosphor-green CRT / terminal workstation framing over softer editorial cards.
+- *Bare HTML table fragment for `to_user.html`.* Lacked `<!DOCTYPE html>`, viewport metadata, dark-mode color-scheme hints, inbox preheader, and mobile responsive stacking.
+- *Listing multiple certified reply addresses (`official@fedxd.net` + `fedxdofficial@gmail.com` / `kazim@fedxd.net`).* User chose `official@fedxd.net` only to keep official correspondence anchored to a single verified address.
