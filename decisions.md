@@ -412,3 +412,17 @@ A log of meaningful decisions made in this codebase, newest first. Each entry ex
 - *FX-01 Editorial Glass (`og-image.png` / `/contact` card style) with softer glassmorphism.* User explicitly preferred the heavier phosphor-green CRT / terminal workstation framing over softer editorial cards.
 - *Bare HTML table fragment for `to_user.html`.* Lacked `<!DOCTYPE html>`, viewport metadata, dark-mode color-scheme hints, inbox preheader, and mobile responsive stacking.
 - *Listing multiple certified reply addresses (`official@fedxd.net` + `fedxdofficial@gmail.com` / `kazim@fedxd.net`).* User chose `official@fedxd.net` only to keep official correspondence anchored to a single verified address.
+
+
+## 2026-12-25 23:29 — Disable Sparse Pack Traversal in gh-pages Deploy Push
+
+**Decision:** Pass `-c pack.useSparse=false` to the `git push -f origin HEAD:"$PUBLISH_BRANCH"` step in `scripts/deploy.sh` while keeping the throwaway worktree detached from `HEAD` (`main`) and force-pushed to `gh-pages`.
+
+**Why:**
+- `scripts/deploy.sh` detaches the throwaway worktree from `HEAD` (`main`), deletes all source files (including `public/`), and copies `out/*` to the worktree root (`screenshots/`, `og/`, `dp.jpg`, etc.).
+- With Git's default `pack.useSparse=true`, `git pack-objects` only traverses root paths present in the parent commit (`main`), so it fails to notice that the ~19.7 MiB of static images already exist on GitHub under `public/` in `origin/main` and re-uploads all 21.26 MiB on every deploy — causing HTTP 408 request timeouts on slower uplinks.
+- Disabling sparse pack traversal forces Git to inspect `origin/main`'s `public/` subtree and omit already-uploaded blobs, cutting the deploy push size ~10× (from 21.26 MiB down to ~1.98 MiB) while preserving the single-commit force-pushed `gh-pages` artifact model established in the 2026-10-17 deploy decision.
+
+**Rejected:**
+- *Detaching the deploy worktree from `origin/gh-pages` and appending fast-forward deploy commits.* Cuts the push further (~537 KiB via HTML/JS deltas against the prior build), but makes `gh-pages` accumulate deploy history instead of remaining a single-commit force-pushed build artifact branch. User chose to keep the force-pushed single-commit model.
+- *Bumping `http.postBuffer` or retrying the 21.26 MiB upload.* Treats the symptom rather than the unnecessary re-upload of ~19.7 MiB of unchanged binary assets on every deploy.

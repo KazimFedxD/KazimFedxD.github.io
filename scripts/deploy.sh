@@ -56,7 +56,10 @@ git worktree add --detach "$WORKTREE" HEAD
     exit 1
   fi
   git commit -q -m "Deploy: $msg"
-  git push -f origin HEAD:"$PUBLISH_BRANCH"
+  # Disable sparse pack traversal so Git matches moved public/* assets
+  # (e.g. screenshots/, og/, dp.jpg) against origin/main instead of
+  # re-uploading ~20 MiB of unchanged binaries on every deploy.
+  git -c pack.useSparse=false push -f origin HEAD:"$PUBLISH_BRANCH"
 )
 
 echo "Published to $PUBLISH_BRANCH."
