@@ -327,6 +327,17 @@ const BLOG_CARDS = [
     accentSecondary: "#A78BFA",
     bg: "#100C1B",
   },
+  {
+    slug: "the-gap-after-the-deadlines",
+    eyebrow: "CAREER & CRAFT",
+    badge: "Between Projects",
+    title: "Three Deadlines Ended at Once",
+    subtitle: "Three university projects finished together and the purpose left with them. An honest account of the gap after the deadlines, and the plan out of it.",
+    tags: ["Career", "Learning", "Hardware", "Freelance"],
+    accent: "#F472B6",
+    accentSecondary: "#FBBF24",
+    bg: "#1A0F1C",
+  },
 ]
 
 function projectSlugFromRow(row) {

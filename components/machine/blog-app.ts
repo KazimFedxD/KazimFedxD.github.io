@@ -31,6 +31,7 @@ const CATEGORY_THEMES: Record<string, CategoryPalette> = {
   'backend & voice ai': { accent: '#1FB5B8', accent2: '#7EDAD8' },
   'compilers & python': { accent: '#F59E0B', accent2: '#60A5FA' },
   'web architecture & seo': { accent: '#3CF28A', accent2: '#A78BFA' },
+  'career & craft': { accent: '#F472B6', accent2: '#FBBF24' },
 };
 
 const DEFAULT_PALETTE: CategoryPalette = {
